@@ -316,6 +316,14 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
           Changes apply immediately and are saved for your next visit.
         </p>
       </div>
+
+      {accountOpen && authUser && (
+        <AccountSettings
+          user={authUser}
+          onUpdated={(patch) => onAuthUserUpdate?.(patch)}
+          onClose={() => setAccountOpen(false)}
+        />
+      )}
     </div>
   );
 }

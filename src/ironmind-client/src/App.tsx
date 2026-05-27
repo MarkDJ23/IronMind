@@ -387,7 +387,7 @@ export default function App() {
           onSettings={() => setSettingsOpen(true)}
         />
         {settingsOpen && (
-          <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} authUser={authUser} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
+          <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
         )}
       </>
     );
@@ -523,7 +523,7 @@ export default function App() {
       )}
 
       {settingsOpen && (
-        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} campaignId={campaignId} authUser={authUser} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
+        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
       )}
     </div>
   );
