@@ -1,0 +1,340 @@
+using System.Data;
+using System.Text.Json;
+using Dapper;
+using IronMind.Api.Models.Domain;
+using Microsoft.Data.SqlClient;
+
+namespace IronMind.Api.Repositories;
+
+public class GameRepository(IConfiguration config)
+{
+    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+    private IDbConnection Open() =>
+        new SqlConnection(config.GetConnectionString("Default"));
+
+    public async Task<GameSession> LoadSessionAsync(Guid campaignId)
+    {
+        using var db = Open();
+
+        var character = await db.QuerySingleOrDefaultAsync<CharacterRow>(
+            "SELECT * FROM Characters WHERE CampaignId = @id",
+            new { id = campaignId });
+
+        var messageRows = await db.QueryAsync<MessageRow>(
+            @"SELECT TOP 15 Id, Role, Content, MoveTriggered, RollResult, CreatedAt
+              FROM Messages WHERE CampaignId = @id AND IsOoc = 0 ORDER BY CreatedAt DESC",
+            new { id = campaignId });
+
+        var trackRows = await db.QueryAsync<TrackRow>(
+            "SELECT * FROM ProgressTracks WHERE CampaignId = @id AND IsComplete = 0",
+            new { id = campaignId });
+
+        var campaignRow = await db.QuerySingleOrDefaultAsync<CampaignRow>(
+            "SELECT WorldTruths, JournalSummary, EstablishedLore, CurrentLocation, IncludeDelve FROM Campaigns WHERE Id = @id",
+            new { id = campaignId });
+
+        var npcRows = await db.QueryAsync<NpcRow>(
+            @"SELECT Id, Name, Role, Disposition, Notes, FirstSeen, IsAlive, LastSeenAt
+              FROM Npcs
+              WHERE CampaignId = @id AND IsAlive = 1
+                AND (LastSeenAt IS NULL OR LastSeenAt >= DATEADD(HOUR, -24, SYSUTCDATETIME()))
+              ORDER BY LastSeenAt DESC",
+            new { id = campaignId });
+
+        var session = new GameSession
+        {
+            WorldTruths = campaignRow?.WorldTruths,
+            JournalSummary = campaignRow?.JournalSummary,
+            EstablishedLore = campaignRow?.EstablishedLore,
+            CurrentLocation = campaignRow?.CurrentLocation,
+            IncludeDelve = campaignRow?.IncludeDelve ?? false
+        };
+
+        if (character != null)
+            session.Character = MapCharacter(character);
+
+        session.Messages = messageRows
+            .Reverse()
+            .Select(MapMessage)
+            .ToList();
+
+        foreach (var row in trackRows)
+        {
+            var track = new ProgressTrack
+            {
+                Id = row.Id,
+                Name = row.Name,
+                Rank = row.Rank,
+                Progress = row.Progress
+            };
+            switch (row.Type)
+            {
+                case "combat":  session.ActiveCombat = track; break;
+                case "journey": session.ActiveJourney = track; break;
+                case "vow":        session.ActiveVows.Add(track); break;
+                case "connection": session.ActiveConnections.Add(track); break;
+            }
+        }
+
+        session.Npcs = npcRows.Select(MapNpc).ToList();
+
+        return session;
+    }
+
+    public async Task AddMessageAsync(Guid campaignId, Message msg)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            @"INSERT INTO Messages (Id, CampaignId, Role, Content, MoveTriggered, RollResult, IsOoc, CreatedAt)
+              VALUES (@Id, @CampaignId, @Role, @Content, @MoveTriggered, @RollResult, @IsOoc, @CreatedAt)",
+            new
+            {
+                msg.Id,
+                CampaignId = campaignId,
+                msg.Role,
+                msg.Content,
+                msg.MoveTriggered,
+                RollResult = msg.RollResult != null
+                    ? JsonSerializer.Serialize(msg.RollResult)
+                    : null,
+                msg.IsOoc,
+                msg.CreatedAt
+            });
+    }
+
+    public async Task<List<Message>> LoadOocMessagesAsync(Guid campaignId)
+    {
+        using var db = Open();
+        var rows = await db.QueryAsync<MessageRow>(
+            @"SELECT TOP 15 Id, Role, Content, MoveTriggered, RollResult, CreatedAt
+              FROM Messages WHERE CampaignId = @id AND IsOoc = 1 ORDER BY CreatedAt DESC",
+            new { id = campaignId });
+        return rows.Reverse().Select(MapMessage).ToList();
+    }
+
+    public async Task SaveCharacterAsync(Guid campaignId, CharacterState c)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            @"UPDATE Characters SET
+                Health = @Health, Spirit = @Spirit, Supply = @Supply,
+                Momentum = @Momentum, MomentumMax = @MomentumMax, MomentumReset = @MomentumReset,
+                Conditions = @Conditions, Assets = @Assets,
+                Inventory = @Inventory, Description = @Description
+              WHERE CampaignId = @CampaignId",
+            new
+            {
+                c.Health, c.Spirit, c.Supply, c.Momentum, c.MomentumMax, c.MomentumReset,
+                Conditions = JsonSerializer.Serialize(c.Conditions),
+                Assets = JsonSerializer.Serialize(c.Assets),
+                c.Inventory, c.Description,
+                CampaignId = campaignId
+            });
+    }
+
+    public async Task SaveProgressTracksAsync(Guid campaignId, GameSession session)
+    {
+        using var db = Open();
+
+        await SyncTrack(db, campaignId, session.ActiveCombat, "combat");
+        await SyncTrack(db, campaignId, session.ActiveJourney, "journey");
+
+        foreach (var vow in session.ActiveVows)
+            await SyncTrack(db, campaignId, vow, "vow");
+
+        foreach (var conn in session.ActiveConnections)
+            await SyncTrack(db, campaignId, conn, "connection");
+
+        await db.ExecuteAsync(
+            @"UPDATE ProgressTracks SET IsComplete = 1
+              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = 0
+                AND (@ActiveId IS NULL OR Id != @ActiveId)",
+            new { CampaignId = campaignId, Type = "combat", ActiveId = session.ActiveCombat?.Id });
+
+        await db.ExecuteAsync(
+            @"UPDATE ProgressTracks SET IsComplete = 1
+              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = 0
+                AND (@ActiveId IS NULL OR Id != @ActiveId)",
+            new { CampaignId = campaignId, Type = "journey", ActiveId = session.ActiveJourney?.Id });
+    }
+
+    public async Task CompleteTrackAsync(Guid trackId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE ProgressTracks SET IsComplete = 1 WHERE Id = @Id",
+            new { Id = trackId });
+    }
+
+    // ── NPC methods ──────────────────────────────────────────
+
+    public async Task UpsertNpcAsync(Guid campaignId, string name, string? role, string? firstSeen)
+    {
+        using var db = Open();
+        var existing = await db.QuerySingleOrDefaultAsync<Guid?>(
+            "SELECT Id FROM Npcs WHERE CampaignId = @CampaignId AND Name = @Name",
+            new { CampaignId = campaignId, Name = name });
+
+        if (existing != null)
+        {
+            await db.ExecuteAsync(
+                @"UPDATE Npcs SET LastSeenAt = SYSUTCDATETIME(),
+                    Role = COALESCE(@Role, Role)
+                  WHERE Id = @Id",
+                new { Id = existing, Role = role });
+        }
+        else
+        {
+            await db.ExecuteAsync(
+                @"INSERT INTO Npcs (Id, CampaignId, Name, Role, FirstSeen, IsAlive, LastSeenAt)
+                  VALUES (@Id, @CampaignId, @Name, @Role, @FirstSeen, 1, SYSUTCDATETIME())",
+                new
+                {
+                    Id = Guid.NewGuid(),
+                    CampaignId = campaignId,
+                    Name = name,
+                    Role = role,
+                    FirstSeen = firstSeen
+                });
+        }
+    }
+
+    // ── Journal / Lore / Location ────────────────────────────
+
+    public async Task<string?> LoadJournalSummaryAsync(Guid campaignId)
+    {
+        using var db = Open();
+        return await db.QuerySingleOrDefaultAsync<string?>(
+            "SELECT JournalSummary FROM Campaigns WHERE Id = @id",
+            new { id = campaignId });
+    }
+
+    public async Task<string?> LoadEstablishedLoreAsync(Guid campaignId)
+    {
+        using var db = Open();
+        return await db.QuerySingleOrDefaultAsync<string?>(
+            "SELECT EstablishedLore FROM Campaigns WHERE Id = @id",
+            new { id = campaignId });
+    }
+
+    public async Task SaveJournalAsync(Guid campaignId, string? recentRecap, string? establishedLore)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            @"UPDATE Campaigns SET
+                JournalSummary = @Recap,
+                EstablishedLore = @Lore,
+                UpdatedAt = SYSUTCDATETIME()
+              WHERE Id = @Id",
+            new { Id = campaignId, Recap = recentRecap, Lore = establishedLore });
+    }
+
+    public async Task SaveCurrentLocationAsync(Guid campaignId, string location)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE Campaigns SET CurrentLocation = @Location, UpdatedAt = SYSUTCDATETIME() WHERE Id = @Id",
+            new { Id = campaignId, Location = location });
+    }
+
+    public async Task<bool> UserOwnsCampaignAsync(Guid campaignId, Guid userId)
+    {
+        using var db = Open();
+        return await db.QuerySingleOrDefaultAsync<bool>(
+            "SELECT CASE WHEN EXISTS (SELECT 1 FROM Campaigns WHERE Id = @id AND UserId = @userId AND IsActive = 1) THEN 1 ELSE 0 END",
+            new { id = campaignId, userId });
+    }
+
+    // ── Private helpers ──────────────────────────────────────
+
+    private static async Task SyncTrack(IDbConnection db, Guid campaignId, ProgressTrack? track, string type)
+    {
+        if (track == null) return;
+
+        if (track.Id == null)
+        {
+            track.Id = Guid.NewGuid();
+            await db.ExecuteAsync(
+                @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete)
+                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, 0)",
+                new
+                {
+                    track.Id,
+                    CampaignId = campaignId,
+                    Type = type,
+                    track.Name,
+                    track.Rank,
+                    track.Progress
+                });
+        }
+        else
+        {
+            await db.ExecuteAsync(
+                "UPDATE ProgressTracks SET Progress = @Progress WHERE Id = @Id",
+                new { track.Progress, track.Id });
+        }
+    }
+
+    private static CharacterState MapCharacter(CharacterRow r) => new()
+    {
+        Name = r.Name,
+        Edge = r.Edge, Heart = r.Heart, Iron = r.Iron, Shadow = r.Shadow, Wits = r.Wits,
+        Health = r.Health, Spirit = r.Spirit, Supply = r.Supply,
+        Momentum = r.Momentum, MomentumMax = r.MomentumMax, MomentumReset = r.MomentumReset,
+        Assets = r.Assets != null
+            ? JsonSerializer.Deserialize<List<string>>(r.Assets, JsonOpts) ?? []
+            : [],
+        Conditions = r.Conditions != null
+            ? JsonSerializer.Deserialize<List<string>>(r.Conditions, JsonOpts) ?? []
+            : [],
+        Inventory = r.Inventory,
+        Description = r.Description
+    };
+
+    private static Message MapMessage(MessageRow r) => new()
+    {
+        Id = r.Id,
+        Role = r.Role,
+        Content = r.Content,
+        MoveTriggered = r.MoveTriggered,
+        RollResult = r.RollResult != null
+            ? JsonSerializer.Deserialize<RollResult>(r.RollResult, JsonOpts)
+            : null,
+        CreatedAt = r.CreatedAt
+    };
+
+    private static Npc MapNpc(NpcRow r) => new()
+    {
+        Id = r.Id,
+        Name = r.Name,
+        Role = r.Role,
+        Disposition = r.Disposition,
+        Notes = r.Notes,
+        FirstSeen = r.FirstSeen,
+        IsAlive = r.IsAlive,
+        LastSeenAt = r.LastSeenAt
+    };
+
+    // Raw DB row types
+    private record CharacterRow(
+        Guid Id, Guid CampaignId, string Name,
+        int Edge, int Heart, int Iron, int Shadow, int Wits,
+        int Health, int Spirit, int Supply, int Momentum, int MomentumMax, int MomentumReset,
+        string? Assets, string? Conditions,
+        int ExperienceEarned, int ExperienceSpent,
+        string? Inventory, string? Description);
+
+    private record MessageRow(
+        Guid Id, string Role, string Content,
+        string? MoveTriggered, string? RollResult, DateTime CreatedAt);
+
+    private record TrackRow(
+        Guid Id, Guid CampaignId, string Type, string Name, string Rank, int Progress, bool IsComplete, DateTime CreatedAt);
+
+    private record CampaignRow(string? WorldTruths, string? JournalSummary, string? EstablishedLore, string? CurrentLocation, bool IncludeDelve);
+
+    private record NpcRow(
+        Guid Id, string Name, string? Role, string? Disposition,
+        string? Notes, string? FirstSeen, bool IsAlive, DateTime? LastSeenAt);
+}

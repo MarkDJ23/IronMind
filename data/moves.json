@@ -1,0 +1,1212 @@
+[
+  {
+    "id": "face_danger",
+    "name": "Face Danger",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you attempt something risky or react to an imminent threat, envision your action and roll.",
+    "stat": "any",
+    "statNote": "Edge (speed/agility/precision), Heart (courage/loyalty/charm), Iron (strength/endurance/force), Shadow (stealth/deception/trickery), Wits (expertise/insight/observation)",
+    "outcomes": {
+      "strong_hit": "You are successful. Take +1 momentum.",
+      "weak_hit": "You succeed, but face a troublesome cost. Choose one: Suffer -1 momentum; Endure Harm (1 harm); Endure Stress (1 stress); or Suffer -1 supply.",
+      "miss": "You fail, or your progress is undermined by a dramatic and costly turn of events. Pay the Price."
+    },
+    "keywords": [
+      "dodge",
+      "evade",
+      "avoid",
+      "flee",
+      "escape",
+      "hide",
+      "sneak",
+      "duck",
+      "leap",
+      "roll away",
+      "dive",
+      "take cover",
+      "sprint away",
+      "run from",
+      "endure",
+      "resist",
+      "withstand",
+      "brace",
+      "defend myself",
+      "hold on",
+      "push through",
+      "force my way",
+      "climb",
+      "swim",
+      "jump across",
+      "squeeze",
+      "stay hidden",
+      "move silently",
+      "creep",
+      "slip past"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "secure_an_advantage",
+    "name": "Secure an Advantage",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you assess a situation, make preparations, or attempt to gain leverage, envision your action and roll.",
+    "stat": "any",
+    "statNote": "Edge (speed/agility/precision), Heart (courage/loyalty/charm), Iron (strength/endurance/force), Shadow (stealth/deception/trickery), Wits (expertise/insight/observation)",
+    "outcomes": {
+      "strong_hit": "You gain advantage. Choose one: Take control \u00e2\u20ac\u201d make another move now (not a progress move) and add +1; or Prepare to act \u00e2\u20ac\u201d take +2 momentum.",
+      "weak_hit": "Your advantage is short-lived. Take +1 momentum.",
+      "miss": "You fail or your assumptions betray you. Pay the Price."
+    },
+    "keywords": [
+      "assess",
+      "study",
+      "observe",
+      "survey",
+      "size up",
+      "take aim",
+      "aim carefully",
+      "prepare",
+      "get into position",
+      "ready myself",
+      "set a trap",
+      "lay in wait",
+      "plan",
+      "find a way",
+      "look for a weakness",
+      "scout",
+      "case the area",
+      "psych myself up",
+      "gain leverage",
+      "set up",
+      "line up a shot",
+      "position myself",
+      "take stock",
+      "feint",
+      "take a moment",
+      "check the area",
+      "look around carefully"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "gather_information",
+    "name": "Gather Information",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you search an area, ask questions, conduct an investigation, or follow a track, roll +wits. If you act within a community or ask questions of a person with whom you share a bond, add +1.",
+    "stat": "wits",
+    "outcomes": {
+      "strong_hit": "You discover something helpful and specific. The path forward is made clear. Take +2 momentum.",
+      "weak_hit": "The information complicates your quest or introduces a new danger. Take +1 momentum.",
+      "miss": "Your investigation unearths a dire threat or reveals an unwelcome truth that undermines your quest. Pay the Price."
+    },
+    "keywords": [
+      "investigate",
+      "search for clues",
+      "look for clues",
+      "track the",
+      "follow the tracks",
+      "ask about",
+      "question them",
+      "interrogate",
+      "inquire about",
+      "look for information",
+      "gather information",
+      "find out",
+      "discover",
+      "examine the",
+      "inspect",
+      "look for evidence",
+      "search the area",
+      "comb through",
+      "sift through",
+      "read the signs",
+      "follow the trail"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "heal",
+    "name": "Heal",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you treat an injury or ailment, roll +wits. If you are mending your own wounds, roll +wits or +iron, whichever is lower.",
+    "stat": "wits",
+    "statNote": "When healing self: use lower of wits or iron.",
+    "outcomes": {
+      "strong_hit": "Your care is helpful. You may clear the wounded condition (if applicable). Take or give up to +2 health.",
+      "weak_hit": "As above, but you must also suffer -1 supply or -1 momentum (your choice).",
+      "miss": "Your aid is ineffective. Pay the Price."
+    },
+    "keywords": [
+      "heal",
+      "treat my wounds",
+      "tend to",
+      "bandage",
+      "bind the wound",
+      "stitch",
+      "apply salve",
+      "patch up",
+      "dress the wound",
+      "mend my injuries",
+      "care for",
+      "treat the injury",
+      "staunch",
+      "clean the wound",
+      "rest and heal"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "resupply",
+    "name": "Resupply",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you hunt, forage, or scavenge, roll +wits.",
+    "stat": "wits",
+    "outcomes": {
+      "strong_hit": "You bolster your resources. Take +2 supply.",
+      "weak_hit": "Take up to +2 supply, but suffer -1 momentum for each.",
+      "miss": "You find nothing helpful. Pay the Price."
+    },
+    "keywords": [
+      "hunt",
+      "forage",
+      "scavenge",
+      "look for food",
+      "gather food",
+      "find water",
+      "gather supplies",
+      "look for supplies",
+      "search for provisions",
+      "restock",
+      "provision myself",
+      "find game",
+      "set snares",
+      "loot the bodies",
+      "search the camp for supplies",
+      "look for salvage"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "make_camp",
+    "name": "Make Camp",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you rest and recover for several hours in the wild, roll +supply.",
+    "stat": "supply",
+    "outcomes": {
+      "strong_hit": "Choose two: Recuperate (+1 health); Partake (-1 supply for +1 health); Relax (+1 spirit); Focus (+1 momentum); or Prepare (+1 to next journey roll).",
+      "weak_hit": "Choose one of the above.",
+      "miss": "You take no comfort. Pay the Price."
+    },
+    "keywords": [
+      "make camp",
+      "set up camp",
+      "camp here",
+      "rest for the night",
+      "bed down",
+      "sleep",
+      "find shelter",
+      "take shelter",
+      "stop to rest",
+      "spend the night",
+      "camp",
+      "bivouac",
+      "hunker down",
+      "rest and recover",
+      "settle in for the night"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "undertake_a_journey",
+    "name": "Undertake a Journey",
+    "category": "adventure",
+    "type": "action",
+    "trigger": "When you travel across hazardous or unfamiliar lands, roll +wits.",
+    "stat": "wits",
+    "outcomes": {
+      "strong_hit": "You reach a waypoint. Choose one: Mark progress (and optionally take +1 momentum at cost of -1 supply); or mark progress and take +1 momentum, suffering -1 supply.",
+      "weak_hit": "You reach a waypoint and mark progress, but suffer -1 supply.",
+      "miss": "You are waylaid by a perilous event. Pay the Price."
+    },
+    "keywords": [
+      "travel to",
+      "journey to",
+      "set out for",
+      "head for",
+      "make for",
+      "move toward",
+      "trek to",
+      "march to",
+      "ride to",
+      "sail to",
+      "press on toward",
+      "continue toward",
+      "push toward",
+      "begin the journey",
+      "set off",
+      "embark",
+      "depart for",
+      "begin travelling"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "reach_your_destination",
+    "name": "Reach Your Destination",
+    "category": "adventure",
+    "type": "progress",
+    "trigger": "When your journey comes to an end, roll the challenge dice and compare to your progress. Momentum is ignored.",
+    "stat": "progress",
+    "outcomes": {
+      "strong_hit": "The situation at your destination favors you. Choose one: Make another move now and add +1; or take +1 momentum.",
+      "weak_hit": "You arrive but face an unforeseen hazard or complication.",
+      "miss": "You have gone hopelessly astray, your objective is lost, or you were misled about your destination."
+    },
+    "keywords": [
+      "reach my destination",
+      "arrive at",
+      "we arrive",
+      "journey ends",
+      "finally arrive",
+      "destination reached",
+      "complete the journey",
+      "end my journey"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "compel",
+    "name": "Compel",
+    "category": "relationship",
+    "type": "action",
+    "trigger": "When you attempt to persuade someone to do something, envision your approach and roll.",
+    "stat": "any",
+    "statNote": "Heart +1 if bonded (charm/pacify/convince/barter), Iron (threaten/incite), Shadow (lie/swindle).",
+    "outcomes": {
+      "strong_hit": "They comply. Take +1 momentum. If this leads to Gather Information, make that move now and add +1.",
+      "weak_hit": "They comply, but ask something of you in return.",
+      "miss": "They refuse or make a demand which costs you greatly. Pay the Price."
+    },
+    "keywords": [
+      "persuade",
+      "convince",
+      "threaten",
+      "bribe",
+      "negotiate",
+      "bargain",
+      "charm",
+      "flatter",
+      "intimidate",
+      "demand",
+      "coerce",
+      "bluff",
+      "lie to",
+      "talk them into",
+      "argue my case",
+      "appeal to",
+      "talk my way",
+      "sway them",
+      "reason with",
+      "warn them",
+      "make a deal",
+      "offer a trade"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "sojourn",
+    "name": "Sojourn",
+    "category": "relationship",
+    "type": "action",
+    "trigger": "When you spend time in a community seeking assistance, roll +heart. Add +1 if you share a bond.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "Choose two recover/clear options. You may also roll again for one focused action.",
+      "weak_hit": "Choose one recover/clear option. If bonded, choose one more.",
+      "miss": "You find no help here. Pay the Price."
+    },
+    "keywords": [
+      "seek shelter in",
+      "rest in the village",
+      "stay in town",
+      "recover in",
+      "spend time in",
+      "visit the settlement",
+      "seek aid from",
+      "sojourn",
+      "take refuge in",
+      "winter here",
+      "resupply in town",
+      "seek the healer",
+      "stay with the community"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "draw_the_circle",
+    "name": "Draw the Circle",
+    "category": "relationship",
+    "type": "action",
+    "trigger": "When you challenge someone to a formal duel, or accept a challenge, roll +heart. Add +1 if you share a bond with this community.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "Take +1 momentum. You may choose up to three boasts for +1 momentum each.",
+      "weak_hit": "Choose one boast for +1 momentum. Your foe has initiative.",
+      "miss": "You begin the duel at a disadvantage. Your foe has initiative. Pay the Price."
+    },
+    "keywords": [
+      "challenge to a duel",
+      "accept the duel",
+      "duel",
+      "challenge them to single combat",
+      "draw the circle",
+      "call them out",
+      "demand satisfaction",
+      "settle this in single combat"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "forge_a_bond",
+    "name": "Forge a Bond",
+    "category": "relationship",
+    "type": "action",
+    "trigger": "When you spend significant time with a person or community, stand together against hardship, or make sacrifices for their cause, roll +heart. May reroll any dice if made after a successful Fulfill Your Vow in their benefit.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "Mark the bond, mark a tick on bond progress track. Choose: +1 spirit or +2 momentum.",
+      "weak_hit": "They ask something of you first. Do it (or Swear an Iron Vow), then mark the bond. If you decline or fail, Pay the Price.",
+      "miss": "You are refused. Pay the Price."
+    },
+    "keywords": [
+      "forge a bond",
+      "form a bond",
+      "become close with",
+      "befriend them",
+      "seek to bond",
+      "try to bond",
+      "ask to stay",
+      "earn their trust",
+      "make a friend"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "test_your_bond",
+    "name": "Test Your Bond",
+    "category": "relationship",
+    "type": "action",
+    "trigger": "When your bond is tested through conflict, betrayal, or circumstance, roll +heart.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "This test has strengthened your bond. Choose: +1 spirit or +2 momentum.",
+      "weak_hit": "Your bond is fragile. Prove your loyalty \u00e2\u20ac\u201d envision what they ask, do it (or Swear an Iron Vow). If you decline or fail, clear the bond and Pay the Price.",
+      "miss": "Or if you have no interest in this relationship, clear the bond and Pay the Price."
+    },
+    "keywords": [
+      "test my bond",
+      "prove my loyalty",
+      "they question my commitment",
+      "bond is strained",
+      "rebuild the trust",
+      "repair the relationship",
+      "our friendship is tested"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "write_your_epilogue",
+    "name": "Write Your Epilogue",
+    "category": "relationship",
+    "type": "progress",
+    "trigger": "When you retire from your life as Ironsworn, envision what you hope for and what you fear. Roll the challenge dice and compare to your bonds. Momentum is ignored.",
+    "stat": "progress",
+    "outcomes": {
+      "strong_hit": "Things come to pass as you hoped.",
+      "weak_hit": "Your life takes an unexpected turn, but not necessarily for the worse.",
+      "miss": "Your fears are realized."
+    },
+    "keywords": [
+      "retire",
+      "write my epilogue",
+      "end my journey",
+      "hang up my sword",
+      "lay down my iron",
+      "settle down",
+      "my adventuring days are over"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "enter_the_fray",
+    "name": "Enter the Fray",
+    "category": "combat",
+    "type": "action",
+    "trigger": "When you enter into combat, first set the rank of your foe(s). Then roll to determine who has control.",
+    "stat": "any",
+    "statNote": "Heart (facing off), Shadow (moving into position/surprise attack), Wits (if ambushed).",
+    "outcomes": {
+      "strong_hit": "Take +2 momentum. You have initiative.",
+      "weak_hit": "Choose one: Take +2 momentum; or take initiative.",
+      "miss": "Combat begins at a disadvantage. Pay the Price. Your foe has initiative."
+    },
+    "keywords": [
+      "enter the fray",
+      "draw my weapon",
+      "draw my sword",
+      "draw my axe",
+      "ready my bow",
+      "prepare to fight",
+      "unsheath",
+      "charge into battle",
+      "rush into combat",
+      "engage the enemy",
+      "initiate combat",
+      "challenge them to fight",
+      "begin the fight",
+      "move to attack position",
+      "prepare for battle",
+      "confront them armed",
+      "brandish my weapon"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "strike",
+    "name": "Strike",
+    "category": "combat",
+    "type": "action",
+    "trigger": "When you have initiative and attack in close quarters, roll +iron. When you attack at range, roll +edge.",
+    "stat": "iron",
+    "statNote": "Iron for close quarters, Edge for ranged attacks.",
+    "outcomes": {
+      "strong_hit": "Inflict +1 harm (3 total with deadly weapon). You retain initiative.",
+      "weak_hit": "Inflict your harm (2 with deadly weapon). You lose initiative.",
+      "miss": "Your attack fails. Pay the Price. Your foe has initiative."
+    },
+    "keywords": [
+      "strike",
+      "attack",
+      "swing my",
+      "slash",
+      "stab",
+      "cut",
+      "thrust",
+      "lunge",
+      "hack",
+      "cleave",
+      "drive my blade",
+      "plunge",
+      "smite",
+      "hit them",
+      "deliver a blow",
+      "bring down my axe",
+      "bring down my sword",
+      "swing at",
+      "go for the throat",
+      "take a swing",
+      "shoot",
+      "loose an arrow",
+      "fire my bow",
+      "let fly",
+      "hurl my spear",
+      "throw my axe",
+      "charge at",
+      "press the attack",
+      "press my advantage"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "clash",
+    "name": "Clash",
+    "category": "combat",
+    "type": "action",
+    "trigger": "When your foe has initiative and you fight back in close quarters, roll +iron. When you exchange a volley at range or shoot at an advancing foe, roll +edge.",
+    "stat": "iron",
+    "statNote": "Iron for close quarters, Edge for ranged.",
+    "outcomes": {
+      "strong_hit": "Inflict your harm and choose one: Take +1 momentum; or inflict +1 harm. You have initiative.",
+      "weak_hit": "Inflict your harm, but then Pay the Price. Your foe has initiative.",
+      "miss": "You are outmatched. Pay the Price. Your foe has initiative."
+    },
+    "keywords": [
+      "clash",
+      "fight back",
+      "counter attack",
+      "meet them head on",
+      "parry and riposte",
+      "riposte",
+      "return the strike",
+      "exchange blows",
+      "hold my ground and fight",
+      "stand and fight",
+      "fight them off",
+      "hold them off",
+      "volley",
+      "return fire",
+      "shoot back",
+      "fire back",
+      "loose an arrow at the advancing foe"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "turn_the_tide",
+    "name": "Turn the Tide",
+    "category": "combat",
+    "type": "action",
+    "trigger": "Once per fight, when you risk it all, you may steal initiative from your foe to make a move (not a progress move). Add +1 and take +1 momentum on a hit. On a miss, you must suffer a dire outcome. Pay the Price.",
+    "stat": "any",
+    "statNote": "Used to power another move (typically Strike or Secure an Advantage). Add +1 to that roll.",
+    "outcomes": {
+      "strong_hit": "You seize the moment. On the move you make: add +1 and take +1 momentum.",
+      "weak_hit": "Same as strong hit for the move, but the consequences of this desperate gamble may follow.",
+      "miss": "You fail catastrophically. Suffer a dire outcome. Pay the Price."
+    },
+    "keywords": [
+      "turn the tide",
+      "risk everything",
+      "desperate charge",
+      "last ditch",
+      "give everything I have",
+      "rally myself",
+      "pull out all the stops",
+      "do or die",
+      "make a desperate move",
+      "gamble everything",
+      "one last effort"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "end_the_fight",
+    "name": "End the Fight",
+    "category": "combat",
+    "type": "progress",
+    "trigger": "When you make a move to take decisive action and score a strong hit, you may attempt to end the fight. Roll the challenge dice and compare to your combat progress. Momentum is ignored.",
+    "stat": "progress",
+    "outcomes": {
+      "strong_hit": "This foe is no longer in the fight \u00e2\u20ac\u201d killed, out of action, fled, or surrendered.",
+      "weak_hit": "As above, but also choose one cost: Endure Harm; Endure Stress; a new danger appears; something of value is lost; an objective falls out of reach; or you are marked for vengeance.",
+      "miss": "You have lost this fight. Pay the Price."
+    },
+    "keywords": [
+      "end the fight",
+      "finish this",
+      "final blow",
+      "killing blow",
+      "strike them down",
+      "bring this to an end",
+      "defeat them once and for all",
+      "put them down",
+      "end them",
+      "take them out",
+      "let's end this",
+      "time to finish",
+      "attempt to end it",
+      "go for the kill",
+      "decisive strike",
+      "overwhelm them",
+      "crush them"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "battle",
+    "name": "Battle",
+    "category": "combat",
+    "type": "action",
+    "trigger": "When you fight a battle and it happens in a blur, envision your objective and roll.",
+    "stat": "any",
+    "statNote": "Edge (range/speed/terrain), Heart (courage/allies), Iron (close-quarters power), Shadow (trickery/misdirection), Wits (careful tactics).",
+    "outcomes": {
+      "strong_hit": "You achieve your objective unconditionally. Take +2 momentum.",
+      "weak_hit": "You achieve your objective, but not without cost. Pay the Price.",
+      "miss": "You are defeated and the objective is lost to you. Pay the Price."
+    },
+    "keywords": [
+      "join the battle",
+      "fight the battle",
+      "wage war",
+      "engage in all-out combat",
+      "go to war with",
+      "full assault",
+      "storm the",
+      "engage in battle",
+      "battle my way through",
+      "cut through",
+      "fight my way through"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "endure_harm",
+    "name": "Endure Harm",
+    "category": "suffer",
+    "type": "action",
+    "trigger": "When you face physical damage, suffer -health equal to your foe's rank or as appropriate to the situation. If health is 0, suffer -momentum instead. Then roll +health or +iron, whichever is higher.",
+    "stat": "any",
+    "statNote": "Use higher of health or iron.",
+    "outcomes": {
+      "strong_hit": "You are undaunted. Choose one: Shake it off (if health > 0, suffer -1 momentum for +1 health); or Embrace the pain (+1 momentum).",
+      "weak_hit": "You press on.",
+      "miss": "Also suffer -1 momentum. If at 0 health, mark Wounded or Maimed (if unmarked), or roll on the oracle table for a dire outcome."
+    },
+    "keywords": [
+      "endure harm",
+      "take the hit",
+      "suffer the wound",
+      "take the blow",
+      "absorb the impact",
+      "take damage",
+      "grit through",
+      "endure the pain",
+      "pay the physical cost"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "face_death",
+    "name": "Face Death",
+    "category": "suffer",
+    "type": "action",
+    "trigger": "When you are brought to the brink of death and glimpse the world beyond, roll +heart.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "Death rejects you. You are cast back into the mortal world.",
+      "weak_hit": "Choose one: You die, but not before a noble sacrifice; or Death desires something in exchange \u00e2\u20ac\u201d Swear an Iron Vow (formidable or extreme) and return as cursed.",
+      "miss": "You are dead."
+    },
+    "keywords": [
+      "face death",
+      "on the brink of death",
+      "dying",
+      "near death",
+      "confront death",
+      "stare into death's eyes"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "endure_stress",
+    "name": "Endure Stress",
+    "category": "suffer",
+    "type": "action",
+    "trigger": "When you face mental shock or despair, suffer -spirit equal to your foe's rank or as appropriate. If spirit is 0, suffer -momentum instead. Then roll +heart or +spirit, whichever is higher.",
+    "stat": "any",
+    "statNote": "Use higher of heart or spirit.",
+    "outcomes": {
+      "strong_hit": "You are unfazed. Choose one: Shake it off (if spirit > 0, suffer -1 momentum for +1 spirit); or Embrace the darkness (+1 momentum).",
+      "weak_hit": "You press on.",
+      "miss": "Also suffer -1 momentum. If at 0 spirit, mark Shaken or Corrupted (if unmarked), or roll on oracle table."
+    },
+    "keywords": [
+      "endure stress",
+      "face the horror",
+      "confront my fear",
+      "overcome dread",
+      "steel my resolve",
+      "hold myself together",
+      "face the darkness",
+      "bear the psychological toll",
+      "push through the despair",
+      "endure the terror"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "face_desolation",
+    "name": "Face Desolation",
+    "category": "suffer",
+    "type": "action",
+    "trigger": "When you are brought to the brink of desolation, roll +heart.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "You resist and press on.",
+      "weak_hit": "Choose one: Your spirit breaks \u00e2\u20ac\u201d envision your final moments; or you see a dire vision \u00e2\u20ac\u201d Swear an Iron Vow (formidable or extreme) to prevent it, or you are lost. If you succeed, you return as tormented.",
+      "miss": "You succumb to despair or horror and are lost."
+    },
+    "keywords": [
+      "face desolation",
+      "brink of madness",
+      "my sanity",
+      "losing my mind",
+      "consumed by darkness",
+      "cannot go on",
+      "despair"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "out_of_supply",
+    "name": "Out of Supply",
+    "category": "suffer",
+    "type": "automatic",
+    "trigger": "When your supply is exhausted (reduced to 0), mark unprepared. Additional -supply while unprepared must be exchanged for -health, -spirit, or -momentum.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d this move triggers automatically.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "out of supplies",
+      "run out of food",
+      "supply is gone",
+      "exhausted my supplies",
+      "no more provisions"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "face_a_setback",
+    "name": "Face a Setback",
+    "category": "suffer",
+    "type": "automatic",
+    "trigger": "When your momentum is at its minimum (-6) and you suffer additional -momentum, choose: exchange each -momentum for -health/-spirit/-supply; or clear progress on a current track.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d this move triggers automatically.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "face a setback",
+      "momentum at minimum",
+      "nothing left",
+      "bottomed out"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "swear_an_iron_vow",
+    "name": "Swear an Iron Vow",
+    "category": "quest",
+    "type": "action",
+    "trigger": "When you swear upon iron to complete a quest, write your vow and give it a rank. Roll +heart. Add +1 if you make this vow to someone with whom you share a bond.",
+    "stat": "heart",
+    "outcomes": {
+      "strong_hit": "You are emboldened and your path is clear. Take +2 momentum.",
+      "weak_hit": "You are determined but begin with more questions than answers. Take +1 momentum.",
+      "miss": "You face a significant obstacle before your quest can begin. Choose: Press on (suffer -2 momentum and overcome the obstacle); or Give up (Forsake Your Vow)."
+    },
+    "keywords": [
+      "swear an iron vow",
+      "swear a vow",
+      "take an oath",
+      "make an iron vow",
+      "swear on iron",
+      "vow to",
+      "make a solemn vow",
+      "swear by iron",
+      "make this my quest",
+      "pledge to",
+      "make a vow",
+      "I swear"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "reach_a_milestone",
+    "name": "Reach a Milestone",
+    "category": "quest",
+    "type": "automatic",
+    "trigger": "When you make significant progress in your quest by overcoming a critical obstacle, completing a perilous journey, solving a mystery, defeating a powerful threat, gaining vital support, or acquiring a crucial item, mark progress.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d mark progress: Troublesome 3; Dangerous 2; Formidable 1; Extreme 2 ticks; Epic 1 tick.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "reach a milestone",
+      "mark progress on my vow",
+      "significant progress",
+      "overcome the obstacle",
+      "achieved a key goal",
+      "completed a key step",
+      "this is a milestone"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "fulfill_your_vow",
+    "name": "Fulfill Your Vow",
+    "category": "quest",
+    "type": "progress",
+    "trigger": "When you achieve what you believe to be the fulfillment of your vow, roll the challenge dice and compare to your vow progress. Momentum is ignored.",
+    "stat": "progress",
+    "outcomes": {
+      "strong_hit": "Your quest is complete. Mark experience: Troublesome=1; Dangerous=2; Formidable=3; Extreme=4; Epic=5.",
+      "weak_hit": "There is more to be done or you realize the truth of your quest. Mark reduced experience (one less than strong hit). You may Swear an Iron Vow to set things right (add +1 if you do).",
+      "miss": "Your quest is undone. Choose: Recommit (clear all but one progress, raise rank by one if not epic); or Give up (Forsake Your Vow)."
+    },
+    "keywords": [
+      "fulfill my vow",
+      "complete my quest",
+      "my vow is done",
+      "time to end this quest",
+      "the quest is fulfilled",
+      "my task is complete",
+      "attempt to fulfill",
+      "see if my vow is done"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "forsake_your_vow",
+    "name": "Forsake Your Vow",
+    "category": "quest",
+    "type": "automatic",
+    "trigger": "When you renounce your quest, betray your promise, or the goal is lost to you, clear the vow and Endure Stress. Suffer -spirit equal to the quest's rank.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d this move triggers automatically when you give up a vow.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "forsake my vow",
+      "give up my quest",
+      "abandon my quest",
+      "renounce my vow",
+      "break my oath",
+      "let go of my vow",
+      "my quest is lost"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "advance",
+    "name": "Advance",
+    "category": "quest",
+    "type": "automatic",
+    "trigger": "When you fulfill your background vow, or when your total experience points are 3 more than your spent experience, you may spend 3 experience to gain a new asset or upgrade an existing one.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d spend experience to gain an asset ability.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "advance",
+      "spend experience",
+      "gain a new ability",
+      "upgrade my asset",
+      "spend my experience",
+      "improve my character"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "pay_the_price",
+    "name": "Pay the Price",
+    "category": "fate",
+    "type": "automatic",
+    "trigger": "When you suffer the outcome of a move, choose the most obvious bad outcome based on the current situation, or roll on the Pay the Price table.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "pay the price",
+      "face the consequences",
+      "suffer the cost"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "ask_the_oracle",
+    "name": "Ask the Oracle",
+    "category": "fate",
+    "type": "automatic",
+    "trigger": "When you seek to resolve questions, discover details about the world, or determine NPC actions, you may roll on an oracle table or Answer Yes/No (unlikely/50-50/likely) with 2d10 oracle dice (11+ = yes; with 5 or more difference, also: a twist).",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "ask the oracle",
+      "consult the oracle",
+      "roll on the oracle",
+      "what happens next",
+      "ask fate"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "discover_a_site",
+    "name": "Discover a Site",
+    "category": "delve",
+    "type": "automatic",
+    "isDelve": true,
+    "trigger": "When you identify the nature of a perilous site, choose the theme and domain and give the site a rank.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d configure the delve site: theme, domain, rank.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "discover a site",
+      "identify the site",
+      "what is this place",
+      "name this site",
+      "explore this site"
+    ]
+  },
+  {
+    "id": "delve_the_depths",
+    "name": "Delve the Depths",
+    "category": "delve",
+    "type": "action",
+    "isDelve": true,
+    "trigger": "When you traverse the depths of a perilous site, envision your approach. If you navigate this area with haste, roll +edge. If you move carefully or with stealth, roll +shadow. If you scout ahead or observe, roll +wits.",
+    "stat": "any",
+    "statNote": "Edge (haste), Shadow (stealth/care), Wits (scouting/observation).",
+    "outcomes": {
+      "strong_hit": "You delve deeper. Mark progress and Find an Opportunity.",
+      "weak_hit": "You delve deeper. Mark progress, but also Reveal a Danger.",
+      "miss": "Reveal a Danger."
+    },
+    "keywords": [
+      "delve the depths",
+      "delve deeper",
+      "explore deeper",
+      "push deeper",
+      "press on into the site",
+      "venture deeper",
+      "continue into the depths",
+      "move deeper into",
+      "explore the next chamber",
+      "move through the site",
+      "go further in",
+      "press forward into"
+    ]
+  },
+  {
+    "id": "find_an_opportunity",
+    "name": "Find an Opportunity",
+    "category": "delve",
+    "type": "automatic",
+    "isDelve": true,
+    "trigger": "When you encounter a helpful aspect of the site, roll on the Find an Opportunity oracle table. If you choose to act on it, envision what you do and make a move.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d roll on the Find an Opportunity oracle.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "find an opportunity",
+      "look for an opportunity",
+      "search for advantage"
+    ]
+  },
+  {
+    "id": "reveal_a_danger",
+    "name": "Reveal a Danger",
+    "category": "delve",
+    "type": "automatic",
+    "isDelve": true,
+    "trigger": "When you encounter a risky aspect of the site, roll on the Reveal a Danger oracle table and envision the threat.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A \u00e2\u20ac\u201d roll on the Reveal a Danger oracle.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "reveal a danger",
+      "face the danger",
+      "what danger awaits"
+    ]
+  },
+  {
+    "id": "check_your_gear",
+    "name": "Check Your Gear",
+    "category": "delve",
+    "type": "action",
+    "isDelve": true,
+    "trigger": "When you check to see if you have a specific helpful item, and you have at least +1 supply, roll +supply.",
+    "stat": "supply",
+    "outcomes": {
+      "strong_hit": "You have it. Take +1 momentum.",
+      "weak_hit": "You have it, but your supply is diminished. Suffer -1 supply.",
+      "miss": "You don't have it and the situation grows more perilous. Pay the Price."
+    },
+    "keywords": [
+      "check my gear",
+      "check my pack",
+      "do I have",
+      "look in my pack",
+      "rummage through my gear",
+      "search my supplies",
+      "check my equipment",
+      "do I carry",
+      "look for it in my pack"
+    ]
+  },
+  {
+    "id": "locate_your_objective",
+    "name": "Locate Your Objective",
+    "category": "delve",
+    "type": "progress",
+    "isDelve": true,
+    "trigger": "When your exploration of a site comes to an end, roll the challenge dice and compare to your progress. Momentum is ignored.",
+    "stat": "progress",
+    "outcomes": {
+      "strong_hit": "You locate your objective and the situation favors you. Choose one: Make another move now and add +1; or Take +1 momentum.",
+      "weak_hit": "You locate your objective but face an unforeseen hazard or complication. Envision what you find and do what you must to complete your quest.",
+      "miss": "Your objective falls out of reach, you have been misled about the nature of your quest, or you discover that this site holds unexpected depths. If you continue the delve, clear all but one filled progress and raise the site's rank by one (if not already epic)."
+    },
+    "keywords": [
+      "locate my objective",
+      "find my objective",
+      "reach the objective",
+      "find what I came for",
+      "complete the delve",
+      "the objective must be near"
+    ]
+  },
+  {
+    "id": "escape_the_depths",
+    "name": "Escape the Depths",
+    "category": "delve",
+    "type": "action",
+    "isDelve": true,
+    "trigger": "When you flee or withdraw from a site, envision how you find your way out. Roll +edge (speed), +heart (steel yourself), +iron (fight), +wits (retrace/navigate), or +shadow (stealth).",
+    "stat": "any",
+    "statNote": "Edge (speed), Iron (fight), Wits (retrace/navigate), Shadow (stealth).",
+    "outcomes": {
+      "strong_hit": "You make your way safely out of the site. Take +1 momentum.",
+      "weak_hit": "You find your way out, but this place exacts its price. Choose one: You are delayed or your retreat costs precious resources; You are harmed; You are disheartened; A companion or ally is left behind.",
+      "miss": "A dire threat or obstacle stands in your way. Reveal a Danger. If you survive, you may attempt to find another way out."
+    },
+    "keywords": [
+      "escape the depths",
+      "flee the site",
+      "run from the site",
+      "escape the dungeon",
+      "escape the cavern",
+      "flee the depths",
+      "get out of here",
+      "leave this place",
+      "retreat from the site",
+      "find my way out"
+    ]
+  },
+  {
+    "id": "advance_a_threat",
+    "name": "Advance a Threat",
+    "category": "threat",
+    "type": "automatic",
+    "isDelve": true,
+    "trigger": "When you give ground to a threat through inaction, failure, or delay, roll on the threat's menace table and envision how the change manifests in your world.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A — roll on the threat's menace table.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "advance a threat",
+      "the threat advances",
+      "threat grows",
+      "threat worsens",
+      "what does the threat do"
+    ]
+  },
+  {
+    "id": "take_a_hiatus",
+    "name": "Take a Hiatus",
+    "category": "threat",
+    "type": "automatic",
+    "isDelve": true,
+    "trigger": "When you spend extended time recovering in a safe place while a threat is active, you may clear conditions and reset your meters. Then, for each active threat, Advance a Threat.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A — recover fully, but advance all active threats.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "take a hiatus",
+      "rest while threat",
+      "recover while threat",
+      "extended rest",
+      "hiatus"
+    ]
+  },
+  {
+    "id": "mark_your_failure",
+    "name": "Mark Your Failure",
+    "category": "failure",
+    "type": "automatic",
+    "isDelve": true,
+    "trigger": "When you make a move and score a miss, mark a tick on your failure track. If you score a miss on a progress move, mark two ticks.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A — mark your failure track.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "mark my failure",
+      "mark failure",
+      "failure track",
+      "track my failure"
+    ]
+  },
+  {
+    "id": "learn_from_your_failures",
+    "name": "Learn from Your Failures",
+    "category": "failure",
+    "type": "progress",
+    "isDelve": true,
+    "trigger": "When you spend time reflecting on your hardships and missteps, and your failure track is +6 or greater, roll the challenge dice and compare to your progress. Momentum is ignored.",
+    "stat": "progress",
+    "outcomes": {
+      "strong_hit": "You commit to a dramatic change. Take 3 experience and clear all progress. Then choose: discard an asset (take 2 XP per ability), swear an Iron Vow (reroll any dice), or take +3 momentum.",
+      "weak_hit": "You learn from your mistakes. Take 2 experience and clear all progress.",
+      "miss": "You've learned the wrong lessons. Take 1 experience and clear all progress. Envision how you set off on an ill-fated path."
+    },
+    "keywords": [
+      "learn from my failures",
+      "learn from failure",
+      "reflect on failure",
+      "reflect on my mistakes"
+    ]
+  },
+  {
+    "id": "wield_a_rarity",
+    "name": "Wield a Rarity",
+    "category": "rarity",
+    "type": "action",
+    "isDelve": true,
+    "trigger": "When you make a move aided by an augmented asset, roll your rarity die in place of your action die. On a 6, automatic strong hit and +1 momentum. On a hit with 5, take +1 momentum. On a miss with 1, the rarity's power fails or works against you.",
+    "stat": "any",
+    "outcomes": {
+      "strong_hit": "Resolve the move as normal, with rarity die benefits if applicable.",
+      "weak_hit": "Resolve the move as normal, with rarity die benefits if applicable.",
+      "miss": "Resolve the move as normal. If the rarity die shows 1, the rarity's power fails or works against you."
+    },
+    "keywords": [
+      "wield a rarity",
+      "use my rarity",
+      "rarity die",
+      "augmented asset"
+    ]
+  }
+]

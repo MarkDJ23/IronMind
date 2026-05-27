@@ -1,0 +1,133 @@
+namespace IronMind.Api.Models.Dto;
+
+public class PlayerMessageRequest
+{
+    public string Content { get; set; } = string.Empty;
+}
+
+public class RollRequest
+{
+    public string PendingContent { get; set; } = string.Empty;
+    public string MoveId { get; set; } = string.Empty;
+    public string StatUsed { get; set; } = string.Empty;
+    public int StatValue { get; set; }
+    public int Bonus { get; set; }
+    public int ActionDie { get; set; }
+    public int[] ChallengeDice { get; set; } = [];
+}
+
+public class MoveRequiredResponse
+{
+    public string MoveId { get; set; } = string.Empty;
+    public string MoveName { get; set; } = string.Empty;
+    public string Trigger { get; set; } = string.Empty;
+    public string Stat { get; set; } = string.Empty;
+    public int StatValue { get; set; }
+    public string PendingContent { get; set; } = string.Empty;
+}
+
+public class GameStateResponse
+{
+    public CharacterStateDto Character { get; set; } = new();
+    public List<MessageDto> Messages { get; set; } = [];
+    public ProgressTrackDto? ActiveCombat { get; set; }
+    public List<ProgressTrackDto> ActiveVows { get; set; } = [];
+    public bool IncludeDelve { get; set; }
+}
+
+public class CharacterStateDto
+{
+    public string Name { get; set; } = string.Empty;
+    public int Edge { get; set; }
+    public int Heart { get; set; }
+    public int Iron { get; set; }
+    public int Shadow { get; set; }
+    public int Wits { get; set; }
+    public int Health { get; set; }
+    public int Spirit { get; set; }
+    public int Supply { get; set; }
+    public int Momentum { get; set; }
+    public int MomentumMax { get; set; }
+    public List<string> Conditions { get; set; } = [];
+}
+
+public class MessageDto
+{
+    public string Role { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+}
+
+public class ProgressTrackDto
+{
+    public Guid? Id { get; set; }
+    public string Type { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Rank { get; set; } = string.Empty;
+    public int Progress { get; set; }
+}
+
+public class JournalResponse
+{
+    public string Description { get; set; } = string.Empty;
+    public string Inventory { get; set; } = string.Empty;
+    public List<ProgressTrackDto> ProgressTracks { get; set; } = [];
+}
+
+public class PatchJournalRequest
+{
+    public string? Description { get; set; }
+    public string? Inventory { get; set; }
+}
+
+public class CreateProgressTrackRequest
+{
+    public string Type { get; set; } = "vow";
+    public string Name { get; set; } = string.Empty;
+    public string Rank { get; set; } = "dangerous";
+}
+
+public class TickProgressRequest
+{
+    public int Ticks { get; set; } = 0;
+}
+
+public class SetProgressRequest
+{
+    public int Progress { get; set; }
+}
+
+public class StateDiffEvent
+{
+    public CharacterStateDto Character { get; set; } = new();
+    public ProgressTrackDto? ActiveCombat { get; set; }
+    public List<ProgressTrackDto> ActiveVows { get; set; } = [];
+    public string? ProgressToast { get; set; }
+}
+
+public class ContextMemoryResponse
+{
+    public string EstablishedLore { get; set; } = string.Empty;
+    public string RecentRecap { get; set; } = string.Empty;
+}
+
+public class PatchContextMemoryRequest
+{
+    public string? EstablishedLore { get; set; }
+    public string? RecentRecap { get; set; }
+}
+
+public class UsageInfoResponse
+{
+    public string Tier { get; set; } = "sonnet";
+    public int OpusBalance { get; set; }
+    public int OpusExchangesUsed { get; set; }
+    public int SonnetExchangesUsed { get; set; }
+    public long TotalInputTokens { get; set; }
+    public long TotalOutputTokens { get; set; }
+}
+
+public class AddOpusExchangesRequest
+{
+    public int Count { get; set; }
+}

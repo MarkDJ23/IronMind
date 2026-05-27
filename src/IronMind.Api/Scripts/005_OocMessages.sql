@@ -1,0 +1,2 @@
+IF COL_LENGTH('Messages', 'IsOoc') IS NULL
+    ALTER TABLE Messages ADD IsOoc BIT NOT NULL DEFAULT 0;

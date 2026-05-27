@@ -1,0 +1,99 @@
+export interface CharacterState {
+  name: string;
+  edge: number;
+  heart: number;
+  iron: number;
+  shadow: number;
+  wits: number;
+  health: number;
+  spirit: number;
+  supply: number;
+  momentum: number;
+  momentumMax: number;
+  conditions: string[];
+}
+
+export interface ProgressTrack {
+  id?: string;
+  type?: string;
+  name: string;
+  rank: string;
+  progress: number; // 0–40
+}
+
+export interface GameStateResponse {
+  character: CharacterState;
+  messages: MessageDto[];
+  activeCombat: ProgressTrack | null;
+  activeVows: ProgressTrack[];
+  includeDelve: boolean;
+}
+
+export interface MessageDto {
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
+
+export interface MoveRequiredResponse {
+  moveId: string;
+  moveName: string;
+  trigger: string;
+  stat: string;
+  statValue: number;
+  pendingContent: string;
+}
+
+export interface RollRequest {
+  pendingContent: string;
+  moveId: string;
+  statUsed: string;
+  statValue: number;
+  bonus: number;
+  actionDie: number;
+  challengeDice: [number, number];
+}
+
+export interface RollResult {
+  actionDie: number;
+  challengeDice: [number, number];
+  statValue: number;
+  bonus: number;
+  outcome: 'strong_hit' | 'weak_hit' | 'miss';
+  isMatch: boolean;
+}
+
+export interface StateDiffEvent {
+  character: CharacterState;
+  activeCombat: ProgressTrack | null;
+  activeVows: ProgressTrack[];
+  progressToast: string | null;
+}
+
+export type ChatMessage = {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  rollResult?: RollResult;
+};
+
+export interface CampaignSummary {
+  id: string;
+  name: string;
+  characterName: string;
+  updatedAt: string;
+}
+
+export interface CreateCampaignRequest {
+  campaignName: string;
+  characterName: string;
+  edge: number;
+  heart: number;
+  iron: number;
+  shadow: number;
+  wits: number;
+  worldTruths?: string;
+  startingVow?: string;
+  startingVowRank?: string;
+  includeDelve?: boolean;
+}

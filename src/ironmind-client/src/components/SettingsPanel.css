@@ -1,0 +1,407 @@
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 300;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 54px 14px 0;
+}
+
+.settings-panel {
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 20px 22px;
+  width: 340px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.04em;
+}
+
+.settings-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: var(--text-base);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: color 0.15s;
+}
+.settings-close:hover { color: var(--text); }
+
+.settings-section { display: flex; flex-direction: column; gap: 10px; }
+
+.settings-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.settings-size-options {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-size-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.settings-size-btn:hover { border-color: var(--border-light); background: var(--surface-raise); }
+
+.settings-size-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.settings-size-sample {
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+
+.settings-size-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.settings-size-btn.active .settings-size-label { color: var(--accent); }
+
+.settings-note {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Model selector ──────────────────────────────────────────── */
+.settings-model-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.settings-model-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.settings-model-btn:hover { border-color: var(--border-light); background: var(--surface-raise); }
+
+.settings-model-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.settings-model-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-model-btn.active .settings-model-label { color: var(--accent); }
+
+.settings-model-note {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* ── Token display ───────────────────────────────────────────── */
+.settings-token-empty {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.settings-token-row {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-token-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  min-width: 52px;
+}
+
+.settings-token-total {
+  border-color: var(--border-light);
+  background: var(--surface-raise);
+}
+
+.settings-token-chip-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.settings-token-chip-val {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ── Usage & billing ────────────────────────────────────────── */
+.settings-usage-grid {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-usage-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 6px;
+}
+
+.settings-usage-stat.warn {
+  border-color: #c44;
+  background: rgba(204, 68, 68, 0.08);
+}
+
+.settings-usage-val {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+
+.settings-usage-key {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.settings-usage-warn {
+  font-size: var(--text-xs);
+  color: #c44;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.settings-pack-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-pack-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.settings-pack-btn {
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.settings-pack-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.settings-pack-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Context memory ─────────────────────────────────────────── */
+.settings-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.settings-hint {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.settings-textarea {
+  width: 100%;
+  min-height: 80px;
+  max-height: 200px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  resize: vertical;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.settings-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.settings-textarea::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.settings-save-btn {
+  width: 100%;
+  padding: 8px 0;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--surface);
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.settings-save-btn:hover { opacity: 0.85; }
+.settings-save-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Account section ───────────────────────────────────────── */
+.settings-account {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-account-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.settings-account-email {
+  font-size: var(--text-sm);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.settings-account-name {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.settings-account-meta {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.settings-tier-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.tier-free {
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.tier-adventurer {
+  color: #60c8b8;
+  background: #142e28;
+  border: 1px solid #2a6858;
+}
+
+.tier-storyteller {
+  color: #c080c8;
+  background: #2a1830;
+  border: 1px solid #5a3860;
+}
+
+.tier-admin {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-dim);
+}
+
+.settings-logout-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.settings-logout-btn:hover {
+  color: var(--red);
+  border-color: var(--red-border);
+}

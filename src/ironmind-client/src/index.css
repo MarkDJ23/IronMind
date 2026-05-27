@@ -1,0 +1,69 @@
+* { box-sizing: border-box; }
+
+/* ── Font size scale ──────────────────────────────────────────── */
+:root {
+  /* colour palette */
+  --bg:            #201d17;
+  --surface:       #2a2620;
+  --surface-raise: #35302a;
+  --border:        #4a4438;
+  --border-light:  #5e5848;
+  --text:          #f0e8d6;
+  --text-muted:    #a89880;
+  --text-dim:      #6e6050;
+  --accent:        #d4a848;
+  --accent-dim:    #8a6a28;
+  --accent-bg:     #2e2210;
+  --green:         #6ab87a;
+  --green-bg:      #1a2e1e;
+  --green-border:  #386048;
+  --amber:         #c89840;
+  --amber-bg:      #2e2410;
+  --amber-border:  #6a4a18;
+  --red:           #c87070;
+  --red-bg:        #2e1818;
+  --red-border:    #6a3030;
+  --blue:          #7ab4d8;
+
+  /* typography — Normal (comfortable default) */
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-md:   18px;
+  --text-lg:   21px;
+  --text-xl:   25px;
+  --line-body: 1.65;
+}
+
+/* Large */
+:root[data-ui-size="large"] {
+  --text-xs:   14px;
+  --text-sm:   16px;
+  --text-base: 19px;
+  --text-md:   21px;
+  --text-lg:   25px;
+  --text-xl:   30px;
+}
+
+/* Extra Large */
+:root[data-ui-size="xl"] {
+  --text-xs:   16px;
+  --text-sm:   19px;
+  --text-base: 22px;
+  --text-md:   25px;
+  --text-lg:   29px;
+  --text-xl:   35px;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+}
+
+#root { height: 100%; }

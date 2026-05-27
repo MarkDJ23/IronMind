@@ -1,0 +1,198 @@
+import { useState } from 'react';
+import type { MoveRequiredResponse, RollResult } from '../types/game';
+import './DiceOverlay.css';
+
+interface Props {
+  move: MoveRequiredResponse;
+  forwardBonus?: number;
+  momentum: number;
+  momentumMax: number;
+  onRoll: (result: RollResult & { actionDie: number; challengeDice: [number, number] }) => void;
+  onBurnMomentum?: () => void;
+  onCancel: () => void;
+}
+
+const STAT_LABELS: Record<string, string> = {
+  edge: 'Edge', heart: 'Heart', iron: 'Iron', shadow: 'Shadow', wits: 'Wits',
+  supply: 'Supply', any: 'Choose',
+};
+
+const OUTCOME_LABELS: Record<string, string> = {
+  strong_hit: 'Strong Hit',
+  weak_hit: 'Weak Hit',
+  miss: 'Miss',
+};
+
+export function DiceOverlay({ move, forwardBonus = 0, momentum, onRoll, onBurnMomentum, onCancel }: Props) {
+  const [actionDie, setActionDie] = useState<number | null>(null);
+  const [challenge1, setChallenge1] = useState<number | null>(null);
+  const [challenge2, setChallenge2] = useState<number | null>(null);
+  const [manualMode, setManualMode] = useState(false);
+
+  const statValue = move.statValue;
+  const bonus = forwardBonus;
+  const actionScore = actionDie != null ? actionDie + statValue + bonus : null;
+
+  const handleAutoRoll = () => {
+    const d6 = Math.ceil(Math.random() * 6);
+    const c1 = Math.ceil(Math.random() * 10);
+    const c2 = Math.ceil(Math.random() * 10);
+    setActionDie(d6);
+    setChallenge1(c1);
+    setChallenge2(c2);
+    setManualMode(false);
+  };
+
+  const canSubmit = actionDie != null && challenge1 != null && challenge2 != null;
+
+  const resolveOutcome = (score: number, c1: number, c2: number) => {
+    const beats0 = score > c1;
+    const beats1 = score > c2;
+    return beats0 && beats1 ? 'strong_hit' : !beats0 && !beats1 ? 'miss' : 'weak_hit';
+  };
+
+  const currentOutcome = canSubmit
+    ? resolveOutcome(actionScore!, challenge1!, challenge2!)
+    : null;
+
+  const isMatch = canSubmit && challenge1 === challenge2;
+
+  const handleSubmit = () => {
+    if (!canSubmit || !currentOutcome) return;
+    onRoll({
+      actionDie: actionDie!,
+      challengeDice: [challenge1!, challenge2!],
+      statValue,
+      bonus,
+      outcome: currentOutcome as 'strong_hit' | 'weak_hit' | 'miss',
+      isMatch: isMatch,
+    });
+  };
+
+  const canBurn = canSubmit
+    && momentum > 0
+    && currentOutcome !== 'strong_hit'
+    && (momentum > challenge1! || momentum > challenge2!);
+
+  const burnedOutcome = canBurn
+    ? (momentum > challenge1! && momentum > challenge2! ? 'strong_hit' : 'weak_hit')
+    : null;
+
+  const handleBurn = () => {
+    if (!canBurn || !burnedOutcome) return;
+    onBurnMomentum?.();
+    onRoll({
+      actionDie: actionDie!,
+      challengeDice: [challenge1!, challenge2!],
+      statValue,
+      bonus,
+      outcome: burnedOutcome,
+      isMatch: isMatch,
+    });
+  };
+
+  return (
+    <div className="dice-overlay" onClick={onCancel}>
+      <div className="dice-panel" onClick={e => e.stopPropagation()}>
+        <div className="dice-header">
+          <span className="move-name">{move.moveName}</span>
+          <button className="cancel-btn" onClick={onCancel}>✕</button>
+        </div>
+        <p className="move-trigger">{move.trigger}</p>
+
+        <div className="dice-stat-row">
+          <span className="dice-stat-label">
+            {STAT_LABELS[move.stat] ?? move.stat}
+          </span>
+          <span className="dice-stat-value">{statValue}</span>
+          {bonus > 0 && <span className="dice-bonus">+{bonus} forward</span>}
+        </div>
+
+        <div className="dice-area">
+          {actionDie != null ? (
+            <>
+              <div className="dice-equation">
+                <div className="die die-sm action-die">
+                  <span className="die-label">d6</span>
+                  <span className="die-value">{actionDie}</span>
+                </div>
+                <span className="dice-op">+</span>
+                <div className="die die-sm">
+                  <span className="die-label">{STAT_LABELS[move.stat]}</span>
+                  <span className="die-value">{statValue}</span>
+                </div>
+                {bonus > 0 && <>
+                  <span className="dice-op">+</span>
+                  <div className="die die-sm">
+                    <span className="die-label">Fwd</span>
+                    <span className="die-value">{bonus}</span>
+                  </div>
+                </>}
+                <span className="dice-op">=</span>
+                <div className="die die-score">
+                  <span className="die-label">Score</span>
+                  <span className="die-value">{actionScore}</span>
+                </div>
+              </div>
+
+              <div className="dice-vs-row">
+                <span className="dice-vs-label">vs</span>
+                <div className={`die-challenge${challenge1 != null && actionScore! > challenge1 ? ' beaten' : ' beats'}`}>
+                  {challenge1}
+                </div>
+                <div className={`die-challenge${challenge2 != null && actionScore! > challenge2 ? ' beaten' : ' beats'}`}>
+                  {challenge2}
+                </div>
+              </div>
+
+              {currentOutcome && (
+                <div className={`dice-outcome dice-outcome--${currentOutcome}`}>
+                  {OUTCOME_LABELS[currentOutcome]}
+                  {isMatch && <span className="dice-match">Match!</span>}
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="dice-prompt">Roll the dice to determine your fate.</p>
+          )}
+
+          {manualMode && (
+            <div className="manual-inputs">
+              <label>
+                d6
+                <input type="number" min={1} max={6} value={actionDie ?? ''} onChange={e => setActionDie(+e.target.value)} />
+              </label>
+              <label>
+                d10
+                <input type="number" min={1} max={10} value={challenge1 ?? ''} onChange={e => setChallenge1(+e.target.value)} />
+              </label>
+              <label>
+                d10
+                <input type="number" min={1} max={10} value={challenge2 ?? ''} onChange={e => setChallenge2(+e.target.value)} />
+              </label>
+            </div>
+          )}
+        </div>
+
+        <div className="dice-actions">
+          <button className="manual-btn" onClick={() => setManualMode(m => !m)}>
+            {manualMode ? 'Auto' : '⚙'}
+          </button>
+          {canSubmit ? (
+            <>
+              <button className="roll-btn" onClick={handleAutoRoll}>Re-Roll</button>
+              <button className="submit-btn" onClick={handleSubmit}>Confirm</button>
+            </>
+          ) : (
+            <button className="roll-btn" onClick={handleAutoRoll}>Roll Dice</button>
+          )}
+          {canBurn && (
+            <button className="burn-btn" onClick={handleBurn}>
+              Burn ({momentum})
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

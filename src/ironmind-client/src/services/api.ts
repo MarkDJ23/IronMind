@@ -1,0 +1,499 @@
+import type {
+  GameStateResponse,
+  MoveRequiredResponse,
+  RollRequest,
+  StateDiffEvent,
+  CampaignSummary,
+  CreateCampaignRequest,
+} from '../types/game';
+import { getAccessToken, refreshTokens } from './auth';
+
+// Game endpoints now under /api/campaigns/{campaignId}/game
+function gameBase(campaignId: string) {
+  return `/api/campaigns/${campaignId}/game`;
+}
+
+async function authFetch(url: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  const token = getAccessToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  let res = await fetch(url, { ...init, headers });
+  if (res.status === 401) {
+    const refreshed = await refreshTokens();
+    if (refreshed) {
+      headers.set('Authorization', `Bearer ${refreshed.accessToken}`);
+      res = await fetch(url, { ...init, headers });
+    }
+  }
+  return res;
+}
+
+export async function fetchState(campaignId: string): Promise<GameStateResponse> {
+  const res = await authFetch(`${gameBase(campaignId)}/state`);
+  if (!res.ok) throw new Error('Failed to fetch game state');
+  return res.json();
+}
+
+export type TokenUsage = { input: number; output: number };
+
+export type StreamCallbacks = {
+  onText: (chunk: string) => void;
+  onState: (state: StateDiffEvent) => void;
+  onUsage?: (usage: TokenUsage) => void;
+  onFollowUpMove?: (move: MoveRequiredResponse) => void;
+  onModelDowngrade?: (model: string) => void;
+  onDone: () => void;
+  onError: (err: string) => void;
+};
+
+/**
+ * Send a player message. If a move triggers, returns MoveRequiredResponse.
+ * If Claude narrates directly (no move), streams via callbacks and returns null.
+ */
+export async function sendMessage(
+  campaignId: string,
+  content: string,
+  callbacks: StreamCallbacks,
+  model?: string,
+): Promise<MoveRequiredResponse | null> {
+  let res: Response;
+  try {
+    res = await authFetch(`${gameBase(campaignId)}/message`, {
+      method: 'POST',
+      headers: buildHeaders(model),
+      body: JSON.stringify({ content }),
+    });
+  } catch {
+    callbacks.onError('Network error');
+    return null;
+  }
+
+  if (!res.ok) {
+    if (res.status === 402) {
+      try {
+        const body = await res.json();
+        callbacks.onError(body.error ?? 'Exchange limit reached.');
+      } catch {
+        callbacks.onError('Exchange limit reached.');
+      }
+    } else {
+      callbacks.onError('Server error');
+    }
+    return null;
+  }
+
+  const contentType = res.headers.get('Content-Type') ?? '';
+
+  if (contentType.includes('application/json')) {
+    const data = await res.json();
+    return data as MoveRequiredResponse;
+  }
+
+  // SSE stream — no move triggered, Claude narrates directly
+  await consumeStream(res, callbacks);
+  return null;
+}
+
+export async function sendRoll(campaignId: string, req: RollRequest, callbacks: StreamCallbacks, model?: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await authFetch(`${gameBase(campaignId)}/roll`, {
+      method: 'POST',
+      headers: buildHeaders(model),
+      body: JSON.stringify(req),
+    });
+  } catch {
+    callbacks.onError('Network error');
+    return;
+  }
+
+  if (!res.ok || !res.body) {
+    if (res.status === 402) {
+      try {
+        const body = await res.json();
+        callbacks.onError(body.error ?? 'Exchange limit reached.');
+      } catch {
+        callbacks.onError('Exchange limit reached.');
+      }
+    } else {
+      callbacks.onError('Server error');
+    }
+    return;
+  }
+
+  await consumeStream(res, callbacks);
+}
+
+export async function patchCharacter(
+  campaignId: string,
+  patch: { health?: number; spirit?: number; supply?: number; momentum?: number }
+): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/character`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function resetSession(campaignId: string): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/reset`, { method: 'POST' });
+}
+
+async function consumeStream(res: Response, callbacks: StreamCallbacks): Promise<void> {
+  if (!res.body) { callbacks.onError('No response body'); return; }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const events = buffer.split('\n\n');
+    buffer = events.pop() ?? '';
+
+    for (const event of events) {
+      if (!event.trim()) continue;
+      const lines = event.split('\n');
+      const eventType = lines.find(l => l.startsWith('event:'))?.slice('event:'.length).trim();
+      // SSE multi-line data: join all "data:" lines with \n, strip only the leading space the spec adds
+      const dataLines = lines.filter(l => l.startsWith('data:'));
+      const data = dataLines.map(l => l.slice('data:'.length).replace(/^ /, '')).join('\n');
+
+      if (eventType === 'text') {
+        callbacks.onText(data);
+      } else if (eventType === 'state') {
+        try { callbacks.onState(JSON.parse(data)); } catch { /* ignore parse errors */ }
+      } else if (eventType === 'usage') {
+        try { callbacks.onUsage?.(JSON.parse(data)); } catch { /* ignore parse errors */ }
+      } else if (eventType === 'followUpMove') {
+        try { callbacks.onFollowUpMove?.(JSON.parse(data)); } catch { /* ignore parse errors */ }
+      } else if (eventType === 'modelDowngrade') {
+        callbacks.onModelDowngrade?.(data);
+      } else if (eventType === 'done') {
+        callbacks.onDone();
+      }
+    }
+  }
+}
+
+function buildHeaders(model?: string): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (model) headers['X-Claude-Model'] = model;
+  return headers;
+}
+
+// Journal endpoints
+export interface JournalTrack {
+  id: string;
+  type: string;
+  name: string;
+  rank: string;
+  progress: number;
+}
+
+export interface JournalData {
+  description: string;
+  inventory: string;
+  progressTracks: JournalTrack[];
+}
+
+export async function fetchJournal(campaignId: string): Promise<JournalData> {
+  const res = await authFetch(`${gameBase(campaignId)}/journal`);
+  if (!res.ok) throw new Error('Failed to fetch journal');
+  return res.json();
+}
+
+export async function patchJournal(
+  campaignId: string,
+  patch: { description?: string; inventory?: string }
+): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/journal`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function createProgressTrack(
+  campaignId: string,
+  req: { type: string; name: string; rank: string }
+): Promise<JournalTrack> {
+  const res = await authFetch(`${gameBase(campaignId)}/progress`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) throw new Error('Failed to create progress track');
+  return res.json();
+}
+
+export async function tickProgress(
+  campaignId: string,
+  trackId: string,
+  ticks?: number
+): Promise<{ progress: number }> {
+  const res = await authFetch(`${gameBase(campaignId)}/progress/${trackId}/tick`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticks: ticks ?? 0 }),
+  });
+  if (!res.ok) throw new Error('Failed to tick progress');
+  return res.json();
+}
+
+export async function setProgress(
+  campaignId: string,
+  trackId: string,
+  progress: number
+): Promise<{ progress: number }> {
+  const res = await authFetch(`${gameBase(campaignId)}/progress/${trackId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ progress }),
+  });
+  if (!res.ok) throw new Error('Failed to set progress');
+  return res.json();
+}
+
+export async function completeProgress(
+  campaignId: string,
+  trackId: string
+): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/progress/${trackId}/complete`, {
+    method: 'POST',
+  });
+}
+
+// Usage tracking
+export interface UsageInfo {
+  tier: string;
+  opusBalance: number;
+  opusExchangesUsed: number;
+  sonnetExchangesUsed: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+}
+
+export async function fetchUsage(campaignId: string): Promise<UsageInfo> {
+  const res = await authFetch(`${gameBase(campaignId)}/usage`);
+  if (!res.ok) throw new Error('Failed to fetch usage');
+  return res.json();
+}
+
+export async function addOpusExchanges(campaignId: string, count: number): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/usage/add-opus`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ count }),
+  });
+}
+
+// Context memory (established lore + recent recap)
+export interface ContextMemory {
+  establishedLore: string;
+  recentRecap: string;
+}
+
+export async function fetchContextMemory(campaignId: string): Promise<ContextMemory> {
+  const res = await authFetch(`${gameBase(campaignId)}/context-memory`);
+  if (!res.ok) throw new Error('Failed to fetch context memory');
+  return res.json();
+}
+
+export async function patchContextMemory(
+  campaignId: string,
+  patch: { establishedLore?: string; recentRecap?: string }
+): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/context-memory`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+}
+
+// OOC chat
+export type OocCallbacks = {
+  onText: (chunk: string) => void;
+  onUsage?: (usage: TokenUsage) => void;
+  onDone: () => void;
+  onError: (err: string) => void;
+};
+
+export async function sendOoc(
+  campaignId: string,
+  content: string,
+  callbacks: OocCallbacks,
+  model?: string,
+): Promise<void> {
+  let res: Response;
+  try {
+    res = await authFetch(`${gameBase(campaignId)}/ooc`, {
+      method: 'POST',
+      headers: buildHeaders(model),
+      body: JSON.stringify({ content }),
+    });
+  } catch {
+    callbacks.onError('Network error');
+    return;
+  }
+  if (!res.ok || !res.body) {
+    if (res.status === 402) {
+      try {
+        const body = await res.json();
+        callbacks.onError(body.error ?? 'Exchange limit reached.');
+      } catch {
+        callbacks.onError('Exchange limit reached.');
+      }
+    } else {
+      callbacks.onError('Server error');
+    }
+    return;
+  }
+  await consumeStream(res, {
+    onText: callbacks.onText,
+    onState: () => {},
+    onUsage: callbacks.onUsage,
+    onDone: callbacks.onDone,
+    onError: callbacks.onError,
+  });
+}
+
+// Campaign endpoints
+export async function fetchCampaigns(): Promise<CampaignSummary[]> {
+  const res = await authFetch('/api/campaigns');
+  if (!res.ok) throw new Error('Failed to fetch campaigns');
+  return res.json();
+}
+
+export async function deleteCampaign(id: string): Promise<void> {
+  const res = await authFetch(`/api/campaigns/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('Failed to delete campaign');
+}
+
+export async function createCampaign(req: CreateCampaignRequest): Promise<string> {
+  const res = await authFetch('/api/campaigns', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) throw new Error('Failed to create campaign');
+  const data = await res.json();
+  return data.id as string;
+}
+
+// Oracle endpoints
+export interface OracleSummary {
+  id: string;
+  name: string;
+  category: string;
+  isDelve: boolean;
+  entryCount: number;
+}
+
+export interface OracleRollResult {
+  tableId: string;
+  tableName: string;
+  roll: number;
+  result: string;
+}
+
+export interface AskOracleResult {
+  roll: number;
+  threshold: number;
+  likelihood: string;
+  answer: boolean;
+}
+
+export async function fetchOracles(includeDelve = false): Promise<OracleSummary[]> {
+  const res = await authFetch(`/api/oracles?includeDelve=${includeDelve}`);
+  if (!res.ok) throw new Error('Failed to fetch oracles');
+  return res.json();
+}
+
+export async function rollOracle(tableId: string): Promise<OracleRollResult> {
+  const res = await authFetch(`/api/oracles/${tableId}/roll`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to roll oracle');
+  return res.json();
+}
+
+export async function askOracle(likelihood: string): Promise<AskOracleResult> {
+  const res = await authFetch('/api/oracles/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ likelihood }),
+  });
+  if (!res.ok) throw new Error('Failed to ask oracle');
+  return res.json();
+}
+
+// Account endpoints
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const res = await authFetch('/api/auth/password', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error ?? 'Failed to change password');
+  }
+}
+
+export async function changeEmail(newEmail: string, password: string): Promise<void> {
+  const res = await authFetch('/api/auth/email', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ newEmail, password }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error ?? 'Failed to change email');
+  }
+}
+
+export async function changeDisplayName(displayName: string): Promise<void> {
+  const res = await authFetch('/api/auth/display-name', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ displayName }),
+  });
+  if (!res.ok) throw new Error('Failed to change display name');
+}
+
+// Admin endpoints
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string | null;
+  tier: string;
+  isAdmin: boolean;
+  freeExchangesUsed: number;
+  opusExchangesBalance: number;
+}
+
+export async function fetchAllUsers(): Promise<AdminUser[]> {
+  const res = await authFetch('/api/admin/users');
+  if (!res.ok) throw new Error('Failed to fetch users');
+  return res.json();
+}
+
+export async function setUserTier(userId: string, tier: string): Promise<void> {
+  const res = await authFetch(`/api/admin/users/${userId}/tier`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tier }),
+  });
+  if (!res.ok) throw new Error('Failed to set tier');
+}
+
+export async function adjustUserOpus(userId: string, delta: number): Promise<void> {
+  const res = await authFetch(`/api/admin/users/${userId}/opus`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ delta }),
+  });
+  if (!res.ok) throw new Error('Failed to adjust opus balance');
+}

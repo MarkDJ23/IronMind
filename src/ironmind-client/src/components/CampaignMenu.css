@@ -1,0 +1,288 @@
+.campaign-menu {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 2rem;
+}
+
+.campaign-menu__inner {
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.campaign-menu__header { text-align: center; }
+
+.campaign-menu__title {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin: 0;
+}
+
+.campaign-menu__subtitle {
+  color: var(--text-muted);
+  margin: 0.5rem 0 0;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.campaign-menu__loading,
+.campaign-menu__error,
+.campaign-menu__empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  padding: 2rem;
+  font-style: italic;
+}
+
+.campaign-menu__error { color: var(--red); }
+
+.campaign-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.campaign-card-wrapper {
+  position: relative;
+}
+
+.campaign-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 1.1rem 1.4rem;
+  padding-right: 2.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.campaign-card:hover {
+  border-color: var(--accent-dim);
+  background: var(--surface-raise);
+}
+
+.campaign-card__delete {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 14px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+
+.campaign-card-wrapper:hover .campaign-card__delete {
+  opacity: 1;
+}
+
+.campaign-card__delete:hover {
+  color: #c44;
+  background: rgba(204, 68, 68, 0.1);
+}
+
+.campaign-card__name {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.campaign-card__character {
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.campaign-card__date {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  margin-top: 0.1rem;
+}
+
+.campaign-menu__new-btn {
+  align-self: center;
+  padding: 0.85rem 2.5rem;
+  background: var(--accent-dim);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  letter-spacing: 0.04em;
+}
+
+.campaign-menu__new-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.campaign-menu__settings {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+}
+
+.campaign-menu__settings-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: var(--text-md);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.campaign-menu__settings-btn:hover { color: var(--text-muted); border-color: var(--border-light); }
+
+/* ── Delete confirmation modal ──────────────────────────────── */
+.delete-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.delete-modal {
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 24px 28px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.delete-modal__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: #c44;
+}
+
+.delete-modal__text {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.delete-modal__text strong {
+  color: var(--text);
+}
+
+.delete-modal__code {
+  display: inline-block;
+  font-family: monospace;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  letter-spacing: 0.2em;
+}
+
+.delete-modal__input {
+  width: 100%;
+  padding: 8px 12px;
+  font-family: monospace;
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.delete-modal__input:focus {
+  outline: none;
+  border-color: #c44;
+}
+
+.delete-modal__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.delete-modal__cancel {
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.delete-modal__cancel:hover {
+  border-color: var(--border-light);
+}
+
+.delete-modal__confirm {
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #fff;
+  background: #c44;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.delete-modal__confirm:hover {
+  opacity: 0.85;
+}
+
+.delete-modal__confirm:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

@@ -1,0 +1,374 @@
+.journal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.journal-panel {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  width: 560px;
+  max-width: 95vw;
+  max-height: 80vh;
+  box-shadow: 0 8px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header with tabs ──────────────────────────────────────── */
+.journal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+}
+
+.journal-tabs {
+  display: flex;
+  gap: 0;
+}
+
+.journal-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 14px 16px 12px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.journal-tab:hover { color: var(--text); }
+
+.journal-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.journal-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: var(--text-base);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: color 0.15s;
+}
+.journal-close:hover { color: var(--text); }
+
+/* ── Body ──────────────────────────────────────────────────── */
+.journal-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.journal-loading {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.journal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.journal-field-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.journal-textarea {
+  width: 100%;
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  padding: 12px 14px;
+  resize: vertical;
+  min-height: 180px;
+  transition: border-color 0.15s;
+}
+
+.journal-textarea:focus {
+  outline: none;
+  border-color: var(--accent-dim);
+}
+
+.journal-textarea::placeholder {
+  color: var(--text-dim);
+}
+
+/* ── Progress tab header ──────────────────────────────────── */
+.journal-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.journal-add-btn {
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.journal-add-btn:hover {
+  border-color: var(--accent-dim);
+}
+
+/* ── Create form ──────────────────────────────────────────── */
+.journal-create-form {
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journal-create-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.journal-select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.journal-select:focus { outline: none; border-color: var(--accent-dim); }
+
+.journal-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  padding: 7px 10px;
+}
+
+.journal-input:focus { outline: none; border-color: var(--accent-dim); }
+.journal-input::placeholder { color: var(--text-dim); }
+
+.journal-rank-pills {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.journal-rank-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 8px;
+  cursor: pointer;
+  text-transform: capitalize;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.journal-rank-pill:hover { border-color: var(--border-light); color: var(--text); }
+
+.journal-rank-pill.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.journal-rank-ticks {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.journal-rank-pill.active .journal-rank-ticks {
+  color: var(--accent-dim);
+}
+
+.journal-create-btn {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-dim);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+
+.journal-create-btn:hover { opacity: 0.85; }
+.journal-create-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Track list ───────────────────────────────────────────── */
+.journal-empty {
+  color: var(--text-dim);
+  font-style: italic;
+  margin: 0;
+}
+
+.journal-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.journal-track {
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journal-track-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.journal-track-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.journal-track-meta {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.journal-track-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.journal-track-btn {
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.journal-track-btn:hover { opacity: 0.85; }
+
+.journal-track-btn.mark {
+  background: var(--accent-bg);
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+
+.journal-track-btn.pin {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.journal-track-btn.complete {
+  background: var(--green-bg);
+  border-color: var(--green-border);
+  color: var(--green);
+}
+
+/* ── Progress boxes ───────────────────────────────────────── */
+.journal-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.journal-progress-boxes {
+  display: flex;
+  gap: 3px;
+}
+
+.journal-pbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 2px;
+  background: var(--accent-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.journal-pbox.clickable { cursor: pointer; }
+.journal-pbox.clickable:hover { transform: scale(1.15); }
+
+.journal-pbox.filled {
+  background: #c8601a;
+  border-color: #e8801a;
+}
+
+.journal-pbox.partial {
+  background: var(--accent-bg);
+  border-color: #c8601a;
+}
+
+.journal-pbox-ticks {
+  font-size: 9px;
+  font-weight: 700;
+  color: #c8601a;
+  line-height: 1;
+}
+
+.journal-progress-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

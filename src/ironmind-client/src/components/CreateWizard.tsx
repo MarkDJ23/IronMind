@@ -1,0 +1,357 @@
+import { useState } from 'react';
+import type { CreateCampaignRequest } from '../types/game';
+import { TRUTH_CATEGORIES } from '../data/truths';
+import './CreateWizard.css';
+
+interface Props {
+  onCreate: (req: CreateCampaignRequest) => Promise<void>;
+  onCancel: () => void;
+}
+
+const STAT_NAMES = ['edge', 'heart', 'iron', 'shadow', 'wits'] as const;
+type StatName = typeof STAT_NAMES[number];
+
+
+type Stats = Record<StatName, number>;
+
+const DEFAULT_STATS: Stats = { edge: 1, heart: 1, iron: 1, shadow: 1, wits: 1 };
+
+function totalStats(s: Stats) {
+  return STAT_NAMES.reduce((sum, k) => sum + s[k], 0);
+}
+
+export function CreateWizard({ onCreate, onCancel }: Props) {
+  const [step, setStep] = useState(0);
+  const [campaignName, setCampaignName] = useState('');
+  const [characterName, setCharacterName] = useState('');
+  const [stats, setStats] = useState<Stats>({ ...DEFAULT_STATS });
+  const [selectedTruths, setSelectedTruths] = useState<Record<string, number | 'custom'>>({});
+  const [customTruthTexts, setCustomTruthTexts] = useState<Record<string, string>>({});
+  const [startingVow, setStartingVow] = useState('');
+  const [startingVowRank, setStartingVowRank] = useState('dangerous');
+  const [includeDelve, setIncludeDelve] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const total = totalStats(stats);
+
+  // Step 0 validation
+  const step0Valid = campaignName.trim().length > 0 && characterName.trim().length > 0;
+
+  // Step 1 validation
+  const step1Valid = total === 9 && STAT_NAMES.every(k => stats[k] >= 1 && stats[k] <= 3);
+
+  // Step 2 validation
+  const step2Valid = TRUTH_CATEGORIES.every(cat => {
+    const sel = selectedTruths[cat.id];
+    if (sel === undefined) return false;
+    if (sel === 'custom') return (customTruthTexts[cat.id] ?? '').trim().length > 0;
+    return true;
+  });
+
+  function randomizeStats() {
+    const base = [3, 2, 2, 1, 1];
+    for (let i = base.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [base[i], base[j]] = [base[j], base[i]];
+    }
+    const next: Stats = { edge: 0, heart: 0, iron: 0, shadow: 0, wits: 0 };
+    STAT_NAMES.forEach((k, i) => { next[k] = base[i]; });
+    setStats(next);
+  }
+
+  function setStat(k: StatName, v: number) {
+    setStats(prev => ({ ...prev, [k]: Math.max(1, Math.min(3, v)) }));
+  }
+
+  function randomizeTruths() {
+    const next: Record<string, number> = {};
+    for (const cat of TRUTH_CATEGORIES) {
+      next[cat.id] = Math.floor(Math.random() * cat.options.length);
+    }
+    setSelectedTruths(next);
+  }
+
+  function buildWorldTruths(): string {
+    const arr = TRUTH_CATEGORIES.map(cat => {
+      const sel = selectedTruths[cat.id];
+      const text = sel === 'custom'
+        ? customTruthTexts[cat.id]?.trim() ?? ''
+        : cat.options[sel as number]?.label ?? '';
+      return { category: cat.name, text };
+    });
+    return JSON.stringify(arr);
+  }
+
+  async function handleSubmit() {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const req: CreateCampaignRequest = {
+        campaignName: campaignName.trim(),
+        characterName: characterName.trim(),
+        edge: stats.edge,
+        heart: stats.heart,
+        iron: stats.iron,
+        shadow: stats.shadow,
+        wits: stats.wits,
+        worldTruths: buildWorldTruths(),
+        startingVow: startingVow.trim() || undefined,
+        startingVowRank: startingVow.trim() ? startingVowRank : undefined,
+        includeDelve,
+      };
+      await onCreate(req);
+    } catch {
+      setError('Failed to create campaign. Please try again.');
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="wizard">
+      <div className="wizard__inner">
+        <header className="wizard__header">
+          <button className="wizard__cancel" onClick={onCancel}>← Back</button>
+          <div className="wizard__steps">
+            {[0, 1, 2, 3, 4].map(i => (
+              <div key={i} className={`wizard__dot${i === step ? ' wizard__dot--active' : i < step ? ' wizard__dot--done' : ''}`} />
+            ))}
+          </div>
+        </header>
+
+        {step === 0 && (
+          <div className="wizard__step">
+            <h2 className="wizard__step-title">Name Your Journey</h2>
+            <label className="wizard__label">
+              Campaign name
+              <input
+                className="wizard__input"
+                value={campaignName}
+                onChange={e => setCampaignName(e.target.value)}
+                placeholder="The Iron Road"
+                autoFocus
+              />
+            </label>
+            <label className="wizard__label">
+              Character name
+              <input
+                className="wizard__input"
+                value={characterName}
+                onChange={e => setCharacterName(e.target.value)}
+                placeholder="Kael"
+              />
+            </label>
+            <label className="wizard__checkbox-label">
+              <input
+                type="checkbox"
+                checked={includeDelve}
+                onChange={e => setIncludeDelve(e.target.checked)}
+              />
+              <div>
+                <div className="wizard__checkbox-title">Include Ironsworn: Delve</div>
+                <div className="wizard__checkbox-desc">Adds site exploration moves, Delve oracles, and dungeon-delving mechanics.</div>
+              </div>
+            </label>
+            <div className="wizard__actions">
+              <button className="wizard__btn wizard__btn--primary" disabled={!step0Valid} onClick={() => setStep(1)}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="wizard__step">
+            <h2 className="wizard__step-title">Set Your Stats</h2>
+            <p className="wizard__hint">Distribute 9 points across 5 stats (min 1 each, max 3).</p>
+
+            <button className="wizard__btn wizard__btn--secondary" onClick={randomizeStats}>
+              Randomize
+            </button>
+
+            <div className="wizard__stats">
+              {STAT_NAMES.map(k => (
+                <label key={k} className="wizard__stat-row">
+                  <span className="wizard__stat-name">{k.charAt(0).toUpperCase() + k.slice(1)}</span>
+                  <div className="wizard__stat-controls">
+                    <button className="wizard__stat-btn" onClick={() => setStat(k, stats[k] - 1)}>−</button>
+                    <span className="wizard__stat-value">{stats[k]}</span>
+                    <button className="wizard__stat-btn" onClick={() => setStat(k, stats[k] + 1)}>+</button>
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            <div className={`wizard__total${total === 9 ? ' wizard__total--ok' : total > 9 ? ' wizard__total--over' : ''}`}>
+              Total: {total} / 9
+            </div>
+
+            <div className="wizard__actions">
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(0)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step1Valid} onClick={() => setStep(2)}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="wizard__step wizard__step--truths">
+            <h2 className="wizard__step-title">World Truths</h2>
+            <p className="wizard__hint">Choose one truth for each category to shape your Ironlands.</p>
+
+            <button className="wizard__btn wizard__btn--secondary" onClick={randomizeTruths}>
+              Randomize
+            </button>
+
+            <div className="wizard__truths">
+              {TRUTH_CATEGORIES.map(cat => (
+                <div key={cat.id} className="wizard__truth-category">
+                  <div className="wizard__truth-category-name">{cat.name}</div>
+                  {cat.options.map((opt, i) => (
+                    <label key={i} className={`wizard__truth-option${selectedTruths[cat.id] === i ? ' wizard__truth-option--selected' : ''}`}>
+                      <input
+                        type="radio"
+                        name={cat.id}
+                        checked={selectedTruths[cat.id] === i}
+                        onChange={() => setSelectedTruths(prev => ({ ...prev, [cat.id]: i }))}
+                      />
+                      <div>
+                        <div className="wizard__truth-label">{opt.label}</div>
+                        <div className="wizard__truth-desc">{opt.description}</div>
+                      </div>
+                    </label>
+                  ))}
+                  <label className={`wizard__truth-option${selectedTruths[cat.id] === 'custom' ? ' wizard__truth-option--selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name={cat.id}
+                      checked={selectedTruths[cat.id] === 'custom'}
+                      onChange={() => setSelectedTruths(prev => ({ ...prev, [cat.id]: 'custom' }))}
+                    />
+                    <div className="wizard__truth-custom-wrap">
+                      <div className="wizard__truth-label">Custom</div>
+                      {selectedTruths[cat.id] === 'custom' && (
+                        <textarea
+                          className="wizard__truth-custom-input"
+                          placeholder="Describe your own truth for this category..."
+                          value={customTruthTexts[cat.id] ?? ''}
+                          onChange={e => setCustomTruthTexts(prev => ({ ...prev, [cat.id]: e.target.value }))}
+                          onClick={e => e.stopPropagation()}
+                          rows={3}
+                          autoFocus
+                        />
+                      )}
+                    </div>
+                  </label>
+                </div>
+              ))}
+            </div>
+
+            <div className="wizard__actions wizard__actions--sticky">
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(1)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step2Valid} onClick={() => setStep(3)}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="wizard__step">
+            <h2 className="wizard__step-title">Your Iron Vow</h2>
+            <p className="wizard__hint">Swear a starting vow — the quest that drives you. You can skip this and begin with a vow later.</p>
+
+            <label className="wizard__label">
+              Vow (optional)
+              <textarea
+                className="wizard__textarea"
+                value={startingVow}
+                onChange={e => setStartingVow(e.target.value)}
+                placeholder="I will find the ones who murdered my clan and make them answer for it..."
+                rows={3}
+              />
+            </label>
+
+            {startingVow.trim() && (
+              <label className="wizard__label">
+                Rank
+                <select
+                  className="wizard__select"
+                  value={startingVowRank}
+                  onChange={e => setStartingVowRank(e.target.value)}
+                >
+                  <option value="troublesome">Troublesome</option>
+                  <option value="dangerous">Dangerous</option>
+                  <option value="formidable">Formidable</option>
+                  <option value="extreme">Extreme</option>
+                  <option value="epic">Epic</option>
+                </select>
+              </label>
+            )}
+
+            <div className="wizard__actions">
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(2)}>Back</button>
+              <button className="wizard__btn wizard__btn--secondary" onClick={() => { setStartingVow(''); setStep(4); }}>
+                Skip
+              </button>
+              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(4)}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="wizard__step">
+            <h2 className="wizard__step-title">Ready to Begin</h2>
+
+            <div className="wizard__review">
+              <div className="wizard__review-row">
+                <span className="wizard__review-label">Campaign</span>
+                <span className="wizard__review-value">{campaignName}</span>
+              </div>
+              <div className="wizard__review-row">
+                <span className="wizard__review-label">Character</span>
+                <span className="wizard__review-value">{characterName}</span>
+              </div>
+              <div className="wizard__review-row">
+                <span className="wizard__review-label">Stats</span>
+                <span className="wizard__review-value">
+                  {STAT_NAMES.map(k => `${k.charAt(0).toUpperCase() + k.slice(1)} ${stats[k]}`).join(' · ')}
+                </span>
+              </div>
+              <div className="wizard__review-row">
+                <span className="wizard__review-label">World Truths</span>
+                <span className="wizard__review-value">{Object.keys(selectedTruths).length} / {TRUTH_CATEGORIES.length} selected</span>
+              </div>
+              <div className="wizard__review-row">
+                <span className="wizard__review-label">Delve</span>
+                <span className="wizard__review-value">{includeDelve ? 'Enabled' : 'Disabled'}</span>
+              </div>
+              {startingVow.trim() && (
+                <div className="wizard__review-row">
+                  <span className="wizard__review-label">Starting Vow</span>
+                  <span className="wizard__review-value">{startingVow.trim()} ({startingVowRank})</span>
+                </div>
+              )}
+            </div>
+
+            {error && <div className="wizard__error">{error}</div>}
+
+            <div className="wizard__actions">
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(3)}>Back</button>
+              <button
+                className="wizard__btn wizard__btn--primary"
+                disabled={submitting}
+                onClick={handleSubmit}
+              >
+                {submitting ? 'Creating...' : 'Begin Your Journey'}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

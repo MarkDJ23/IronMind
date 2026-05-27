@@ -1,0 +1,572 @@
+using System.Text;
+using System.Text.Json;
+using IronMind.Api.Extensions;
+using IronMind.Api.Models.Domain;
+using IronMind.Api.Models.Dto;
+using IronMind.Api.Repositories;
+using IronMind.Api.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace IronMind.Api.Controllers;
+
+[ApiController]
+[Route("api/campaigns/{campaignId}/game")]
+[Authorize]
+public class GameController(
+    GameRepository repo,
+    MoveDetector moveDetector,
+    DiceService diceService,
+    ContextBuilder contextBuilder,
+    ClaudeService claudeService,
+    StateParser stateParser,
+    ProgressEngine progressEngine,
+    UsageService usageService,
+    UsageRepository usageRepo,
+    ExchangeGuard exchangeGuard,
+    IServiceScopeFactory scopeFactory,
+    ILogger<GameController> logger) : ControllerBase
+{
+    private async Task<bool> VerifyOwnership(Guid campaignId)
+    {
+        return await repo.UserOwnsCampaignAsync(campaignId, User.GetUserId());
+    }
+    [HttpGet("state")]
+    public async Task<IActionResult> GetState(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        return Ok(ToStateResponse(session));
+    }
+
+    [HttpPost("message")]
+    public async Task<IActionResult> PostMessage(Guid campaignId, [FromBody] PlayerMessageRequest req, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(req.Content))
+            return BadRequest("Content is required");
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+
+        var userId = User.GetUserId();
+        var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
+        if (!eval.Allowed)
+            return StatusCode(402, new { error = eval.DenialReason });
+
+        var session = await repo.LoadSessionAsync(campaignId);
+        var detected = moveDetector.Detect(req.Content, session.IncludeDelve);
+
+        if (detected != null)
+        {
+            var statValue = detected.Stat == "any" ? 2 : session.Character.GetStat(detected.Stat);
+            return Ok(new MoveRequiredResponse
+            {
+                MoveId = detected.Id,
+                MoveName = detected.Name,
+                Trigger = detected.Trigger,
+                Stat = detected.Stat,
+                StatValue = statValue,
+                PendingContent = req.Content
+            });
+        }
+
+        return await StreamClaudeResponse(campaignId, userId, session, req.Content, null, eval, ct);
+    }
+
+    [HttpPost("roll")]
+    public async Task<IActionResult> PostRoll(Guid campaignId, [FromBody] RollRequest req, CancellationToken ct)
+    {
+        if (req.ChallengeDice?.Length != 2)
+            return BadRequest("Must supply exactly 2 challenge dice");
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+
+        var userId = User.GetUserId();
+        var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
+        if (!eval.Allowed)
+            return StatusCode(402, new { error = eval.DenialReason });
+
+        var session = await repo.LoadSessionAsync(campaignId);
+        var rollResult = diceService.Resolve(
+            req.StatUsed, req.StatValue, req.Bonus,
+            req.ActionDie, req.ChallengeDice);
+        rollResult.MoveName = moveDetector.GetById(req.MoveId)?.Name ?? req.MoveId;
+
+        return await StreamClaudeResponse(campaignId, userId, session, req.PendingContent, rollResult, eval, ct);
+    }
+
+    private string GetValidModel()
+    {
+        var requested = Request.Headers["X-Claude-Model"].FirstOrDefault() ?? ClaudeService.DefaultModel;
+        return ClaudeService.AllowedModels.Contains(requested) ? requested : ClaudeService.DefaultModel;
+    }
+
+    [HttpPatch("character")]
+    public async Task<IActionResult> PatchCharacter(Guid campaignId, [FromBody] PatchCharacterRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        var c = session.Character;
+        if (req.Health.HasValue)   c.Health   = Math.Clamp(req.Health.Value,   0, 5);
+        if (req.Spirit.HasValue)   c.Spirit   = Math.Clamp(req.Spirit.Value,   0, 5);
+        if (req.Supply.HasValue)   c.Supply   = Math.Clamp(req.Supply.Value,   0, 5);
+        if (req.Momentum.HasValue) c.Momentum = Math.Clamp(req.Momentum.Value, -6, c.MomentumMax);
+        await repo.SaveCharacterAsync(campaignId, c);
+        return Ok(ToCharacterDto(c));
+    }
+
+    [HttpGet("journal")]
+    public async Task<IActionResult> GetJournal(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        var tracks = new List<ProgressTrackDto>();
+        foreach (var v in session.ActiveVows)
+            tracks.Add(ToTrackDto(v, "vow"));
+        if (session.ActiveCombat != null)
+            tracks.Add(ToTrackDto(session.ActiveCombat, "combat"));
+        if (session.ActiveJourney != null)
+            tracks.Add(ToTrackDto(session.ActiveJourney, "journey"));
+        foreach (var conn in session.ActiveConnections)
+            tracks.Add(ToTrackDto(conn, "connection"));
+
+        return Ok(new JournalResponse
+        {
+            Description = session.Character.Description ?? "",
+            Inventory = session.Character.Inventory ?? "",
+            ProgressTracks = tracks
+        });
+    }
+
+    [HttpPatch("journal")]
+    public async Task<IActionResult> PatchJournal(Guid campaignId, [FromBody] PatchJournalRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        if (req.Description != null) session.Character.Description = req.Description;
+        if (req.Inventory != null) session.Character.Inventory = req.Inventory;
+        await repo.SaveCharacterAsync(campaignId, session.Character);
+        return Ok();
+    }
+
+    [HttpPost("progress")]
+    public async Task<IActionResult> CreateProgressTrack(Guid campaignId, [FromBody] CreateProgressTrackRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var validTypes = new HashSet<string> { "vow", "journey", "connection" };
+        if (!validTypes.Contains(req.Type))
+            return BadRequest("Type must be vow, journey, or connection");
+
+        var track = new ProgressTrack
+        {
+            Name = req.Name,
+            Rank = req.Rank.ToLower(),
+            Progress = 0
+        };
+
+        var session = await repo.LoadSessionAsync(campaignId);
+        if (req.Type == "vow")
+            session.ActiveVows.Add(track);
+        else if (req.Type == "journey")
+            session.ActiveJourney = track;
+        else if (req.Type == "connection")
+            session.ActiveConnections.Add(track);
+
+        await repo.SaveProgressTracksAsync(campaignId, session);
+        return Ok(ToTrackDto(track, req.Type));
+    }
+
+    [HttpPost("progress/{trackId}/tick")]
+    public async Task<IActionResult> TickProgress(Guid campaignId, Guid trackId, [FromBody] TickProgressRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        var track = FindTrack(session, trackId);
+        if (track == null) return NotFound();
+
+        var ticks = req.Ticks > 0 ? req.Ticks : ProgressTrack.TicksPerHit(track.Rank);
+        track.Progress = Math.Min(40, track.Progress + ticks);
+        await repo.SaveProgressTracksAsync(campaignId, session);
+        return Ok(new { track.Progress });
+    }
+
+    [HttpPatch("progress/{trackId}")]
+    public async Task<IActionResult> SetProgress(Guid campaignId, Guid trackId, [FromBody] SetProgressRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        var track = FindTrack(session, trackId);
+        if (track == null) return NotFound();
+
+        track.Progress = Math.Clamp(req.Progress, 0, 40);
+        await repo.SaveProgressTracksAsync(campaignId, session);
+        return Ok(new { track.Progress });
+    }
+
+    [HttpPost("progress/{trackId}/complete")]
+    public async Task<IActionResult> CompleteProgress(Guid campaignId, Guid trackId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        await repo.CompleteTrackAsync(trackId);
+        return Ok();
+    }
+
+    private static ProgressTrack? FindTrack(GameSession session, Guid trackId)
+    {
+        if (session.ActiveCombat?.Id == trackId) return session.ActiveCombat;
+        if (session.ActiveJourney?.Id == trackId) return session.ActiveJourney;
+        return session.ActiveVows.FirstOrDefault(v => v.Id == trackId)
+            ?? session.ActiveConnections.FirstOrDefault(c => c.Id == trackId);
+    }
+
+    private const string OocSystemPrompt = """
+        You are an out-of-character assistant for an Ironsworn solo RPG campaign.
+        Help the player with rules questions, world-building, creating enemies/NPCs,
+        brainstorming vow ideas, discussing strategy, or any meta-game concerns.
+        Be concise and helpful. You are NOT narrating the game — that happens in the
+        main IC chat. Do not write narrative prose or move the story forward here.
+        When suggesting enemies, include a name and rank (troublesome/dangerous/formidable/extreme/epic).
+        When suggesting vows, include a clear objective and recommended rank.
+        """;
+
+    [HttpPost("ooc")]
+    public async Task<IActionResult> PostOoc(Guid campaignId, [FromBody] PlayerMessageRequest req, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(req.Content))
+            return BadRequest("Content is required");
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+
+        var userId = User.GetUserId();
+        var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
+        if (!eval.Allowed)
+            return StatusCode(402, new { error = eval.DenialReason });
+
+        var session = await repo.LoadSessionAsync(campaignId);
+        var oocHistory = await repo.LoadOocMessagesAsync(campaignId);
+
+        Response.ContentType = "text/event-stream";
+        Response.Headers["Cache-Control"] = "no-cache";
+        Response.Headers["Connection"] = "keep-alive";
+
+        var stateContext = $"[CAMPAIGN CONTEXT]\nCharacter: {session.Character.Name}\n" +
+            $"Health: {session.Character.Health}/5  Spirit: {session.Character.Spirit}/5  Supply: {session.Character.Supply}/5\n" +
+            $"Momentum: {session.Character.Momentum}";
+
+        var messages = new List<object>();
+        messages.Add(new { role = "user", content = stateContext });
+        messages.Add(new { role = "assistant", content = "Got it. How can I help?" });
+        foreach (var msg in oocHistory)
+            messages.Add(new { role = msg.Role, content = msg.Content });
+        messages.Add(new { role = "user", content = req.Content });
+
+        var playerMsg = new Message { Role = "user", Content = req.Content, IsOoc = true };
+        await repo.AddMessageAsync(campaignId, playerMsg);
+
+        var model = eval.Model;
+        if (eval.WasDowngraded)
+            await WriteEvent("modelDowngrade", model, ct);
+
+        var fullResponse = new StringBuilder();
+        int oocInput = 0, oocOutput = 0;
+
+        await foreach (var chunk in claudeService.StreamAsync(OocSystemPrompt, messages, model, ct))
+        {
+            if (chunk == "[API_ERROR]")
+            {
+                await WriteEvent("text", "OOC assistant unavailable.", ct);
+                break;
+            }
+            if (chunk.StartsWith("[USAGE:"))
+            {
+                var usageJson = chunk["[USAGE:".Length..^1];
+                await WriteEvent("usage", usageJson, ct);
+                try
+                {
+                    using var doc = JsonDocument.Parse(usageJson);
+                    oocInput = doc.RootElement.GetProperty("input").GetInt32();
+                    oocOutput = doc.RootElement.GetProperty("output").GetInt32();
+                }
+                catch { /* best-effort */ }
+                continue;
+            }
+            fullResponse.Append(chunk);
+            await WriteEvent("text", chunk, ct);
+        }
+
+        _ = usageService.LogExchangeAsync(campaignId, model, "ooc", oocInput, oocOutput);
+        await exchangeGuard.RecordExchangeAsync(userId, User.GetTier());
+
+        var assistantMsg = new Message { Role = "assistant", Content = fullResponse.ToString(), IsOoc = true };
+        await repo.AddMessageAsync(campaignId, assistantMsg);
+
+        await WriteEvent("done", "", ct);
+        return new EmptyResult();
+    }
+
+    [HttpGet("usage")]
+    public async Task<IActionResult> GetUsage(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var info = await usageRepo.LoadUsageAsync(campaignId);
+        return Ok(new UsageInfoResponse
+        {
+            Tier = info.Tier,
+            OpusBalance = info.OpusBalance,
+            OpusExchangesUsed = info.OpusExchangesUsed,
+            SonnetExchangesUsed = info.SonnetExchangesUsed,
+            TotalInputTokens = info.TotalInputTokens,
+            TotalOutputTokens = info.TotalOutputTokens,
+        });
+    }
+
+    [HttpPost("usage/add-opus")]
+    public async Task<IActionResult> AddOpusExchanges(Guid campaignId, [FromBody] AddOpusExchangesRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        if (req.Count <= 0 || req.Count > 500)
+            return BadRequest("Count must be between 1 and 500");
+        await usageRepo.AddOpusExchangesAsync(campaignId, req.Count);
+        return Ok(new { added = req.Count });
+    }
+
+    [HttpGet("context-memory")]
+    public async Task<IActionResult> GetContextMemory(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var lore = await repo.LoadEstablishedLoreAsync(campaignId);
+        var recap = await repo.LoadJournalSummaryAsync(campaignId);
+        return Ok(new ContextMemoryResponse
+        {
+            EstablishedLore = lore ?? string.Empty,
+            RecentRecap = recap ?? string.Empty,
+        });
+    }
+
+    [HttpPatch("context-memory")]
+    public async Task<IActionResult> PatchContextMemory(Guid campaignId, [FromBody] PatchContextMemoryRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var currentLore = await repo.LoadEstablishedLoreAsync(campaignId);
+        var currentRecap = await repo.LoadJournalSummaryAsync(campaignId);
+        await repo.SaveJournalAsync(
+            campaignId,
+            req.RecentRecap ?? currentRecap,
+            req.EstablishedLore ?? currentLore);
+        return Ok();
+    }
+
+    [HttpPost("reset")]
+    public async Task<IActionResult> Reset(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        // Reset meters to defaults; stats are fixed in the seed
+        session.Character.Health = 5;
+        session.Character.Spirit = 5;
+        session.Character.Supply = 5;
+        session.Character.Momentum = 2;
+        session.Character.Conditions = [];
+        session.ActiveCombat = null;
+        session.ActiveJourney = null;
+        await repo.SaveCharacterAsync(campaignId, session.Character);
+        await repo.SaveProgressTracksAsync(campaignId, session);
+        return Ok();
+    }
+
+    private async Task<IActionResult> StreamClaudeResponse(
+        Guid campaignId, Guid userId, GameSession session, string playerContent, RollResult? rollResult, ExchangeEvaluation eval, CancellationToken ct)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers["Cache-Control"] = "no-cache";
+        Response.Headers["Connection"] = "keep-alive";
+
+        var actualModel = eval.Model;
+
+        if (eval.WasDowngraded)
+            await WriteEvent("modelDowngrade", actualModel, ct);
+
+        var messages = contextBuilder.Build(session, playerContent, rollResult);
+        var systemPrompt = contextBuilder.GetSystemParts(session.WorldTruths);
+
+        var playerMsg = new Message { Role = "user", Content = playerContent, RollResult = rollResult };
+        await repo.AddMessageAsync(campaignId, playerMsg);
+
+        var fullResponse = new StringBuilder();
+        int trackedInput = 0, trackedOutput = 0;
+
+        await foreach (var chunk in claudeService.StreamAsync(systemPrompt, messages, actualModel, ct))
+        {
+            if (chunk == "[API_ERROR]")
+            {
+                var errMsg = "The mists obscure your path... (service temporarily unavailable)";
+                await WriteEvent("text", errMsg, ct);
+                break;
+            }
+
+            if (chunk.StartsWith("[USAGE:"))
+            {
+                var usageJson = chunk["[USAGE:".Length..^1];
+                await WriteEvent("usage", usageJson, ct);
+                try
+                {
+                    using var doc = JsonDocument.Parse(usageJson);
+                    trackedInput = doc.RootElement.GetProperty("input").GetInt32();
+                    trackedOutput = doc.RootElement.GetProperty("output").GetInt32();
+                }
+                catch { /* best-effort */ }
+                continue;
+            }
+
+            fullResponse.Append(chunk);
+            await WriteEvent("text", chunk, ct);
+        }
+
+        _ = usageService.LogExchangeAsync(campaignId, actualModel, "ic", trackedInput, trackedOutput);
+        await exchangeGuard.RecordExchangeAsync(userId, User.GetTier());
+
+        var (prose, stateBlock) = stateParser.Parse(fullResponse.ToString(), rollResult);
+
+        string? progressToast = null;
+        if (stateBlock != null)
+        {
+            session.Character.ApplyChanges(stateBlock.StateChanges);
+            session.Character.ApplyCondition(stateBlock.AddCondition, stateBlock.RemoveCondition);
+            session.ForwardBonus = 0;
+            progressToast = progressEngine.Apply(session, stateBlock);
+        }
+
+        if (stateBlock?.NarrativeFlags != null)
+        {
+            var flags = stateBlock.NarrativeFlags;
+            if (flags.NewNpc != null && !string.IsNullOrWhiteSpace(flags.NewNpc.Name))
+                await repo.UpsertNpcAsync(campaignId, flags.NewNpc.Name, flags.NewNpc.Role, null);
+            if (!string.IsNullOrWhiteSpace(flags.LocationChange))
+                await repo.SaveCurrentLocationAsync(campaignId, flags.LocationChange);
+        }
+
+        var assistantMsg = new Message
+        {
+            Role = "assistant",
+            Content = prose,
+            MoveTriggered = stateBlock?.MoveTriggered
+        };
+        await repo.AddMessageAsync(campaignId, assistantMsg);
+        await repo.SaveCharacterAsync(campaignId, session.Character);
+        await repo.SaveProgressTracksAsync(campaignId, session);
+
+        var stateDiff = new StateDiffEvent
+        {
+            Character = ToCharacterDto(session.Character),
+            ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
+            ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
+            ProgressToast = progressToast
+        };
+        await WriteEvent("state", JsonSerializer.Serialize(stateDiff, CamelCaseOptions), ct);
+
+        if (stateBlock?.FollowUpMove != null)
+        {
+            var followUp = stateBlock.FollowUpMove;
+            var followUpMove = moveDetector.GetById(followUp.MoveId);
+            if (followUpMove != null)
+            {
+                var stat = string.IsNullOrEmpty(followUp.Stat) ? followUpMove.Stat : followUp.Stat;
+                var statValue = stat == "any" ? 2 : session.Character.GetStat(stat);
+                var moveReq = new MoveRequiredResponse
+                {
+                    MoveId = followUpMove.Id,
+                    MoveName = followUpMove.Name,
+                    Trigger = followUpMove.Trigger,
+                    Stat = stat,
+                    StatValue = statValue,
+                    PendingContent = prose
+                };
+                await WriteEvent("followUpMove", JsonSerializer.Serialize(moveReq, CamelCaseOptions), ct);
+            }
+        }
+
+        await WriteEvent("done", "", ct);
+
+        if (stateBlock?.NarrativeFlags?.SceneEnd == true)
+            FireJournalUpdate(campaignId, session);
+
+        return new EmptyResult();
+    }
+
+    private void FireJournalUpdate(Guid campaignId, GameSession session)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = scopeFactory.CreateScope();
+                var journalSvc = scope.ServiceProvider.GetRequiredService<JournalService>();
+                var journalRepo = scope.ServiceProvider.GetRequiredService<GameRepository>();
+
+                var currentLore = await journalRepo.LoadEstablishedLoreAsync(campaignId);
+                var currentRecap = await journalRepo.LoadJournalSummaryAsync(campaignId);
+
+                var update = await journalSvc.GenerateUpdateAsync(
+                    currentLore, currentRecap, session.Messages);
+
+                if (update != null)
+                {
+                    await journalRepo.SaveJournalAsync(
+                        campaignId,
+                        update.RecentRecap ?? currentRecap,
+                        update.EstablishedLore ?? currentLore);
+                    logger.LogInformation("Journal updated for campaign {CampaignId}", campaignId);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Background journal update failed for campaign {CampaignId}", campaignId);
+            }
+        });
+    }
+
+    private static readonly JsonSerializerOptions CamelCaseOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
+    private async Task WriteEvent(string eventType, string data, CancellationToken ct)
+    {
+        // SSE spec: multi-line data requires a "data:" prefix on each line
+        var sb = new StringBuilder();
+        sb.Append($"event: {eventType}\n");
+        foreach (var line in data.Split('\n'))
+            sb.Append($"data: {line}\n");
+        sb.Append('\n'); // blank line terminates the event
+        await Response.Body.WriteAsync(Encoding.UTF8.GetBytes(sb.ToString()), ct);
+        await Response.Body.FlushAsync(ct);
+    }
+
+    private static GameStateResponse ToStateResponse(GameSession session) => new()
+    {
+        Character = ToCharacterDto(session.Character),
+        Messages = session.Messages.Select(m => new MessageDto
+        {
+            Role = m.Role,
+            Content = m.Content,
+            CreatedAt = m.CreatedAt
+        }).ToList(),
+        ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
+        ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
+        IncludeDelve = session.IncludeDelve
+    };
+
+    private static CharacterStateDto ToCharacterDto(CharacterState c) => new()
+    {
+        Name = c.Name,
+        Edge = c.Edge, Heart = c.Heart, Iron = c.Iron, Shadow = c.Shadow, Wits = c.Wits,
+        Health = c.Health, Spirit = c.Spirit, Supply = c.Supply,
+        Momentum = c.Momentum, MomentumMax = c.MomentumMax,
+        Conditions = c.Conditions
+    };
+
+    private static ProgressTrackDto ToTrackDto(ProgressTrack t, string type = "") => new()
+    {
+        Id = t.Id,
+        Type = type,
+        Name = t.Name,
+        Rank = t.Rank,
+        Progress = t.Progress
+    };
+}

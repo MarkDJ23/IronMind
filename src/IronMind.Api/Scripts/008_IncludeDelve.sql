@@ -1,0 +1,1 @@
+ALTER TABLE Campaigns ADD IncludeDelve BIT NOT NULL DEFAULT 0;

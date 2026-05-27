@@ -1,0 +1,26 @@
+.progress-toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-dim);
+  border-radius: 6px;
+  padding: 11px 22px;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-family: monospace;
+  z-index: 200;
+  animation: toast-in 0.2s ease, toast-out 0.3s ease 3.2s forwards;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+}

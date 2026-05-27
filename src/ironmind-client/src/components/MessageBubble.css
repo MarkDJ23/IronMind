@@ -1,0 +1,51 @@
+.bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.bubble-wrap.user      { align-items: flex-end; }
+.bubble-wrap.assistant { align-items: flex-start; }
+
+.bubble {
+  max-width: 82%;
+  padding: 13px 17px;
+  border-radius: 8px;
+  line-height: var(--line-body);
+  font-size: var(--text-base);
+}
+
+.bubble p { margin: 0 0 8px; }
+.bubble p:last-child { margin-bottom: 0; }
+
+.bubble.user {
+  background: #1f3228;
+  border: 1px solid #2e5038;
+  color: #d0e8cc;
+  border-bottom-right-radius: 2px;
+}
+
+.bubble.assistant {
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-bottom-left-radius: 2px;
+}
+
+.roll-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 13px;
+  border-radius: 4px;
+  margin-bottom: 7px;
+  font-size: var(--text-sm);
+  border: 1px solid transparent;
+}
+
+.roll-result.strong_hit { background: var(--green-bg);  border-color: var(--green-border); color: var(--green); }
+.roll-result.weak_hit   { background: var(--amber-bg);  border-color: var(--amber-border); color: var(--amber); }
+.roll-result.miss       { background: var(--red-bg);    border-color: var(--red-border);   color: var(--red); }
+
+.roll-outcome { font-weight: 700; font-size: var(--text-sm); }
+.roll-dice    { font-family: monospace; color: inherit; opacity: 0.85; }

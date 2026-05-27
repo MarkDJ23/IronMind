@@ -1,0 +1,164 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.app-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.ic-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ── Bottom-right floating panels ─────────────────────────── */
+.bottom-right {
+  position: fixed;
+  bottom: 90px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.bottom-right > * {
+  pointer-events: auto;
+}
+
+.ooc-wrapper.hidden {
+  display: none;
+}
+
+/* ── Pinned tracks stack ──────────────────────────────────── */
+.pinned-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  width: 280px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.pinned-empty {
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+  font-style: italic;
+  padding: 10px 14px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.pinned-card {
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.pinned-card-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pinned-card-name {
+  flex: 1;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pinned-card-meta {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: capitalize;
+}
+
+.pinned-card-unpin {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+.pinned-card-unpin:hover { color: var(--red); }
+
+.pinned-card-boxes {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+}
+
+.pinned-box {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 2px;
+  background: var(--accent-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.pinned-box:hover { transform: scale(1.15); }
+
+.pinned-box.filled {
+  background: #c8601a;
+  border-color: #e8801a;
+}
+
+.pinned-box.partial {
+  border-color: #c8601a;
+}
+
+.pinned-box-ticks {
+  font-size: 8px;
+  font-weight: 700;
+  color: #c8601a;
+  line-height: 1;
+}
+
+.pinned-card-tick {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--accent-dim);
+  background: var(--accent-bg);
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+.pinned-card-tick:hover { opacity: 0.8; }
