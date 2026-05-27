@@ -8,6 +8,11 @@
   background: var(--bg);
 }
 
+.app-loading {
+  align-items: center;
+  justify-content: center;
+}
+
 .app-body {
   flex: 1;
   display: flex;
@@ -152,10 +157,11 @@
 .pinned-card {
   background: var(--surface-raise);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 10px;
+  border-radius: 8px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
@@ -163,47 +169,56 @@
 .pinned-card-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pinned-card-name {
-  flex: 1;
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: 700;
   color: var(--accent);
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .pinned-card-meta {
-  font-size: 10px;
-  color: var(--text-dim);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
   text-transform: capitalize;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px 8px;
 }
 
 .pinned-card-unpin {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-size: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-family: inherit;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 2px 6px;
   line-height: 1;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
-.pinned-card-unpin:hover { color: var(--red); }
+.pinned-card-unpin:hover { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
 
 .pinned-card-boxes {
   display: flex;
-  gap: 2px;
-  flex: 1;
+  gap: 3px;
+  justify-content: center;
 }
 
 .pinned-box {
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--accent-dim);
-  border-radius: 2px;
+  width: var(--elem-sm);
+  height: var(--elem-sm);
+  border: 1.5px solid var(--accent-dim);
+  border-radius: 3px;
   background: var(--accent-bg);
   display: flex;
   align-items: center;
@@ -224,7 +239,7 @@
 }
 
 .pinned-box-ticks {
-  font-size: 8px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   color: #c8601a;
   line-height: 1;
@@ -232,15 +247,15 @@
 
 .pinned-card-tick {
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: 700;
   padding: 3px 8px;
-  border-radius: 3px;
+  border-radius: 5px;
   border: 1px solid var(--accent-dim);
   background: var(--accent-bg);
   color: var(--accent);
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s, background 0.15s;
 }
-.pinned-card-tick:hover { opacity: 0.8; }
+.pinned-card-tick:hover { background: var(--accent-dim); }

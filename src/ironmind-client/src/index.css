@@ -26,6 +26,7 @@
   --blue:          #7ab4d8;
 
   /* typography — Normal (comfortable default) */
+  --text-2xs:  9px;
   --text-xs:   12px;
   --text-sm:   14px;
   --text-base: 16px;
@@ -33,26 +34,36 @@
   --text-lg:   21px;
   --text-xl:   25px;
   --line-body: 1.65;
+
+  /* interactive element sizes */
+  --elem-sm:   16px;
+  --elem-md:   22px;
 }
 
 /* Large */
 :root[data-ui-size="large"] {
+  --text-2xs:  10px;
   --text-xs:   14px;
   --text-sm:   16px;
   --text-base: 19px;
   --text-md:   21px;
   --text-lg:   25px;
   --text-xl:   30px;
+  --elem-sm:   19px;
+  --elem-md:   26px;
 }
 
 /* Extra Large */
 :root[data-ui-size="xl"] {
-  --text-xs:   16px;
-  --text-sm:   19px;
-  --text-base: 22px;
-  --text-md:   25px;
-  --text-lg:   29px;
-  --text-xl:   35px;
+  --text-2xs:  11px;
+  --text-xs:   15px;
+  --text-sm:   17px;
+  --text-base: 20px;
+  --text-md:   22px;
+  --text-lg:   26px;
+  --text-xl:   31px;
+  --elem-sm:   20px;
+  --elem-md:   28px;
 }
 
 html, body {

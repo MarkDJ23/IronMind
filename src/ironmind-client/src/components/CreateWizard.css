@@ -17,6 +17,10 @@
   padding-bottom: 2rem;
 }
 
+.wizard__inner--wide {
+  max-width: 1200px;
+}
+
 .wizard__header {
   display: flex;
   align-items: center;

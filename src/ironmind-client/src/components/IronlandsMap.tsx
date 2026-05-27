@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import type { ProgressTrack } from '../types/game';
+import type { ProgressTrack, MapLabel } from '../types/game';
+import { createProgressTrack, type JournalTrack } from '../services/api';
 import './IronlandsMap.css';
 
 interface Region {
@@ -8,6 +9,13 @@ interface Region {
   x: number;
   y: number;
 }
+
+interface JourneyRoute {
+  fromId: string;
+  toId: string;
+}
+
+type Tool = 'none' | 'add' | 'move' | 'remove';
 
 const REGIONS: Region[] = [
   { id: 'shattered-wastes',  name: 'Shattered Wastes',  x: 54, y: 7  },
@@ -27,36 +35,161 @@ function matchRegion(location: string | null): Region | null {
   return REGIONS.find(r => lower.includes(r.name.toLowerCase())) ?? null;
 }
 
-function getJourneyKey(campaignId: string) {
-  return `ironmind-journey-dest-${campaignId}`;
+function getLabelsKey(campaignId: string) {
+  return `ironmind-map-labels-${campaignId}`;
 }
+
+function getRouteKey(campaignId: string) {
+  return `ironmind-map-route-${campaignId}`;
+}
+
+function loadLabels(campaignId: string): MapLabel[] {
+  try {
+    return JSON.parse(localStorage.getItem(getLabelsKey(campaignId)) ?? '[]');
+  } catch { return []; }
+}
+
+function saveLabels(campaignId: string, labels: MapLabel[]) {
+  localStorage.setItem(getLabelsKey(campaignId), JSON.stringify(labels));
+}
+
+function loadRoute(campaignId: string): JourneyRoute | null {
+  try {
+    const raw = localStorage.getItem(getRouteKey(campaignId));
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function saveRoute(campaignId: string, route: JourneyRoute | null) {
+  if (route) {
+    localStorage.setItem(getRouteKey(campaignId), JSON.stringify(route));
+  } else {
+    localStorage.removeItem(getRouteKey(campaignId));
+  }
+}
+
+function getPlayerKey(campaignId: string) {
+  return `ironmind-map-player-${campaignId}`;
+}
+
+function loadPlayerLabel(campaignId: string): string | null {
+  return localStorage.getItem(getPlayerKey(campaignId));
+}
+
+function savePlayerLabel(campaignId: string, labelId: string | null) {
+  if (labelId) {
+    localStorage.setItem(getPlayerKey(campaignId), labelId);
+  } else {
+    localStorage.removeItem(getPlayerKey(campaignId));
+  }
+}
+
+const RANKS = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'] as const;
+
+let nextLabelId = 0;
 
 interface Props {
   currentLocation: string | null;
   activeJourney: ProgressTrack | null;
   campaignId: string;
   onClose: () => void;
+  onCreateJourney?: (track: JournalTrack, route: JourneyRoute) => void;
+  onClearJourney?: () => void;
 }
 
-export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClose }: Props) {
+export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClose, onCreateJourney, onClearJourney }: Props) {
   const [showLabels, setShowLabels] = useState(true);
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
-  const [journeyDest, setJourneyDest] = useState<string | null>(() => {
-    try { return localStorage.getItem(getJourneyKey(campaignId)); } catch { return null; }
-  });
+  const [fitted, setFitted] = useState(false);
+  const [panning, setPanning] = useState(false);
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+
+  const [tool, setTool] = useState<Tool>('none');
+  const [labels, setLabels] = useState<MapLabel[]>(() => loadLabels(campaignId));
+  const [addingAt, setAddingAt] = useState<{ x: number; y: number } | null>(null);
+  const [addText, setAddText] = useState('');
+  const [movingLabel, setMovingLabel] = useState<string | null>(null);
+  const addInputRef = useRef<HTMLInputElement>(null);
+
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const [journeyRoute, setJourneyRoute] = useState<JourneyRoute | null>(() => loadRoute(campaignId));
+  const [playerLabelId, setPlayerLabelId] = useState<string | null>(() => loadPlayerLabel(campaignId));
+
+  const [pendingRoute, setPendingRoute] = useState<{ fromId: string; toId: string } | null>(null);
+  const [journeyRank, setJourneyRank] = useState<string>('dangerous');
+  const [journeyName, setJourneyName] = useState('');
+  const [creatingJourney, setCreatingJourney] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const transformRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (addingAt) { setAddingAt(null); setAddText(''); }
+        else if (selectedLabel) setSelectedLabel(null);
+        else if (tool !== 'none') setTool('none');
+        else onClose();
+      }
+    };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [onClose]);
+  }, [onClose, tool, addingAt, selectedLabel]);
+
+  useEffect(() => {
+    if (addingAt && addInputRef.current) addInputRef.current.focus();
+  }, [addingAt]);
+
+  const fitToViewport = useCallback(() => {
+    const container = containerRef.current;
+    const img = transformRef.current?.querySelector('img');
+    if (!container || !img || !img.naturalWidth) return;
+    const vw = container.clientWidth;
+    const vh = container.clientHeight;
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const s = Math.max(vw / iw, vh / ih);
+    const tx = (vw - iw * s) / 2;
+    const ty = (vh - ih * s) / 2;
+    setScale(s);
+    setTranslate({ x: tx, y: ty });
+  }, []);
+
+  useEffect(() => {
+    if (fitted) return;
+    const img = transformRef.current?.querySelector('img');
+    if (!img) return;
+    const tryFit = () => {
+      if (img.naturalWidth > 0) { fitToViewport(); setFitted(true); }
+    };
+    tryFit();
+    img.addEventListener('load', tryFit);
+    return () => img.removeEventListener('load', tryFit);
+  }, [fitted, fitToViewport]);
+
+  const handlePanDown = useCallback((e: React.PointerEvent) => {
+    if (e.button === 1 || (tool === 'none' && e.button === 0)) {
+      e.preventDefault();
+      setPanning(true);
+      setPanStart({ x: e.clientX - translate.x, y: e.clientY - translate.y });
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+  }, [tool, translate]);
+
+  const handlePanMove = useCallback((e: React.PointerEvent) => {
+    if (!panning) return;
+    setTranslate({ x: e.clientX - panStart.x, y: e.clientY - panStart.y });
+  }, [panning, panStart]);
+
+  const handlePanUp = useCallback(() => {
+    setPanning(false);
+  }, []);
+
+  const updateLabels = useCallback((updated: MapLabel[]) => {
+    setLabels(updated);
+    saveLabels(campaignId, updated);
+  }, [campaignId]);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
@@ -78,36 +211,128 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
     setTranslate({ x: newX, y: newY });
   }, [scale, translate]);
 
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    setDragging(true);
-    setDragStart({ x: e.clientX - translate.x, y: e.clientY - translate.y });
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-  }, [translate]);
-
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!dragging) return;
-    setTranslate({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
-  }, [dragging, dragStart]);
-
-  const handlePointerUp = useCallback(() => {
-    setDragging(false);
+  const clientToPercent = useCallback((clientX: number, clientY: number): { x: number; y: number } | null => {
+    const el = transformRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * 100,
+      y: ((clientY - rect.top) / rect.height) * 100,
+    };
   }, []);
 
-  const handleRegionClick = useCallback((region: Region) => {
-    setSelectedRegion(prev => prev?.id === region.id ? null : region);
+  const handleViewportClick = useCallback((e: React.MouseEvent) => {
+    if (tool === 'add') {
+      const pos = clientToPercent(e.clientX, e.clientY);
+      if (pos) {
+        setAddingAt(pos);
+        setAddText('');
+      }
+    }
+    if (tool === 'none') {
+      setSelectedLabel(null);
+    }
+  }, [tool, clientToPercent]);
+
+  const handleAddConfirm = useCallback(() => {
+    if (!addingAt || !addText.trim()) return;
+    const newLabel: MapLabel = {
+      id: `label-${Date.now()}-${nextLabelId++}`,
+      text: addText.trim(),
+      x: addingAt.x,
+      y: addingAt.y,
+    };
+    updateLabels([...labels, newLabel]);
+    setAddingAt(null);
+    setAddText('');
+  }, [addingAt, addText, labels, updateLabels]);
+
+  const handleLabelClick = useCallback((labelId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (tool === 'remove') {
+      const removing = labelId;
+      updateLabels(labels.filter(l => l.id !== removing));
+      if (journeyRoute && (journeyRoute.fromId === removing || journeyRoute.toId === removing)) {
+        setJourneyRoute(null);
+        saveRoute(campaignId, null);
+      }
+      return;
+    }
+    if (tool === 'none') {
+      if (!selectedLabel) {
+        setSelectedLabel(labelId);
+      } else if (selectedLabel === labelId) {
+        setSelectedLabel(null);
+      } else {
+        const from = labels.find(l => l.id === selectedLabel);
+        const to = labels.find(l => l.id === labelId);
+        setPendingRoute({ fromId: selectedLabel, toId: labelId });
+        setJourneyName(from && to ? `Journey to ${to.text}` : '');
+        setJourneyRank('dangerous');
+        setSelectedLabel(null);
+      }
+    }
+  }, [tool, labels, updateLabels, selectedLabel, journeyRoute, campaignId]);
+
+  const handleLabelPointerDown = useCallback((labelId: string, e: React.PointerEvent) => {
+    e.stopPropagation();
+    if (tool !== 'move') return;
+    e.preventDefault();
+    setMovingLabel(labelId);
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  }, [tool]);
+
+  const handleLabelPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!movingLabel) return;
+    const pos = clientToPercent(e.clientX, e.clientY);
+    if (pos) {
+      setLabels(prev => prev.map(l => l.id === movingLabel ? { ...l, x: pos.x, y: pos.y } : l));
+    }
+  }, [movingLabel, clientToPercent]);
+
+  const handleLabelPointerUp = useCallback(() => {
+    if (movingLabel) {
+      saveLabels(campaignId, labels);
+      setMovingLabel(null);
+    }
+  }, [movingLabel, campaignId, labels]);
+
+  const handleClearRoute = useCallback(() => {
+    if (journeyRoute) {
+      setPlayerLabelId(journeyRoute.toId);
+      savePlayerLabel(campaignId, journeyRoute.toId);
+    }
+    setJourneyRoute(null);
+    saveRoute(campaignId, null);
+    setSelectedLabel(null);
+    onClearJourney?.();
+  }, [campaignId, journeyRoute, onClearJourney]);
+
+  const handleJourneyConfirm = useCallback(async () => {
+    if (!pendingRoute || !onCreateJourney) return;
+    const from = labels.find(l => l.id === pendingRoute.fromId);
+    const to = labels.find(l => l.id === pendingRoute.toId);
+    const name = journeyName.trim() || `${from?.text ?? '?'} → ${to?.text ?? '?'}`;
+    setCreatingJourney(true);
+    try {
+      const track = await createProgressTrack(campaignId, {
+        type: 'journey',
+        name,
+        rank: journeyRank,
+      });
+      const route: JourneyRoute = { fromId: pendingRoute.fromId, toId: pendingRoute.toId };
+      setJourneyRoute(route);
+      saveRoute(campaignId, route);
+      onCreateJourney(track, route);
+      setPendingRoute(null);
+    } finally {
+      setCreatingJourney(false);
+    }
+  }, [pendingRoute, journeyName, journeyRank, campaignId, labels, onCreateJourney]);
+
+  const handleJourneyCancel = useCallback(() => {
+    setPendingRoute(null);
   }, []);
-
-  const handleSetDestination = useCallback((regionId: string) => {
-    setJourneyDest(regionId);
-    localStorage.setItem(getJourneyKey(campaignId), regionId);
-    setSelectedRegion(null);
-  }, [campaignId]);
-
-  const handleClearDestination = useCallback(() => {
-    setJourneyDest(null);
-    localStorage.removeItem(getJourneyKey(campaignId));
-  }, [campaignId]);
 
   const handleZoomIn = () => {
     const container = containerRef.current;
@@ -134,79 +359,130 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
   };
 
   const handleReset = () => {
-    setScale(1);
-    setTranslate({ x: 0, y: 0 });
+    fitToViewport();
   };
 
   const currentRegion = matchRegion(currentLocation);
-  const destRegion = journeyDest ? REGIONS.find(r => r.id === journeyDest) ?? null : null;
 
   const journeyProgress = activeJourney ? activeJourney.progress : 0;
   const journeyBoxes = Math.floor(journeyProgress / 4);
 
+  const fromLabel = journeyRoute ? labels.find(l => l.id === journeyRoute.fromId) : null;
+  const toLabel = journeyRoute ? labels.find(l => l.id === journeyRoute.toId) : null;
+  const pendingFrom = pendingRoute ? labels.find(l => l.id === pendingRoute.fromId) : null;
+  const pendingTo = pendingRoute ? labels.find(l => l.id === pendingRoute.toId) : null;
+
+  const toolCursor = tool === 'add' ? 'crosshair' : tool === 'remove' ? 'pointer' : tool === 'move' ? 'grab' : panning ? 'grabbing' : 'grab';
+
   return (
-    <div className="map-overlay" role="dialog" aria-modal="true" aria-label="Ironlands Map">
-      <div className="map-container">
+    <div className="map-overlay" role="dialog" aria-modal="true" aria-label="Ironlands Map" onClick={onClose}>
+      <div className="map-panel" onClick={e => e.stopPropagation()}>
         <div className="map-header">
           <span className="map-title">The Ironlands</span>
-          <div className="map-controls">
+
+          <div className="map-toolbar">
+            <div className="map-tool-group">
+              <div className="map-tool-wrap">
+                <button
+                  className={`map-tool-btn${tool === 'add' ? ' active' : ''}`}
+                  onClick={() => { setTool(t => t === 'add' ? 'none' : 'add'); setAddingAt(null); }}
+                >
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <line x1="8" y1="3" x2="8" y2="13" />
+                    <line x1="3" y1="8" x2="13" y2="8" />
+                  </svg>
+                </button>
+                <span className="map-tool-tooltip">Add Label</span>
+              </div>
+              <div className="map-tool-wrap">
+                <button
+                  className={`map-tool-btn${tool === 'move' ? ' active' : ''}`}
+                  onClick={() => setTool(t => t === 'move' ? 'none' : 'move')}
+                >
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M8 2 L8 14 M2 8 L14 8 M8 2 L6 4 M8 2 L10 4 M8 14 L6 12 M8 14 L10 12 M2 8 L4 6 M2 8 L4 10 M14 8 L12 6 M14 8 L12 10" />
+                  </svg>
+                </button>
+                <span className="map-tool-tooltip">Move Label</span>
+              </div>
+              <div className="map-tool-wrap">
+                <button
+                  className={`map-tool-btn${tool === 'remove' ? ' active' : ''}`}
+                  onClick={() => setTool(t => t === 'remove' ? 'none' : 'remove')}
+                >
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <line x1="4" y1="4" x2="12" y2="12" />
+                    <line x1="12" y1="4" x2="4" y2="12" />
+                  </svg>
+                </button>
+                <span className="map-tool-tooltip">Remove Label</span>
+              </div>
+            </div>
+            <div className="map-divider" />
             <button
               className={`map-toggle-btn${showLabels ? ' active' : ''}`}
               onClick={() => setShowLabels(!showLabels)}
             >
               Labels
             </button>
-            <button className="map-zoom-btn" onClick={handleZoomIn}>+</button>
-            <button className="map-zoom-btn" onClick={handleZoomOut}>−</button>
-            <button className="map-zoom-btn" onClick={handleReset}>⌂</button>
-            <button className="map-close-btn" onClick={onClose}>✕</button>
+            <div className="map-divider" />
+            <div className="map-tool-wrap">
+              <button className="map-zoom-btn" onClick={handleZoomIn}>+</button>
+              <span className="map-tool-tooltip">Zoom In</span>
+            </div>
+            <div className="map-tool-wrap">
+              <button className="map-zoom-btn" onClick={handleZoomOut}>−</button>
+              <span className="map-tool-tooltip">Zoom Out</span>
+            </div>
+            <div className="map-tool-wrap">
+              <button className="map-zoom-btn" onClick={handleReset}>⌂</button>
+              <span className="map-tool-tooltip">Reset View</span>
+            </div>
           </div>
+
+          <button className="map-close-btn" onClick={onClose}>✕</button>
         </div>
 
         <div
           className="map-viewport"
           ref={containerRef}
           onWheel={handleWheel}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          style={{ cursor: dragging ? 'grabbing' : 'grab' }}
+          onClick={handleViewportClick}
+          onPointerDown={handlePanDown}
+          onPointerMove={handlePanMove}
+          onPointerUp={handlePanUp}
+          style={{ cursor: toolCursor }}
         >
           <div
             className="map-transform"
+            ref={transformRef}
             style={{
               transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
               transformOrigin: '0 0',
             }}
           >
             <img
-              ref={imgRef}
               className="map-image"
               src={showLabels ? '/ironlands-labeled.jpg' : '/ironlands-unlabeled.jpg'}
               alt="Map of the Ironlands"
               draggable={false}
             />
 
-            <svg className="map-svg-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
-              {currentRegion && destRegion && (
-                <JourneyPath
-                  from={currentRegion}
-                  to={destRegion}
-                  progress={journeyBoxes}
-                  hasJourney={activeJourney != null}
-                />
-              )}
-            </svg>
+            {fromLabel && toLabel && (
+              <JourneyPath
+                from={fromLabel}
+                to={toLabel}
+                journey={activeJourney}
+              />
+            )}
 
             {REGIONS.map(region => {
               const isCurrent = currentRegion?.id === region.id;
-              const isDest = destRegion?.id === region.id;
               return (
                 <button
                   key={region.id}
-                  className={`map-region-marker${isCurrent ? ' current' : ''}${isDest ? ' destination' : ''}`}
+                  className={`map-region-marker${isCurrent ? ' current' : ''}`}
                   style={{ left: `${region.x}%`, top: `${region.y}%` }}
-                  onClick={(e) => { e.stopPropagation(); handleRegionClick(region); }}
                   title={region.name}
                 >
                   {isCurrent && <span className="map-marker-pulse" />}
@@ -214,6 +490,66 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
                 </button>
               );
             })}
+
+            {labels.map(label => {
+              const isFrom = journeyRoute?.fromId === label.id;
+              const isTo = journeyRoute?.toId === label.id;
+              const isSelected = selectedLabel === label.id;
+              const isPlayer = label.id === playerLabelId && !isFrom;
+              const textScale = Math.max(1, 1 / scale);
+              return (
+                <div
+                  key={label.id}
+                  className={
+                    `map-label`
+                    + (tool === 'remove' ? ' removable' : '')
+                    + (tool === 'move' ? ' movable' : '')
+                    + (isSelected ? ' selected' : '')
+                    + (isFrom ? ' journey-from' : '')
+                    + (isTo ? ' journey-to' : '')
+                    + (isPlayer ? ' player-location' : '')
+                  }
+                  style={{
+                    left: `${label.x}%`,
+                    top: `${label.y}%`,
+                  }}
+                  onClick={(e) => handleLabelClick(label.id, e)}
+                  onPointerDown={(e) => handleLabelPointerDown(label.id, e)}
+                  onPointerMove={handleLabelPointerMove}
+                  onPointerUp={handleLabelPointerUp}
+                >
+                  <span className="map-label-orb" />
+                  <span
+                    className="map-label-text"
+                    style={{ transform: `scale(${textScale})` }}
+                  >{label.text}</span>
+                </div>
+              );
+            })}
+
+            {addingAt && (
+              <div
+                className="map-label-input-wrap"
+                style={{
+                  left: `${addingAt.x}%`,
+                  top: `${addingAt.y}%`,
+                }}
+                onClick={e => e.stopPropagation()}
+              >
+                <input
+                  ref={addInputRef}
+                  className="map-label-input"
+                  value={addText}
+                  onChange={e => setAddText(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') handleAddConfirm();
+                    if (e.key === 'Escape') { setAddingAt(null); setAddText(''); }
+                  }}
+                  placeholder="Label..."
+                />
+                <button className="map-label-confirm" onClick={handleAddConfirm} disabled={!addText.trim()}>✓</button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -224,35 +560,87 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
           </div>
         )}
 
-        {selectedRegion && (
-          <div className="map-region-info">
-            <span className="map-region-name">{selectedRegion.name}</span>
-            {activeJourney && selectedRegion.id !== currentRegion?.id && (
-              <button
-                className="map-dest-btn"
-                onClick={() => handleSetDestination(selectedRegion.id)}
-              >
-                Set as Destination
-              </button>
-            )}
-            {selectedRegion.id === destRegion?.id && (
-              <button className="map-dest-btn clear" onClick={handleClearDestination}>
-                Clear Destination
-              </button>
-            )}
+        {selectedLabel && !journeyRoute && (
+          <div className="map-journey-hint">
+            Click another location to set a journey route
           </div>
         )}
 
-        {activeJourney && (
+        {fromLabel && toLabel && (
           <div className="map-journey-bar">
-            <span className="map-journey-name">{activeJourney.name}</span>
-            <span className="map-journey-rank">{activeJourney.rank}</span>
-            <div className="map-journey-boxes">
-              {Array.from({ length: 10 }, (_, i) => (
-                <div key={i} className={`map-journey-box${i < journeyBoxes ? ' filled' : ''}`} />
-              ))}
+            <span className="map-journey-route">{fromLabel.text} → {toLabel.text}</span>
+            <div className="map-journey-middle">
+              {activeJourney ? (
+                <span className="map-journey-meta">
+                  {activeJourney.name} · <span className="map-journey-rank">{activeJourney.rank}</span>
+                </span>
+              ) : (
+                <span className="map-journey-meta faint">No active journey</span>
+              )}
+              {activeJourney && (
+                <div className="map-journey-track">
+                  <div className="map-journey-boxes">
+                    {Array.from({ length: 10 }, (_, i) => (
+                      <div key={i} className={`map-journey-box${i < journeyBoxes ? ' filled' : ''}`} />
+                    ))}
+                  </div>
+                  <span className="map-journey-progress">{journeyBoxes}/10</span>
+                </div>
+              )}
             </div>
-            <span className="map-journey-progress">{journeyBoxes}/10</span>
+            <button className="map-journey-clear" onClick={handleClearRoute} title="Clear journey route">Clear</button>
+          </div>
+        )}
+
+        {pendingRoute && pendingFrom && pendingTo && (
+          <div className="journey-modal-backdrop" onClick={handleJourneyCancel}>
+            <div className="journey-modal" onClick={e => e.stopPropagation()}>
+              <div className="journey-modal-header">
+                <div className="journey-modal-title">Undertake a Journey</div>
+                <div className="journey-modal-route">
+                  {pendingFrom.text} → {pendingTo.text}
+                </div>
+              </div>
+              <div className="journey-modal-divider" />
+              <div className="journey-modal-fields">
+                <label className="journey-modal-label">
+                  Journey Name
+                  <input
+                    className="journey-modal-input"
+                    value={journeyName}
+                    onChange={e => setJourneyName(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') handleJourneyConfirm(); }}
+                    placeholder="Optional"
+                    autoFocus
+                  />
+                </label>
+                <label className="journey-modal-label">
+                  Difficulty
+                  <div className="journey-modal-ranks">
+                    {RANKS.map(r => (
+                      <button
+                        key={r}
+                        className={`journey-rank-btn${journeyRank === r ? ' active' : ''}`}
+                        onClick={() => setJourneyRank(r)}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </label>
+              </div>
+              <div className="journey-modal-divider" />
+              <div className="journey-modal-actions">
+                <button className="journey-modal-cancel" onClick={handleJourneyCancel}>Cancel</button>
+                <button
+                  className="journey-modal-confirm"
+                  onClick={handleJourneyConfirm}
+                  disabled={creatingJourney}
+                >
+                  {creatingJourney ? 'Creating…' : 'Begin Journey'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -260,40 +648,52 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
   );
 }
 
-function JourneyPath({ from, to, progress, hasJourney }: {
-  from: Region; to: Region; progress: number; hasJourney: boolean;
-}) {
-  const waypoints: { x: number; y: number }[] = [];
-  for (let i = 0; i <= 10; i++) {
-    const t = i / 10;
-    waypoints.push({
-      x: from.x + (to.x - from.x) * t,
-      y: from.y + (to.y - from.y) * t,
-    });
-  }
+const TICKS_PER_RANK: Record<string, number> = {
+  troublesome: 12,
+  dangerous: 8,
+  formidable: 4,
+  extreme: 2,
+  epic: 1,
+};
 
-  const pathD = `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
+function JourneyPath({ from, to, journey }: {
+  from: { x: number; y: number }; to: { x: number; y: number };
+  journey: ProgressTrack | null;
+}) {
+  const ticksPerMark = journey ? (TICKS_PER_RANK[journey.rank] ?? 4) : 4;
+  const totalTicks = 40;
+  const filledTicks = journey ? journey.progress : 0;
+  const dotCount = Math.ceil(totalTicks / ticksPerMark);
+
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
 
   return (
-    <g>
-      <path
-        d={pathD}
-        fill="none"
-        stroke="rgba(200, 170, 100, 0.4)"
-        strokeWidth="0.3"
-        strokeDasharray="0.8 0.4"
-      />
-      {hasJourney && waypoints.slice(1, -1).map((wp, i) => (
-        <circle
-          key={i}
-          cx={wp.x}
-          cy={wp.y}
-          r="0.5"
-          fill={i < progress ? 'var(--accent, #c8a84e)' : 'rgba(200, 170, 100, 0.25)'}
-          stroke={i < progress ? 'rgba(255, 220, 120, 0.6)' : 'rgba(200, 170, 100, 0.4)'}
-          strokeWidth="0.15"
+    <>
+      {Array.from({ length: dotCount }, (_, i) => {
+        const t = (i + 1) / (dotCount + 1);
+        const x = from.x + dx * t;
+        const y = from.y + dy * t;
+        const tickThreshold = (i + 1) * ticksPerMark;
+        const filled = filledTicks >= tickThreshold;
+        const partial = !filled && filledTicks > i * ticksPerMark;
+        return (
+          <span
+            key={i}
+            className={`journey-dot${filled ? ' filled' : partial ? ' partial' : ''}`}
+            style={{ left: `${x}%`, top: `${y}%` }}
+          />
+        );
+      })}
+      {journey && filledTicks > 0 && (
+        <span
+          className="journey-marker"
+          style={{
+            left: `${from.x + dx * Math.min(filledTicks / totalTicks, 1)}%`,
+            top: `${from.y + dy * Math.min(filledTicks / totalTicks, 1)}%`,
+          }}
         />
-      ))}
-    </g>
+      )}
+    </>
   );
 }

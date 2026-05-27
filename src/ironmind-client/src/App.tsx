@@ -2,12 +2,12 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import type {
   ChatMessage, CharacterState, MoveRequiredResponse,
   ProgressTrack, CreateCampaignRequest,
-  StateDiffEvent,
+  StateDiffEvent, MapLabel,
 } from './types/game';
 import {
-  fetchState, sendMessage, sendRoll, resetSession,
-  createCampaign, patchCharacter, setProgress, tickProgress,
-  type StreamCallbacks, type TokenUsage,
+  fetchState, sendMessage, sendRoll,
+  createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal,
+  type StreamCallbacks, type TokenUsage, type JournalTrack,
 } from './services/api';
 import { refreshTokens, logout as authLogout } from './services/auth';
 import type { UserInfo, AuthResponse } from './services/auth';
@@ -18,7 +18,7 @@ import { DiceOverlay, type RollSubmission } from './components/DiceOverlay';
 import { ProgressToast } from './components/ProgressToast';
 import { MovePalette, type PaletteMove } from './components/MovePalette';
 import { CampaignMenu } from './components/CampaignMenu';
-import { CreateWizard } from './components/CreateWizard';
+import { CreateWizard, type WizardMapData } from './components/CreateWizard';
 import { LoginPage } from './components/LoginPage';
 import { SignupPage } from './components/SignupPage';
 import { SettingsPanel, loadUiSize, applyUiSize, loadModel, saveModel, type UiSize } from './components/SettingsPanel';
@@ -26,7 +26,6 @@ import { Journal } from './components/Journal';
 import { OocPanel } from './components/OocPanel';
 import { OraclePanel } from './components/OraclePanel';
 import { IronlandsMap } from './components/IronlandsMap';
-import { fetchJournal, type JournalTrack } from './services/api';
 import './App.css';
 
 type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing';
@@ -78,29 +77,27 @@ function PinnedTrackCard({
 
   return (
     <div className="pinned-card">
+      <span className="pinned-card-name">{track.name}</span>
       <div className="pinned-card-row">
-        <span className="pinned-card-name">{track.name}</span>
         <span className="pinned-card-meta">{track.rank}</span>
         <button className="pinned-card-unpin" onClick={onUnpin} title="Unpin">✕</button>
       </div>
-      <div className="pinned-card-row">
-        <div className="pinned-card-boxes">
-          {Array.from({ length: 10 }, (_, i) => {
-            const filled = i < boxes;
-            const partial = i === boxes && partialTicks > 0;
-            return (
-              <div
-                key={i}
-                className={`pinned-box${filled ? ' filled' : partial ? ' partial' : ''}`}
-                onClick={() => handleBoxClick(i)}
-              >
-                {partial && <span className="pinned-box-ticks">{partialTicks}</span>}
-              </div>
-            );
-          })}
-        </div>
-        <button className="pinned-card-tick" onClick={handleTick}>Mark</button>
+      <div className="pinned-card-boxes">
+        {Array.from({ length: 10 }, (_, i) => {
+          const filled = i < boxes;
+          const partial = i === boxes && partialTicks > 0;
+          return (
+            <div
+              key={i}
+              className={`pinned-box${filled ? ' filled' : partial ? ' partial' : ''}`}
+              onClick={() => handleBoxClick(i)}
+            >
+              {partial && <span className="pinned-box-ticks">{partialTicks}</span>}
+            </div>
+          );
+        })}
       </div>
+      <button className="pinned-card-tick" onClick={handleTick}>Mark</button>
     </div>
   );
 }
@@ -167,6 +164,7 @@ export default function App() {
   const [authUser, setAuthUser] = useState<UserInfo | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [campaignId, setCampaignId] = useState<string | null>(null);
+  const [campaignName, setCampaignName] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
@@ -190,6 +188,7 @@ export default function App() {
     saveModel(m);
   }
 
+  const [gameLoading, setGameLoading] = useState(false);
   const [character, setCharacter] = useState<CharacterState>(DEFAULT_CHARACTER);
   const [activeCombat, setActiveCombat] = useState<ProgressTrack | null>(null);
   const [activeVows, setActiveVows] = useState<ProgressTrack[]>([]);
@@ -238,7 +237,8 @@ export default function App() {
 
   useEffect(() => {
     if (view !== 'playing' || !campaignId) return;
-    fetchState(campaignId).then(state => {
+    setGameLoading(true);
+    const statePromise = fetchState(campaignId).then(state => {
       setCharacter(state.character);
       setActiveCombat(state.activeCombat);
       setActiveJourney(state.activeJourney);
@@ -247,15 +247,17 @@ export default function App() {
       setIncludeDelve(state.includeDelve ?? false);
     }).catch(() => {});
     const ids = getPinnedIds(campaignId);
-    if (ids.length > 0) {
-      fetchJournal(campaignId).then(j => {
-        setPinnedTracks(j.progressTracks.filter(t => ids.includes(t.id)));
-      }).catch(() => {});
-    }
+    const journalPromise = ids.length > 0
+      ? fetchJournal(campaignId).then(j => {
+          setPinnedTracks(j.progressTracks.filter(t => ids.includes(t.id)));
+        }).catch(() => {})
+      : Promise.resolve();
+    Promise.all([statePromise, journalPromise]).then(() => setGameLoading(false));
   }, [view, campaignId]);
 
-  function handleSelectCampaign(id: string) {
+  function handleSelectCampaign(id: string, name: string) {
     setCampaignId(id);
+    setCampaignName(name);
     setMessages([]);
     setStreaming('');
     setWaiting(false);
@@ -270,9 +272,15 @@ export default function App() {
     setView('playing');
   }
 
-  async function handleCreate(req: CreateCampaignRequest) {
+  async function handleCreate(req: CreateCampaignRequest, mapData: WizardMapData) {
     const id = await createCampaign(req);
-    handleSelectCampaign(id);
+    if (mapData.labels.length > 0) {
+      localStorage.setItem(`ironmind-map-labels-${id}`, JSON.stringify(mapData.labels));
+    }
+    if (mapData.startingLabelId) {
+      localStorage.setItem(`ironmind-map-player-${id}`, mapData.startingLabelId);
+    }
+    handleSelectCampaign(id, req.campaignName);
   }
 
   const finalizeAssistantMessage = (content: string) => {
@@ -433,25 +441,23 @@ export default function App() {
     setPinnedTracks(prev => prev.map(t => t.id === trackId ? { ...t, progress } : t));
   }, []);
 
-  const handleReset = async () => {
+  const handleCreateJourney = useCallback((track: JournalTrack) => {
     if (!campaignId) return;
-    await resetSession(campaignId).catch(() => {});
-    setCharacter(DEFAULT_CHARACTER);
-    setActiveCombat(null);
-    setActiveJourney(null);
-    setActiveVows([]);
-    setCurrentLocation(null);
-    setMessages([]);
-    setStreaming('');
-    setWaiting(false);
-    setPendingMove(null);
-    setSuggestedMove(null);
-    setTokenUsage({ input: 0, output: 0 });
-  };
+    handlePin(track);
+    setProgressOpen(true);
+  }, [campaignId, handlePin]);
+
+  const handleClearJourney = useCallback(() => {
+    const journeyTracks = pinnedTracks.filter(t => t.type === 'journey');
+    for (const t of journeyTracks) {
+      handleUnpin(t.id);
+    }
+  }, [pinnedTracks, handleUnpin]);
 
   const handleBackToMenu = () => {
     setView('menu');
     setCampaignId(null);
+    setCampaignName(null);
   };
 
   if (authLoading) {
@@ -490,6 +496,10 @@ export default function App() {
     );
   }
 
+  if (gameLoading) {
+    return <div className="app app-loading"><p style={{ color: 'var(--text-muted)' }}>Loading campaign...</p></div>;
+  }
+
   const paletteDisabled = waiting || pendingMove != null;
   const inputDisabled = waiting || pendingMove != null;
   const characterStats: Record<string, number> = {
@@ -502,12 +512,11 @@ export default function App() {
       <StatBar
         character={character}
         activeCombat={activeCombat}
+        campaignName={campaignName}
         onMeterChange={handleMeterChange}
         onMomentumChange={handleMomentumChange}
-        onJournal={() => setJournalOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onBackToMenu={handleBackToMenu}
-        onReset={handleReset}
         tokenUsage={tokenUsage}
       />
 
@@ -537,6 +546,7 @@ export default function App() {
             includeDelve={includeDelve}
             onRollMove={handlePaletteRollMove}
             onNarrateMove={handlePlayerMessage}
+            onJournal={() => setJournalOpen(true)}
             rightButtons={campaignId ? (
               <>
                 <button
@@ -627,6 +637,8 @@ export default function App() {
           activeJourney={activeJourney}
           campaignId={campaignId}
           onClose={() => setMapOpen(false)}
+          onCreateJourney={handleCreateJourney}
+          onClearJourney={handleClearJourney}
         />
       )}
 

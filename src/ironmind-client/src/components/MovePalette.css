@@ -1,22 +1,16 @@
 .move-palette {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 7px;
   padding: 8px 16px;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  position: relative;
 }
 
 .palette-stats {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
   gap: 5px;
+  align-items: center;
 }
 
 .palette-stat-chip {
@@ -40,7 +34,7 @@
 .palette-stat-chip:disabled { opacity: 0.35; cursor: not-allowed; }
 
 .palette-stat-abbr {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -54,15 +48,42 @@
   line-height: 1.2;
 }
 
+.palette-journal-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 30px;
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-left: 4px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.palette-journal-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-bg);
+}
+
 .palette-divider { display: none; }
 
+.palette-center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+
 .palette-right {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
   gap: 5px;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .palette-btn {

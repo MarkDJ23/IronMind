@@ -2,26 +2,36 @@
   position: fixed;
   inset: 0;
   z-index: 250;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.8);
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
 }
 
-.map-container {
+.map-panel {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
+  width: 90vw;
+  height: 85vh;
+  max-width: 1200px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
 }
 
 .map-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
+  padding: 10px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
+  overflow: visible;
+  z-index: 10;
 }
 
 .map-title {
@@ -31,22 +41,88 @@
   letter-spacing: 0.06em;
 }
 
-.map-controls {
+.map-toolbar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.map-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+.map-tool-group {
+  display: flex;
+  gap: 4px;
+}
+
+.map-tool-wrap {
+  position: relative;
+}
+
+.map-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-family: inherit;
+  color: var(--text-muted);
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.map-tool-btn:hover { color: var(--text); border-color: var(--border-light); }
+
+.map-tool-btn.active {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-bg);
+}
+
+.map-tool-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  color: var(--text);
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 300;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.map-tool-wrap:hover .map-tool-tooltip {
+  opacity: 1;
 }
 
 .map-toggle-btn,
 .map-zoom-btn,
 .map-close-btn {
-  padding: 4px 10px;
+  padding: 5px 12px;
   font-family: inherit;
   font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--text-muted);
   background: var(--surface-raise);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
@@ -80,8 +156,6 @@
 
 .map-image {
   display: block;
-  width: auto;
-  height: 100vh;
   pointer-events: none;
 }
 
@@ -91,6 +165,43 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* ── Journey dots ─────────────────────────────────────────── */
+.journey-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: none;
+  border: 2px solid #fff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.journey-dot.filled {
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.5);
+}
+
+.journey-dot.partial {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: #fff;
+}
+
+.journey-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent, #c8a84e);
+  border: 2px solid rgba(255, 220, 120, 0.9);
+  box-shadow: 0 0 8px 3px rgba(212, 168, 72, 0.5);
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* ── Region markers ────────────────────────────────────────── */
@@ -149,6 +260,157 @@
   100% { transform: scale(1.6); opacity: 0; }
 }
 
+/* ── User labels ───────────────────────────────────────────── */
+.map-label {
+  position: absolute;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: -16px;
+  z-index: 3;
+  pointer-events: auto;
+  user-select: none;
+  transition: opacity 0.15s;
+}
+
+.map-label-orb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 220, 120, 0.95), rgba(212, 168, 72, 0.85));
+  border: 3px solid rgba(255, 220, 120, 0.8);
+  box-shadow: 0 0 10px 5px rgba(212, 168, 72, 0.5), 0 0 25px 10px rgba(212, 168, 72, 0.25);
+  flex-shrink: 0;
+}
+
+.map-label-text {
+  margin-top: 4px;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: #f0e4b8;
+  background: rgba(15, 12, 8, 0.92);
+  border: 1px solid rgba(200, 170, 100, 0.5);
+  border-radius: 4px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  transform-origin: center top;
+}
+
+.map-label:hover .map-label-text {
+  opacity: 1;
+}
+
+.map-label.removable {
+  cursor: pointer;
+}
+
+.map-label.removable .map-label-orb {
+  background: rgba(200, 60, 60, 0.7);
+  border-color: var(--red);
+  box-shadow: 0 0 8px 2px rgba(200, 60, 60, 0.4);
+}
+
+.map-label.removable:hover .map-label-text {
+  background: rgba(200, 60, 60, 0.25);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.map-label.movable {
+  cursor: grab;
+}
+
+.map-label.movable .map-label-orb {
+  border-color: rgba(100, 160, 220, 0.7);
+  box-shadow: 0 0 8px 2px rgba(100, 160, 220, 0.3);
+}
+
+.map-label.movable:active {
+  cursor: grabbing;
+}
+
+.map-label.selected .map-label-orb {
+  background: radial-gradient(circle at 35% 35%, rgba(180, 230, 255, 0.95), rgba(100, 170, 220, 0.85));
+  border-color: rgba(140, 200, 240, 0.9);
+  box-shadow: 0 0 10px 5px rgba(100, 170, 220, 0.5), 0 0 25px 10px rgba(100, 170, 220, 0.25);
+}
+
+.map-label.selected .map-label-text {
+  opacity: 1;
+}
+
+.map-label.journey-from .map-label-orb {
+  background: radial-gradient(circle at 35% 35%, rgba(160, 255, 160, 0.95), rgba(80, 180, 80, 0.85));
+  border-color: rgba(120, 220, 120, 0.9);
+  box-shadow: 0 0 10px 5px rgba(80, 180, 80, 0.5), 0 0 25px 10px rgba(80, 180, 80, 0.25);
+}
+
+.map-label.journey-from .map-label-text {
+  opacity: 1;
+}
+
+.map-label.journey-to .map-label-orb {
+  background: radial-gradient(circle at 35% 35%, rgba(255, 180, 120, 0.95), rgba(220, 140, 60, 0.85));
+  border-color: rgba(240, 180, 100, 0.9);
+  box-shadow: 0 0 10px 5px rgba(220, 140, 60, 0.5), 0 0 25px 10px rgba(220, 140, 60, 0.25);
+}
+
+.map-label.journey-to .map-label-text {
+  opacity: 1;
+}
+
+/* ── Player location marker ──────────────────────────────── */
+.map-label.player-location .map-label-orb {
+  background: radial-gradient(circle at 35% 35%, rgba(140, 230, 160, 0.95), rgba(80, 180, 100, 0.85));
+  border-color: rgba(120, 220, 140, 0.9);
+  box-shadow: 0 0 10px 5px rgba(80, 200, 110, 0.5), 0 0 25px 10px rgba(80, 200, 110, 0.25);
+}
+
+.map-label.player-location .map-label-text {
+  opacity: 1;
+}
+
+/* ── Label input ───────────────────────────────────────────── */
+.map-label-input-wrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 3px;
+  z-index: 10;
+}
+
+.map-label-input {
+  width: 120px;
+  padding: 3px 7px;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--accent-dim);
+  border-radius: 3px;
+  outline: none;
+}
+
+.map-label-input:focus { border-color: var(--accent); }
+
+.map-label-confirm {
+  padding: 3px 8px;
+  font-size: var(--text-xs);
+  color: var(--text);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.map-label-confirm:disabled { opacity: 0.4; cursor: default; }
+.map-label-confirm:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+
 /* ── Location bar ──────────────────────────────────────────── */
 .map-location-bar {
   display: flex;
@@ -173,90 +435,74 @@
   font-weight: 600;
 }
 
-/* ── Region info popup ─────────────────────────────────────── */
-.map-region-info {
-  position: absolute;
-  bottom: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
-  background: var(--surface-raise);
-  border: 1px solid var(--border-light);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  z-index: 10;
-}
-
-.map-region-name {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--text);
-}
-
-.map-dest-btn {
-  padding: 4px 12px;
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text);
-  background: var(--accent-dim);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background 0.15s;
-  white-space: nowrap;
-}
-
-.map-dest-btn:hover { background: var(--accent); color: var(--bg); }
-
-.map-dest-btn.clear {
+/* ── Journey hint ─────────────────────────────────────────── */
+.map-journey-hint {
+  padding: 6px 14px;
   background: var(--surface);
-  border-color: var(--border);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  font-size: var(--text-sm);
   color: var(--text-muted);
-}
-
-.map-dest-btn.clear:hover {
-  color: var(--red);
-  border-color: var(--red-border);
+  text-align: center;
 }
 
 /* ── Journey bar ───────────────────────────────────────────── */
 .map-journey-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
+  gap: 16px;
+  padding: 10px 18px;
   background: var(--surface);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
 
-.map-journey-name {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text);
+.map-journey-middle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.map-journey-route {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.map-journey-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.map-journey-meta.faint {
+  color: var(--text-dim);
+  font-style: italic;
 }
 
 .map-journey-rank {
-  font-size: var(--text-xs);
   text-transform: capitalize;
-  color: var(--text-muted);
+  color: var(--text);
+}
+
+.map-journey-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .map-journey-boxes {
   display: flex;
-  gap: 3px;
+  gap: 4px;
 }
 
 .map-journey-box {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border: 1.5px solid var(--border-light);
-  border-radius: 2px;
-  background: var(--surface);
+  border-radius: 3px;
+  background: var(--surface-raise);
   transition: background 0.2s, border-color 0.2s;
 }
 
@@ -266,7 +512,202 @@
 }
 
 .map-journey-progress {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+}
+
+.map-journey-clear {
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  color: var(--text-muted);
   font-size: var(--text-xs);
-  color: var(--text-dim);
   font-weight: 600;
+  font-family: inherit;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.map-journey-clear:hover {
+  color: var(--red);
+  border-color: var(--red-border);
+  background: var(--red-bg);
+}
+
+/* ── Journey creation modal ───────────────────────────────── */
+.journey-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.journey-modal {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 0;
+  width: 460px;
+  max-width: 95%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+.journey-modal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 24px 16px;
+}
+
+.journey-modal-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.journey-modal-route {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.journey-modal-divider {
+  height: 1px;
+  background: var(--border);
+}
+
+.journey-modal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 24px;
+}
+
+.journey-modal-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.journey-modal-input {
+  width: 100%;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: var(--text-base);
+  color: var(--text);
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.journey-modal-input:focus {
+  border-color: var(--accent-dim);
+}
+
+.journey-modal-input::placeholder {
+  color: var(--text-dim);
+}
+
+.journey-modal-ranks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.journey-rank-btn {
+  flex: 1;
+  min-width: 28%;
+  padding: 7px 6px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: capitalize;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.journey-rank-btn:hover {
+  color: var(--text);
+  border-color: var(--border-light);
+}
+
+.journey-rank-btn.active {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-bg);
+}
+
+.journey-modal-actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px 20px;
+}
+
+.journey-modal-cancel {
+  flex: 1;
+  padding: 9px 0;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.journey-modal-cancel:hover {
+  color: var(--text);
+  border-color: var(--border-light);
+}
+
+.journey-modal-confirm {
+  flex: 2;
+  padding: 9px 0;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.journey-modal-confirm:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.journey-modal-confirm:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

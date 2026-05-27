@@ -4,7 +4,7 @@ import { fetchCampaigns, deleteCampaign } from '../services/api';
 import './CampaignMenu.css';
 
 interface Props {
-  onSelect: (id: string) => void;
+  onSelect: (id: string, name: string) => void;
   onCreate: () => void;
   onSettings: () => void;
 }
@@ -96,7 +96,7 @@ export function CampaignMenu({ onSelect, onCreate, onSettings }: Props) {
               <div key={c.id} className="campaign-card-wrapper">
                 <button
                   className="campaign-card"
-                  onClick={() => onSelect(c.id)}
+                  onClick={() => onSelect(c.id, c.name)}
                 >
                   <div className="campaign-card__name">{c.name}</div>
                   <div className="campaign-card__character">{c.characterName}</div>

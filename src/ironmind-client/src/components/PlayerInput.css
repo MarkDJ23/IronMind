@@ -29,7 +29,7 @@
 }
 
 .player-textarea:disabled { opacity: 0.5; cursor: not-allowed; }
-.player-textarea::placeholder { color: var(--text-dim); }
+.player-textarea::placeholder { color: var(--text-muted); opacity: 0.55; }
 
 .send-btn {
   background: var(--accent-bg);

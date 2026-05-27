@@ -68,7 +68,7 @@ export function OraclePanel({ includeDelve }: Props) {
       setResults(prev => [{
         id: nextResultId++,
         type: 'ask',
-        tableName: `Ask the Oracle (${label})`,
+        tableName: label,
         roll: res.roll,
         result: res.answer ? 'Yes' : 'No',
       }, ...prev].slice(0, 20));
@@ -134,12 +134,20 @@ export function OraclePanel({ includeDelve }: Props) {
 
       {results.length > 0 && (
         <div className="oracle-results">
-          <div className="oracle-results-title">Results</div>
+          <div className="oracle-results-header">
+            <span className="oracle-results-title">Results</span>
+            <button className="oracle-clear-all" onClick={() => setResults([])}>Clear All</button>
+          </div>
           {results.map(r => (
             <div key={r.id} className={`oracle-result${r.type === 'ask' ? (r.result === 'Yes' ? ' yes' : ' no') : ''}`}>
               <span className="oracle-result-table">{r.tableName}</span>
               <span className="oracle-result-roll">[{r.roll}]</span>
               <span className="oracle-result-text">{r.result}</span>
+              <button
+                className="oracle-result-clear"
+                onClick={() => setResults(prev => prev.filter(x => x.id !== r.id))}
+                title="Remove"
+              >✕</button>
             </div>
           ))}
         </div>

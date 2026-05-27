@@ -197,7 +197,7 @@
   border-radius: 4px;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   padding: 5px 8px;
   cursor: pointer;
@@ -218,7 +218,7 @@
 }
 
 .journal-rank-ticks {
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 400;
   color: var(--text-dim);
 }
@@ -336,8 +336,8 @@
 }
 
 .journal-pbox {
-  width: 16px;
-  height: 16px;
+  width: var(--elem-sm);
+  height: var(--elem-sm);
   border: 1px solid var(--accent-dim);
   border-radius: 2px;
   background: var(--accent-bg);
@@ -361,7 +361,7 @@
 }
 
 .journal-pbox-ticks {
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   color: #c8601a;
   line-height: 1;

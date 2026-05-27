@@ -117,10 +117,11 @@ interface Props {
   includeDelve?: boolean;
   onRollMove: (move: PaletteMove, statValue: number) => void;
   onNarrateMove: (moveName: string) => void;
+  onJournal?: () => void;
   rightButtons?: React.ReactNode;
 }
 
-export function MovePalette({ character, disabled, includeDelve, onRollMove, onNarrateMove, rightButtons }: Props) {
+export function MovePalette({ character, disabled, includeDelve, onRollMove, onNarrateMove, onJournal, rightButtons }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -163,47 +164,56 @@ export function MovePalette({ character, disabled, includeDelve, onRollMove, onN
             <span className="palette-stat-val">{character[s]}</span>
           </button>
         ))}
-      </div>
-      <div className="palette-divider" />
-      {categories.map(cat => (
-        <div key={cat.id} className="palette-cat">
-          <button
-            className={`palette-btn cat-${cat.id} ${open === cat.id ? 'active' : ''}`}
-            onClick={() => setOpen(o => o === cat.id ? null : cat.id)}
-            disabled={disabled}
-            aria-expanded={open === cat.id}
-          >
-            {cat.label}
+        {onJournal && (
+          <button className="palette-journal-btn" onClick={onJournal} title="Journal" aria-label="Journal">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="2" width="12" height="16" rx="1.5" />
+              <line x1="4" y1="2" x2="4" y2="18" strokeWidth="2.5" />
+              <line x1="8" y1="6" x2="13" y2="6" />
+              <line x1="8" y1="9" x2="13" y2="9" />
+              <line x1="8" y1="12" x2="11" y2="12" />
+            </svg>
           </button>
+        )}
+      </div>
+      <div className="palette-center">
+        {categories.map(cat => (
+          <div key={cat.id} className="palette-cat">
+            <button
+              className={`palette-btn cat-${cat.id} ${open === cat.id ? 'active' : ''}`}
+              onClick={() => setOpen(o => o === cat.id ? null : cat.id)}
+              disabled={disabled}
+              aria-expanded={open === cat.id}
+            >
+              {cat.label}
+            </button>
 
-          {open === cat.id && (
-            <div className="palette-dropdown" role="menu">
-              <div className="palette-dropdown-label">{cat.label}</div>
-              {cat.moves.map(move => (
-                <button
-                  key={move.id}
-                  className="palette-move-btn"
-                  onClick={() => handleMove(move)}
-                  role="menuitem"
-                >
-                  <span className="palette-move-name">{move.name}</span>
-                  {move.stat !== 'none' && (
-                    <span className="palette-move-stat">
-                      {move.stat === 'progress' ? 'progress' : move.stat === 'any' ? 'any stat' : `+${move.stat}`}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
-      {rightButtons && (
-        <>
-          <div className="palette-divider" />
-          <div className="palette-right">{rightButtons}</div>
-        </>
-      )}
+            {open === cat.id && (
+              <div className="palette-dropdown" role="menu">
+                <div className="palette-dropdown-label">{cat.label}</div>
+                {cat.moves.map(move => (
+                  <button
+                    key={move.id}
+                    className="palette-move-btn"
+                    onClick={() => handleMove(move)}
+                    role="menuitem"
+                  >
+                    <span className="palette-move-name">{move.name}</span>
+                    {move.stat !== 'none' && (
+                      <span className="palette-move-stat">
+                        {move.stat === 'progress' ? 'progress' : move.stat === 'any' ? 'any stat' : `+${move.stat}`}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      {rightButtons ? (
+        <div className="palette-right">{rightButtons}</div>
+      ) : <div />}
     </div>
   );
 }

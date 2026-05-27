@@ -1,10 +1,16 @@
 import { useState } from 'react';
-import type { CreateCampaignRequest } from '../types/game';
+import type { CreateCampaignRequest, MapLabel } from '../types/game';
 import { TRUTH_CATEGORIES } from '../data/truths';
+import { WizardMap } from './WizardMap';
 import './CreateWizard.css';
 
+export interface WizardMapData {
+  labels: MapLabel[];
+  startingLabelId: string | null;
+}
+
 interface Props {
-  onCreate: (req: CreateCampaignRequest) => Promise<void>;
+  onCreate: (req: CreateCampaignRequest, mapData: WizardMapData) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -30,6 +36,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
   const [startingVow, setStartingVow] = useState('');
   const [startingVowRank, setStartingVowRank] = useState('dangerous');
   const [includeDelve, setIncludeDelve] = useState(false);
+  const [mapLabels, setMapLabels] = useState<MapLabel[]>([]);
+  const [startingLabelId, setStartingLabelId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,7 +108,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
         startingVowRank: startingVow.trim() ? startingVowRank : undefined,
         includeDelve,
       };
-      await onCreate(req);
+      await onCreate(req, { labels: mapLabels, startingLabelId });
     } catch {
       setError('Failed to create campaign. Please try again.');
       setSubmitting(false);
@@ -109,11 +117,11 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
 
   return (
     <div className="wizard">
-      <div className="wizard__inner">
+      <div className={`wizard__inner${step === 4 ? ' wizard__inner--wide' : ''}`}>
         <header className="wizard__header">
           <button className="wizard__cancel" onClick={onCancel}>← Back</button>
           <div className="wizard__steps">
-            {[0, 1, 2, 3, 4].map(i => (
+            {[0, 1, 2, 3, 4, 5].map(i => (
               <div key={i} className={`wizard__dot${i === step ? ' wizard__dot--active' : i < step ? ' wizard__dot--done' : ''}`} />
             ))}
           </div>
@@ -296,13 +304,37 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                 Skip
               </button>
               <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(4)}>
-                Next
+                Next — Map
               </button>
             </div>
           </div>
         )}
 
         {step === 4 && (
+          <div className="wizard__step">
+            <h2 className="wizard__step-title">The Ironlands</h2>
+            <p className="wizard__hint">Place locations on the map. Click a location orb to set your starting point.</p>
+
+            <WizardMap
+              labels={mapLabels}
+              startingLabelId={startingLabelId}
+              onLabelsChange={setMapLabels}
+              onStartingLabelChange={setStartingLabelId}
+            />
+
+            <div className="wizard__actions">
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(3)}>Back</button>
+              <button className="wizard__btn wizard__btn--secondary" onClick={() => setStep(5)}>
+                Skip
+              </button>
+              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(5)}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 5 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">Ready to Begin</h2>
 
@@ -335,12 +367,22 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                   <span className="wizard__review-value">{startingVow.trim()} ({startingVowRank})</span>
                 </div>
               )}
+              {startingLabelId && mapLabels.find(l => l.id === startingLabelId) && (
+                <div className="wizard__review-row">
+                  <span className="wizard__review-label">Starting Location</span>
+                  <span className="wizard__review-value">{mapLabels.find(l => l.id === startingLabelId)!.text}</span>
+                </div>
+              )}
+              <div className="wizard__review-row">
+                <span className="wizard__review-label">Map Locations</span>
+                <span className="wizard__review-value">{mapLabels.length} placed</span>
+              </div>
             </div>
 
             {error && <div className="wizard__error">{error}</div>}
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(3)}>Back</button>
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(4)}>Back</button>
               <button
                 className="wizard__btn wizard__btn--primary"
                 disabled={submitting}

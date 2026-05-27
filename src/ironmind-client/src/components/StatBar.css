@@ -10,32 +10,63 @@
 
 /* ── Main row ───────────────────────────────────────────────── */
 .statbar-main {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  position: relative;
+  display: flex;
   align-items: center;
 }
 
-.statbar-left {
+.statbar-half {
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+
+.statbar-half-left {
+  grid-template-columns: auto 1fr;
+}
+
+.statbar-half-right {
+  grid-template-columns: 1fr auto;
+}
+
+.statbar-meters {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 16px;
-  padding-left: 32px;
+  padding-right: 60px;
 }
 
 .statbar-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
 }
 
-.statbar-right {
+.statbar-momentum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 60px;
+}
+
+.statbar-actions {
   display: flex;
   align-items: center;
   gap: 6px;
-  justify-content: flex-end;
 }
 
 .statbar-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
+.statbar-campaign {
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--accent);
@@ -45,9 +76,9 @@
 /* ── Inline action buttons ──────────────────────────────────── */
 .statbar-btn {
   background: var(--surface-raise);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: 4px;
-  color: var(--text-dim);
+  color: var(--text-muted);
   font-size: var(--text-xs);
   font-family: inherit;
   height: 28px;
@@ -59,7 +90,7 @@
   white-space: nowrap;
   transition: color 0.15s, border-color 0.15s;
 }
-.statbar-btn:hover { color: var(--text-muted); border-color: var(--border-light); }
+.statbar-btn:hover { color: var(--text); border-color: var(--accent-dim); }
 
 /* ── Token chip ─────────────────────────────────────────────── */
 .statbar-token-chip {
@@ -87,6 +118,32 @@
   white-space: nowrap;
 }
 
+.orb-zero-btn {
+  width: var(--elem-sm);
+  height: var(--elem-sm);
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: rgba(180, 60, 60, 0.1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-family: inherit;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.orb-zero-btn:hover { transform: scale(1.18); }
+
+.orb-zero-btn.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
 .orb-track {
   display: flex;
   gap: 5px;
@@ -94,8 +151,8 @@
 }
 
 .orb {
-  width: 15px;
-  height: 15px;
+  width: var(--elem-sm);
+  height: var(--elem-sm);
   border-radius: 50%;
   border: 1.5px solid;
   cursor: pointer;
@@ -125,8 +182,8 @@
 }
 
 .momentum-box {
-  width: 18px;
-  height: 18px;
+  width: var(--elem-md);
+  height: var(--elem-md);
   border-radius: 2px;
   border: 1.5px solid transparent;
   cursor: pointer;
@@ -190,8 +247,8 @@
 .progress-boxes { display: flex; gap: 3px; }
 
 .progress-box {
-  width: 12px;
-  height: 12px;
+  width: var(--text-xs);
+  height: var(--text-xs);
   border: 1px solid var(--accent-dim);
   border-radius: 2px;
   background: var(--accent-bg);

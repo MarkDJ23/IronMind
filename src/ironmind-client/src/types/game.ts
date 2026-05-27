@@ -81,6 +81,13 @@ export type ChatMessage = {
   rollResult?: RollResult;
 };
 
+export interface MapLabel {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+}
+
 export interface CampaignSummary {
   id: string;
   name: string;

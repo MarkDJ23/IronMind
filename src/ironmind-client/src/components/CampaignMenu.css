@@ -85,7 +85,7 @@
   background: none;
   border: none;
   color: var(--text-dim);
-  font-size: 14px;
+  font-size: var(--text-sm);
   width: 28px;
   height: 28px;
   display: flex;
