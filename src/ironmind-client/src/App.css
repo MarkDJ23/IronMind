@@ -22,37 +22,119 @@
   min-width: 0;
 }
 
-/* ── Bottom-right floating panels ─────────────────────────── */
-.bottom-right {
+/* ── Move suggestion bar ──────────────────────────────────── */
+.move-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--accent-bg);
+  border-top: 1px solid var(--accent-dim);
+  border-bottom: 1px solid var(--accent-dim);
+  flex-shrink: 0;
+}
+
+.move-suggestion-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.move-suggestion-btn {
+  padding: 5px 16px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+
+.move-suggestion-btn:hover { opacity: 0.85; }
+
+.move-suggestion-dismiss {
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.move-suggestion-dismiss:hover {
+  color: var(--text-muted);
+  border-color: var(--border-light);
+}
+
+/* ── Draggable floating panels ────────────────────────────── */
+.draggable-panel {
   position: fixed;
-  bottom: 90px;
-  right: 14px;
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  z-index: 120;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  z-index: 100;
-  pointer-events: none;
+  overflow: hidden;
 }
 
-.bottom-right > * {
-  pointer-events: auto;
+.draggable-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
 
-.ooc-wrapper.hidden {
-  display: none;
+.draggable-panel-header:active { cursor: grabbing; }
+
+.draggable-panel-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
-/* ── Pinned tracks stack ──────────────────────────────────── */
-.pinned-stack {
+.draggable-panel-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  padding: 0 4px;
+  border-radius: 3px;
+  transition: color 0.15s;
+  line-height: 1;
+}
+.draggable-panel-close:hover { color: var(--text); }
+
+.draggable-panel-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 260px;
+  padding: 8px;
+  max-height: 400px;
   overflow-y: auto;
-  width: 280px;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
+}
+
+.ooc-draggable .draggable-panel-body,
+.oracle-draggable .draggable-panel-body {
+  padding: 0;
 }
 
 .pinned-empty {

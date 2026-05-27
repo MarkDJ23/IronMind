@@ -65,6 +65,24 @@
   border-color: var(--accent-dim);
 }
 
+.auth-remember {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.auth-remember input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .auth-error {
   color: var(--red);
   font-size: var(--text-sm);

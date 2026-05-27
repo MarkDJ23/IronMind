@@ -7,7 +7,6 @@ import './OraclePanel.css';
 
 interface Props {
   includeDelve: boolean;
-  onClose: () => void;
 }
 
 type ResultEntry = {
@@ -28,7 +27,7 @@ const LIKELIHOODS = [
 
 let nextResultId = 0;
 
-export function OraclePanel({ includeDelve, onClose }: Props) {
+export function OraclePanel({ includeDelve }: Props) {
   const [tables, setTables] = useState<OracleSummary[]>([]);
   const [results, setResults] = useState<ResultEntry[]>([]);
   const [rolling, setRolling] = useState(false);
@@ -79,11 +78,6 @@ export function OraclePanel({ includeDelve, onClose }: Props) {
 
   return (
     <div className="oracle-panel">
-      <div className="oracle-header">
-        <span className="oracle-title">Oracle</span>
-        <button className="oracle-close-btn" onClick={onClose}>&times;</button>
-      </div>
-
       <div className="oracle-tabs">
         <button
           className={`oracle-tab${tab === 'ask' ? ' active' : ''}`}

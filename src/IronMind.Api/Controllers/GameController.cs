@@ -455,7 +455,9 @@ public class GameController(
         {
             Character = ToCharacterDto(session.Character),
             ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
+            ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
             ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
+            CurrentLocation = session.CurrentLocation,
             ProgressToast = progressToast
         };
         await WriteEvent("state", JsonSerializer.Serialize(stateDiff, CamelCaseOptions), ct);
@@ -548,7 +550,9 @@ public class GameController(
             CreatedAt = m.CreatedAt
         }).ToList(),
         ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
+        ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
         ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
+        CurrentLocation = session.CurrentLocation,
         IncludeDelve = session.IncludeDelve
     };
 

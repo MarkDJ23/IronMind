@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type {
   ChatMessage, CharacterState, MoveRequiredResponse,
-  ProgressTrack, RollResult, CreateCampaignRequest,
+  ProgressTrack, CreateCampaignRequest,
+  StateDiffEvent,
 } from './types/game';
 import {
   fetchState, sendMessage, sendRoll, resetSession,
@@ -13,7 +14,7 @@ import type { UserInfo, AuthResponse } from './services/auth';
 import { StatBar } from './components/StatBar';
 import { ChatFeed } from './components/ChatFeed';
 import { PlayerInput } from './components/PlayerInput';
-import { DiceOverlay } from './components/DiceOverlay';
+import { DiceOverlay, type RollSubmission } from './components/DiceOverlay';
 import { ProgressToast } from './components/ProgressToast';
 import { MovePalette, type PaletteMove } from './components/MovePalette';
 import { CampaignMenu } from './components/CampaignMenu';
@@ -24,6 +25,7 @@ import { SettingsPanel, loadUiSize, applyUiSize, loadModel, saveModel, type UiSi
 import { Journal } from './components/Journal';
 import { OocPanel } from './components/OocPanel';
 import { OraclePanel } from './components/OraclePanel';
+import { IronlandsMap } from './components/IronlandsMap';
 import { fetchJournal, type JournalTrack } from './services/api';
 import './App.css';
 
@@ -103,6 +105,63 @@ function PinnedTrackCard({
   );
 }
 
+function DraggablePanel({ title, width = 280, pos, anchorRef, onMove, onClose, className, children }: {
+  title: string;
+  width?: number;
+  pos: { x: number; y: number } | null;
+  anchorRef: React.RefObject<HTMLButtonElement | null>;
+  onMove: (p: { x: number; y: number }) => void;
+  onClose: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const style: React.CSSProperties = pos
+    ? { left: pos.x, top: pos.y, width }
+    : { width };
+
+  if (!pos && anchorRef.current) {
+    const btn = anchorRef.current.getBoundingClientRect();
+    style.left = btn.right - width;
+    style.top = btn.top - 8;
+    style.transform = 'translateY(-100%)';
+  }
+
+  return (
+    <div ref={panelRef} className={`draggable-panel${className ? ` ${className}` : ''}`} style={style}>
+      <div
+        className="draggable-panel-header"
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest('button')) return;
+          const panel = panelRef.current;
+          if (!panel) return;
+          const rect = panel.getBoundingClientRect();
+          dragRef.current = { startX: e.clientX, startY: e.clientY, origX: rect.left, origY: rect.top };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current) return;
+          const d = dragRef.current;
+          onMove({ x: d.origX + (e.clientX - d.startX), y: d.origY + (e.clientY - d.startY) });
+        }}
+        onPointerUp={(e) => {
+          if (!dragRef.current) return;
+          dragRef.current = null;
+          try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
+        }}
+      >
+        <span className="draggable-panel-title">{title}</span>
+        <button className="draggable-panel-close" onClick={onClose}>✕</button>
+      </div>
+      <div className="draggable-panel-body">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [view, setView] = useState<View>('login');
   const [authUser, setAuthUser] = useState<UserInfo | null>(null);
@@ -138,10 +197,20 @@ export default function App() {
   const [streaming, setStreaming] = useState('');
   const [waiting, setWaiting] = useState(false);
   const [pendingMove, setPendingMove] = useState<MoveRequiredResponse | null>(null);
+  const [suggestedMove, setSuggestedMove] = useState<MoveRequiredResponse | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastKey, setToastKey] = useState(0);
   const [pinnedTracks, setPinnedTracks] = useState<JournalTrack[]>([]);
   const [includeDelve, setIncludeDelve] = useState(false);
+  const [activeJourney, setActiveJourney] = useState<ProgressTrack | null>(null);
+  const [currentLocation, setCurrentLocation] = useState<string | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [progressPos, setProgressPos] = useState<{ x: number; y: number } | null>(null);
+  const [oraclePos, setOraclePos] = useState<{ x: number; y: number } | null>(null);
+  const [oocPos, setOocPos] = useState<{ x: number; y: number } | null>(null);
+  const progressBtnRef = useRef<HTMLButtonElement>(null);
+  const oracleBtnRef = useRef<HTMLButtonElement>(null);
+  const oocBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     refreshTokens()
@@ -172,7 +241,9 @@ export default function App() {
     fetchState(campaignId).then(state => {
       setCharacter(state.character);
       setActiveCombat(state.activeCombat);
+      setActiveJourney(state.activeJourney);
       setActiveVows(state.activeVows ?? []);
+      setCurrentLocation(state.currentLocation);
       setIncludeDelve(state.includeDelve ?? false);
     }).catch(() => {});
     const ids = getPinnedIds(campaignId);
@@ -213,6 +284,7 @@ export default function App() {
 
   const handlePlayerMessage = useCallback(async (text: string) => {
     if (!campaignId) return;
+    setSuggestedMove(null);
     setWaiting(true);
     setMessages(prev => [...prev, { id: makeId(), role: 'user', content: text }]);
 
@@ -223,10 +295,12 @@ export default function App() {
         const jsonStart = acc.indexOf('\n```json');
         setStreaming(jsonStart >= 0 ? acc.slice(0, jsonStart) : acc);
       },
-      onState: (state) => {
+      onState: (state: StateDiffEvent) => {
         setCharacter(state.character);
         setActiveCombat(state.activeCombat);
+        setActiveJourney(state.activeJourney);
         setActiveVows(state.activeVows ?? []);
+        if (state.currentLocation) setCurrentLocation(state.currentLocation);
         if (state.progressToast) {
           setToastMessage(state.progressToast);
           setToastKey(k => k + 1);
@@ -240,32 +314,41 @@ export default function App() {
 
     const moveResponse = await sendMessage(campaignId, text, streamCallbacks, model);
     if (moveResponse) {
-      setPendingMove(moveResponse);
+      setSuggestedMove(moveResponse);
       setWaiting(false);
     }
   }, [campaignId, model]);
 
-  const handleRoll = useCallback(async (
+  const handleRollSubmit = useCallback(async (
     move: MoveRequiredResponse,
-    rollResult: RollResult & { actionDie: number; challengeDice: [number, number] }
+    submission: RollSubmission
   ) => {
     if (!campaignId) return;
     setPendingMove(null);
+    setSuggestedMove(null);
     setWaiting(true);
 
+    const { result: rollResult, commentary } = submission;
     const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue}) + ${rollResult.bonus} fwd`;
+    const userContent = commentary
+      ? `[${rollLabel}]\n${commentary}`
+      : `[${rollLabel}]`;
     setMessages(prev => [...prev, {
       id: makeId(),
       role: 'user',
-      content: `[${rollLabel}]`,
+      content: userContent,
       rollResult,
     }]);
+
+    const pendingContent = commentary
+      ? `${move.pendingContent}\n\nPlayer commentary: ${commentary}`
+      : move.pendingContent;
 
     let acc = '';
     let followUp: MoveRequiredResponse | null = null;
     await new Promise<void>((resolve) => {
       sendRoll(campaignId, {
-        pendingContent: move.pendingContent,
+        pendingContent,
         moveId: move.moveId,
         statUsed: move.stat === 'any' ? 'wits' : move.stat,
         statValue: rollResult.statValue,
@@ -278,10 +361,12 @@ export default function App() {
           const jsonStart = acc.indexOf('\n```json');
           setStreaming(jsonStart >= 0 ? acc.slice(0, jsonStart) : acc);
         },
-        onState: (state) => {
+        onState: (state: StateDiffEvent) => {
           setCharacter(state.character);
           setActiveCombat(state.activeCombat);
+          setActiveJourney(state.activeJourney);
           setActiveVows(state.activeVows ?? []);
+          if (state.currentLocation) setCurrentLocation(state.currentLocation);
           if (state.progressToast) {
             setToastMessage(state.progressToast);
             setToastKey(k => k + 1);
@@ -297,7 +382,7 @@ export default function App() {
 
     finalizeAssistantMessage(acc);
     if (followUp) {
-      setPendingMove(followUp);
+      setSuggestedMove(followUp);
     }
     setWaiting(false);
   }, [campaignId, model]);
@@ -353,11 +438,14 @@ export default function App() {
     await resetSession(campaignId).catch(() => {});
     setCharacter(DEFAULT_CHARACTER);
     setActiveCombat(null);
+    setActiveJourney(null);
     setActiveVows([]);
+    setCurrentLocation(null);
     setMessages([]);
     setStreaming('');
     setWaiting(false);
     setPendingMove(null);
+    setSuggestedMove(null);
     setTokenUsage({ input: 0, output: 0 });
   };
 
@@ -403,6 +491,7 @@ export default function App() {
   }
 
   const paletteDisabled = waiting || pendingMove != null;
+  const inputDisabled = waiting || pendingMove != null;
   const characterStats: Record<string, number> = {
     edge: character.edge, heart: character.heart, iron: character.iron,
     shadow: character.shadow, wits: character.wits, supply: character.supply,
@@ -425,6 +514,23 @@ export default function App() {
       <div className="app-body">
         <div className="ic-panel">
           <ChatFeed messages={messages} streamingText={streaming} />
+          {suggestedMove && !waiting && (
+            <div className="move-suggestion">
+              <span className="move-suggestion-label">Move triggered:</span>
+              <button
+                className="move-suggestion-btn"
+                onClick={() => { setPendingMove(suggestedMove); setSuggestedMove(null); }}
+              >
+                Roll {suggestedMove.moveName}
+              </button>
+              <button
+                className="move-suggestion-dismiss"
+                onClick={() => setSuggestedMove(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <MovePalette
             character={characterStats}
             disabled={paletteDisabled}
@@ -434,68 +540,71 @@ export default function App() {
             rightButtons={campaignId ? (
               <>
                 <button
+                  className={`palette-action-btn${mapOpen ? ' active' : ''}`}
+                  onClick={() => setMapOpen(!mapOpen)}
+                >
+                  Map
+                </button>
+                <button
+                  ref={oracleBtnRef}
                   className={`palette-action-btn${oracleOpen ? ' active' : ''}`}
-                  onClick={() => setOracleOpen(!oracleOpen)}
+                  onClick={() => { setOracleOpen(!oracleOpen); setOraclePos(null); }}
                 >
                   Oracle
                 </button>
                 <button
+                  ref={progressBtnRef}
                   className={`palette-action-btn${progressOpen ? ' active' : ''}`}
-                  onClick={() => setProgressOpen(!progressOpen)}
+                  onClick={() => { setProgressOpen(!progressOpen); setProgressPos(null); }}
                 >
                   Progress{pinnedTracks.length > 0 ? ` (${pinnedTracks.length})` : ''}
                 </button>
                 <button
+                  ref={oocBtnRef}
                   className={`palette-action-btn${oocOpen ? ' active' : ''}`}
-                  onClick={() => setOocOpen(!oocOpen)}
+                  onClick={() => { setOocOpen(!oocOpen); setOocPos(null); }}
                 >
                   OOC
                 </button>
               </>
             ) : undefined}
           />
-          <PlayerInput disabled={waiting || pendingMove != null} onSubmit={handlePlayerMessage} />
+          <PlayerInput disabled={inputDisabled} onSubmit={handlePlayerMessage} />
         </div>
       </div>
 
-      {campaignId && (
-        <div className="bottom-right">
-          <div className={`ooc-wrapper${oocOpen ? '' : ' hidden'}`}>
-            <OocPanel
-              campaignId={campaignId}
-              model={model}
-              onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
-              onClose={() => setOocOpen(false)}
-            />
-          </div>
+      {oocOpen && campaignId && (
+        <DraggablePanel
+          title="OOC"
+          width={340}
+          pos={oocPos}
+          anchorRef={oocBtnRef}
+          onMove={setOocPos}
+          onClose={() => setOocOpen(false)}
+          className="ooc-draggable"
+        >
+          <OocPanel
+            campaignId={campaignId}
+            model={model}
+            onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
+          />
+        </DraggablePanel>
+      )}
 
-          {oracleOpen && (
-            <div className="oracle-wrapper">
-              <OraclePanel
-                includeDelve={includeDelve}
-                onClose={() => setOracleOpen(false)}
-              />
-            </div>
-          )}
-
-          {progressOpen && pinnedTracks.length > 0 && (
-            <div className="pinned-stack">
-              {pinnedTracks.map(t => (
-                <PinnedTrackCard
-                  key={t.id}
-                  track={t}
-                  campaignId={campaignId}
-                  onUnpin={() => handleUnpin(t.id)}
-                  onUpdate={(p) => handlePinnedTrackUpdate(t.id, p)}
-                />
-              ))}
-            </div>
-          )}
-
-          {progressOpen && pinnedTracks.length === 0 && (
-            <div className="pinned-empty">No tracks pinned. Pin from Journal.</div>
-          )}
-        </div>
+      {oracleOpen && campaignId && (
+        <DraggablePanel
+          title="Oracle"
+          width={320}
+          pos={oraclePos}
+          anchorRef={oracleBtnRef}
+          onMove={setOraclePos}
+          onClose={() => setOracleOpen(false)}
+          className="oracle-draggable"
+        >
+          <OraclePanel
+            includeDelve={includeDelve}
+          />
+        </DraggablePanel>
       )}
 
       {pendingMove && (
@@ -504,13 +613,22 @@ export default function App() {
           forwardBonus={0}
           momentum={character.momentum}
           momentumMax={character.momentumMax}
-          onRoll={(result) => handleRoll(pendingMove, result as RollResult & { actionDie: number; challengeDice: [number, number] })}
+          onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
           onBurnMomentum={() => handleMomentumChange(2)}
           onCancel={() => { setPendingMove(null); setWaiting(false); }}
         />
       )}
 
       <ProgressToast key={toastKey} message={toastMessage} />
+
+      {mapOpen && campaignId && (
+        <IronlandsMap
+          currentLocation={currentLocation}
+          activeJourney={activeJourney}
+          campaignId={campaignId}
+          onClose={() => setMapOpen(false)}
+        />
+      )}
 
       {journalOpen && campaignId && (
         <Journal
@@ -520,6 +638,30 @@ export default function App() {
           onUnpin={handleUnpin}
           onClose={() => setJournalOpen(false)}
         />
+      )}
+
+      {progressOpen && campaignId && (
+        <DraggablePanel
+          title="Progress"
+          pos={progressPos}
+          anchorRef={progressBtnRef}
+          onMove={setProgressPos}
+          onClose={() => setProgressOpen(false)}
+        >
+          {pinnedTracks.length > 0 ? (
+            pinnedTracks.map(t => (
+              <PinnedTrackCard
+                key={t.id}
+                track={t}
+                campaignId={campaignId}
+                onUnpin={() => handleUnpin(t.id)}
+                onUpdate={(p) => handlePinnedTrackUpdate(t.id, p)}
+              />
+            ))
+          ) : (
+            <div className="pinned-empty">No tracks pinned. Pin from Journal.</div>
+          )}
+        </DraggablePanel>
       )}
 
       {settingsOpen && (

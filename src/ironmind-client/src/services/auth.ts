@@ -18,19 +18,31 @@ export interface AuthResponse {
 let accessToken: string | null = null;
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
+const TOKEN_KEY = 'ironmind-refresh-token';
+
 function getRefreshToken(): string | null {
-  return localStorage.getItem('ironmind-refresh-token');
+  return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
 }
 
-function storeTokens(auth: AuthResponse) {
+function storeTokens(auth: AuthResponse, persist?: boolean) {
   accessToken = auth.accessToken;
-  localStorage.setItem('ironmind-refresh-token', auth.refreshToken);
+  if (persist === true) {
+    localStorage.setItem(TOKEN_KEY, auth.refreshToken);
+    sessionStorage.removeItem(TOKEN_KEY);
+  } else if (persist === false) {
+    sessionStorage.setItem(TOKEN_KEY, auth.refreshToken);
+    localStorage.removeItem(TOKEN_KEY);
+  } else {
+    const storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage;
+    storage.setItem(TOKEN_KEY, auth.refreshToken);
+  }
   scheduleRefresh(auth.expiresAt);
 }
 
 function clearTokens() {
   accessToken = null;
-  localStorage.removeItem('ironmind-refresh-token');
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
   if (refreshTimer) {
     clearTimeout(refreshTimer);
     refreshTimer = null;
@@ -49,7 +61,7 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
-export async function register(email: string, password: string, displayName?: string): Promise<AuthResponse> {
+export async function register(email: string, password: string, displayName?: string, rememberMe = true): Promise<AuthResponse> {
   const res = await fetch('/api/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -60,11 +72,11 @@ export async function register(email: string, password: string, displayName?: st
     throw new Error(text || 'Registration failed');
   }
   const auth: AuthResponse = await res.json();
-  storeTokens(auth);
+  storeTokens(auth, rememberMe);
   return auth;
 }
 
-export async function login(email: string, password: string): Promise<AuthResponse> {
+export async function login(email: string, password: string, rememberMe = true): Promise<AuthResponse> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -75,7 +87,7 @@ export async function login(email: string, password: string): Promise<AuthRespon
     throw new Error(text || 'Login failed');
   }
   const auth: AuthResponse = await res.json();
-  storeTokens(auth);
+  storeTokens(auth, rememberMe);
   return auth;
 }
 

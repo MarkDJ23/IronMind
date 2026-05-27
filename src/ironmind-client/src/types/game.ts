@@ -25,7 +25,9 @@ export interface GameStateResponse {
   character: CharacterState;
   messages: MessageDto[];
   activeCombat: ProgressTrack | null;
+  activeJourney: ProgressTrack | null;
   activeVows: ProgressTrack[];
+  currentLocation: string | null;
   includeDelve: boolean;
 }
 
@@ -66,7 +68,9 @@ export interface RollResult {
 export interface StateDiffEvent {
   character: CharacterState;
   activeCombat: ProgressTrack | null;
+  activeJourney: ProgressTrack | null;
   activeVows: ProgressTrack[];
+  currentLocation: string | null;
   progressToast: string | null;
 }
 

@@ -2,12 +2,17 @@ import { useState } from 'react';
 import type { MoveRequiredResponse, RollResult } from '../types/game';
 import './DiceOverlay.css';
 
+export type RollSubmission = {
+  result: RollResult & { actionDie: number; challengeDice: [number, number] };
+  commentary: string;
+};
+
 interface Props {
   move: MoveRequiredResponse;
   forwardBonus?: number;
   momentum: number;
   momentumMax: number;
-  onRoll: (result: RollResult & { actionDie: number; challengeDice: [number, number] }) => void;
+  onSubmit: (submission: RollSubmission) => void;
   onBurnMomentum?: () => void;
   onCancel: () => void;
 }
@@ -23,11 +28,12 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function DiceOverlay({ move, forwardBonus = 0, momentum, onRoll, onBurnMomentum, onCancel }: Props) {
+export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurnMomentum, onCancel }: Props) {
   const [actionDie, setActionDie] = useState<number | null>(null);
   const [challenge1, setChallenge1] = useState<number | null>(null);
   const [challenge2, setChallenge2] = useState<number | null>(null);
   const [manualMode, setManualMode] = useState(false);
+  const [commentary, setCommentary] = useState('');
 
   const statValue = move.statValue;
   const bonus = forwardBonus;
@@ -57,16 +63,18 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onRoll, onBurnMo
 
   const isMatch = canSubmit && challenge1 === challenge2;
 
+  const makeResult = (outcome: 'strong_hit' | 'weak_hit' | 'miss') => ({
+    actionDie: actionDie!,
+    challengeDice: [challenge1!, challenge2!] as [number, number],
+    statValue,
+    bonus,
+    outcome,
+    isMatch,
+  });
+
   const handleSubmit = () => {
     if (!canSubmit || !currentOutcome) return;
-    onRoll({
-      actionDie: actionDie!,
-      challengeDice: [challenge1!, challenge2!],
-      statValue,
-      bonus,
-      outcome: currentOutcome as 'strong_hit' | 'weak_hit' | 'miss',
-      isMatch: isMatch,
-    });
+    onSubmit({ result: makeResult(currentOutcome as 'strong_hit' | 'weak_hit' | 'miss'), commentary });
   };
 
   const canBurn = canSubmit
@@ -81,14 +89,7 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onRoll, onBurnMo
   const handleBurn = () => {
     if (!canBurn || !burnedOutcome) return;
     onBurnMomentum?.();
-    onRoll({
-      actionDie: actionDie!,
-      challengeDice: [challenge1!, challenge2!],
-      statValue,
-      bonus,
-      outcome: burnedOutcome,
-      isMatch: isMatch,
-    });
+    onSubmit({ result: makeResult(burnedOutcome), commentary });
   };
 
   return (
@@ -174,6 +175,16 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onRoll, onBurnMo
           )}
         </div>
 
+        {canSubmit && (
+          <textarea
+            className="dice-commentary"
+            value={commentary}
+            onChange={e => setCommentary(e.target.value)}
+            placeholder="Add context for how you approach this... (optional)"
+            rows={2}
+          />
+        )}
+
         <div className="dice-actions">
           <button className="manual-btn" onClick={() => setManualMode(m => !m)}>
             {manualMode ? 'Auto' : '⚙'}
@@ -181,7 +192,7 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onRoll, onBurnMo
           {canSubmit ? (
             <>
               <button className="roll-btn" onClick={handleAutoRoll}>Re-Roll</button>
-              <button className="submit-btn" onClick={handleSubmit}>Confirm</button>
+              <button className="submit-btn" onClick={handleSubmit}>Submit Roll</button>
             </>
           ) : (
             <button className="roll-btn" onClick={handleAutoRoll}>Roll Dice</button>

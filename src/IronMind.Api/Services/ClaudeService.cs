@@ -54,7 +54,12 @@ public class ClaudeService(IHttpClientFactory httpClientFactory, IConfiguration 
         try
         {
             response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync(ct);
+                logger.LogError("Anthropic API returned {StatusCode}: {Body}", (int)response.StatusCode, errorBody);
+                requestFailed = true;
+            }
         }
         catch (Exception ex)
         {

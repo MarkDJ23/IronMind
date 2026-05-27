@@ -31,7 +31,9 @@ public class GameStateResponse
     public CharacterStateDto Character { get; set; } = new();
     public List<MessageDto> Messages { get; set; } = [];
     public ProgressTrackDto? ActiveCombat { get; set; }
+    public ProgressTrackDto? ActiveJourney { get; set; }
     public List<ProgressTrackDto> ActiveVows { get; set; } = [];
+    public string? CurrentLocation { get; set; }
     public bool IncludeDelve { get; set; }
 }
 
@@ -101,7 +103,9 @@ public class StateDiffEvent
 {
     public CharacterStateDto Character { get; set; } = new();
     public ProgressTrackDto? ActiveCombat { get; set; }
+    public ProgressTrackDto? ActiveJourney { get; set; }
     public List<ProgressTrackDto> ActiveVows { get; set; } = [];
+    public string? CurrentLocation { get; set; }
     public string? ProgressToast { get; set; }
 }
 

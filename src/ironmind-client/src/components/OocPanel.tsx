@@ -6,14 +6,13 @@ interface Props {
   campaignId: string;
   model: string;
   onUsage: (usage: TokenUsage) => void;
-  onClose: () => void;
 }
 
 type OocMessage = { id: string; role: 'user' | 'assistant'; content: string };
 
 let nextId = 0;
 
-export function OocPanel({ campaignId, model, onUsage, onClose }: Props) {
+export function OocPanel({ campaignId, model, onUsage }: Props) {
   const [messages, setMessages] = useState<OocMessage[]>([]);
   const [streaming, setStreaming] = useState('');
   const [waiting, setWaiting] = useState(false);
@@ -64,11 +63,6 @@ export function OocPanel({ campaignId, model, onUsage, onClose }: Props) {
 
   return (
     <div className="ooc-panel">
-      <div className="ooc-header">
-        <span className="ooc-title">OOC Chat</span>
-        <button className="ooc-collapse-btn" onClick={onClose} title="Close">✕</button>
-      </div>
-
       <div className="ooc-feed">
         {messages.length === 0 && !streaming && (
           <p className="ooc-empty">Ask about rules, brainstorm vows, create enemies...</p>

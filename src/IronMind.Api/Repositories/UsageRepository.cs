@@ -84,7 +84,7 @@ public class UsageRepository(IConfiguration config)
     }
 
     private record CampaignUsageRow(string Tier, int OpusExchangesBalance);
-    private record ExchangeCountRow(int OpusCount, int OtherCount, long TotalInput, long TotalOutput);
+    private record ExchangeCountRow(int? OpusCount, int? OtherCount, int? TotalInput, int? TotalOutput);
 }
 
 public class UsageInfo

@@ -11,6 +11,7 @@ interface Props {
 export function LoginPage({ onLogin, onSignup }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +20,7 @@ export function LoginPage({ onLogin, onSignup }: Props) {
     setError(null);
     setLoading(true);
     try {
-      const auth = await login(email, password);
+      const auth = await login(email, password, rememberMe);
       onLogin(auth);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
@@ -58,6 +59,15 @@ export function LoginPage({ onLogin, onSignup }: Props) {
               required
               autoComplete="current-password"
             />
+          </label>
+
+          <label className="auth-remember">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={e => setRememberMe(e.target.checked)}
+            />
+            Remember me
           </label>
 
           {error && <p className="auth-error">{error}</p>}

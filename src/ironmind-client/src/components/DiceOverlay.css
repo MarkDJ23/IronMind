@@ -285,6 +285,33 @@
 
 .manual-inputs input:focus { border-color: var(--accent-dim); }
 
+/* ── Commentary ──────────────────────────────────────────── */
+.dice-commentary {
+  margin: 0 1.5rem;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  resize: vertical;
+  min-height: 44px;
+  max-height: 120px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.dice-commentary:focus {
+  outline: none;
+  border-color: var(--accent-dim);
+}
+
+.dice-commentary::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
 /* ── Actions ─────────────────────────────────────────────── */
 .dice-actions {
   display: flex;

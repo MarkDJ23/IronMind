@@ -18,21 +18,24 @@ public class ExchangeGuard(UserRepository userRepo)
     {
         var user = await userRepo.GetByIdAsync(userId);
         if (user == null)
-            return new ExchangeEvaluation(false, "sonnet", false, "User not found.");
+            return new ExchangeEvaluation(false, ClaudeService.DefaultModel, false, "User not found.");
+
+        var isOpus = requestedModel.Contains("opus");
+        var sonnetModel = ClaudeService.DefaultModel;
 
         switch (user.Tier)
         {
             case "free":
                 if (user.FreeExchangesUsed >= FreeLimit)
-                    return new ExchangeEvaluation(false, "sonnet", false,
+                    return new ExchangeEvaluation(false, sonnetModel, false,
                         "Free tier limit reached (30 exchanges). Upgrade to continue playing.");
-                return new ExchangeEvaluation(true, "sonnet", requestedModel != "sonnet", null);
+                return new ExchangeEvaluation(true, isOpus ? sonnetModel : requestedModel, isOpus, null);
 
             case "adventurer":
-                return new ExchangeEvaluation(true, "sonnet", requestedModel != "sonnet", null);
+                return new ExchangeEvaluation(true, isOpus ? sonnetModel : requestedModel, isOpus, null);
 
             case "storyteller":
-                if (requestedModel is "opus" or "claude-opus-4-20250514")
+                if (isOpus)
                 {
                     if (user.MonthlyResetAt == null ||
                         DateTime.UtcNow - user.MonthlyResetAt.Value > MonthlyResetInterval)
@@ -44,12 +47,12 @@ public class ExchangeGuard(UserRepository userRepo)
                     if (consumed)
                         return new ExchangeEvaluation(true, requestedModel, false, null);
 
-                    return new ExchangeEvaluation(true, "sonnet", true, null);
+                    return new ExchangeEvaluation(true, sonnetModel, true, null);
                 }
-                return new ExchangeEvaluation(true, "sonnet", false, null);
+                return new ExchangeEvaluation(true, requestedModel, false, null);
 
             default:
-                return new ExchangeEvaluation(true, "sonnet", false, null);
+                return new ExchangeEvaluation(true, requestedModel, false, null);
         }
     }
 
