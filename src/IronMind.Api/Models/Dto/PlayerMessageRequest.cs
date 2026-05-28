@@ -117,6 +117,7 @@ public class TickProgressRequest
 public class SetProgressRequest
 {
     public int Progress { get; set; }
+    public string? Rank { get; set; }
 }
 
 public class StateDiffEvent

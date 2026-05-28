@@ -172,20 +172,20 @@
 .momentum-track {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .momentum-boxes {
   display: flex;
-  gap: 2px;
+  gap: 1px;
   align-items: center;
 }
 
 .momentum-box {
-  width: var(--elem-md);
-  height: var(--elem-md);
+  width: var(--elem-sm);
+  height: var(--elem-sm);
   border-radius: 2px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   cursor: pointer;
   padding: 0;
   position: relative;
@@ -196,7 +196,7 @@
 
 .momentum-zero-tick {
   position: absolute;
-  bottom: -4px;
+  bottom: -3px;
   left: 50%;
   transform: translateX(-50%);
   width: 1px;
@@ -214,11 +214,11 @@
 .momentum-box.pos.active  { background: var(--blue);       border-color: var(--blue); box-shadow: 0 0 0 2px rgba(60,120,200,0.3); }
 
 .momentum-num {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--blue);
   font-variant-numeric: tabular-nums;
-  min-width: 28px;
+  min-width: 24px;
 }
 
 .momentum-num.negative { color: var(--red); }

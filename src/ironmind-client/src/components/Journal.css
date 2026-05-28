@@ -287,32 +287,37 @@
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.journal-track-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 
 .journal-track-name {
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--accent);
+  text-align: center;
 }
 
 .journal-track-meta {
   font-size: var(--text-sm);
   color: var(--text-muted);
   text-transform: capitalize;
-  white-space: nowrap;
+  text-align: center;
+}
+
+.journal-track .journal-progress {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.journal-track .journal-progress-boxes {
+  flex: 1;
 }
 
 .journal-track-actions {
   display: flex;
   gap: 8px;
+  margin-top: 2px;
 }
 
 .journal-track-btn {
@@ -361,6 +366,8 @@
 .journal-pbox {
   width: var(--elem-sm);
   height: var(--elem-sm);
+  min-width: 0;
+  flex: 1;
   border: 1px solid var(--accent-dim);
   border-radius: 2px;
   background: var(--accent-bg);

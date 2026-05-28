@@ -15,7 +15,7 @@ interface Props {
   onClose: () => void;
 }
 
-type Tab = 'character' | 'assets' | 'vows' | 'bonds';
+type Tab = 'character' | 'assets' | 'vows' | 'journeys' | 'bonds';
 
 const RANKS = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'] as const;
 
@@ -29,6 +29,16 @@ const TICKS_PER_MARK: Record<string, number> = {
 
 const NEW_ASSET_COST = 3;
 const UPGRADE_COST = 2;
+
+const XP_STRONG: Record<string, number> = {
+  troublesome: 1, dangerous: 2, formidable: 3, extreme: 4, epic: 5,
+};
+const XP_WEAK: Record<string, number> = {
+  troublesome: 0, dangerous: 1, formidable: 2, extreme: 3, epic: 4,
+};
+const NEXT_RANK: Record<string, string | null> = {
+  troublesome: 'dangerous', dangerous: 'formidable', formidable: 'extreme', extreme: 'epic', epic: null,
+};
 
 function ProgressBar({ progress, onProgressChange }: { progress: number; onProgressChange?: (p: number) => void }) {
   const boxes = Math.floor(progress / 4);
@@ -58,16 +68,138 @@ function ProgressBar({ progress, onProgressChange }: { progress: number; onProgr
   );
 }
 
+function FulfillRollModal({
+  track, onComplete, onRecommit, onForsake, onCancel,
+}: {
+  track: JournalTrack;
+  onComplete: (xp: number) => void;
+  onRecommit: () => void;
+  onForsake: () => void;
+  onCancel: () => void;
+}) {
+  const [c1, setC1] = useState<number | null>(null);
+  const [c2, setC2] = useState<number | null>(null);
+
+  const progressScore = Math.floor(track.progress / 4);
+
+  const roll = () => {
+    setC1(Math.ceil(Math.random() * 10));
+    setC2(Math.ceil(Math.random() * 10));
+  };
+
+  const outcome = c1 != null && c2 != null
+    ? (progressScore > c1 && progressScore > c2 ? 'strong_hit'
+      : progressScore > c1 || progressScore > c2 ? 'weak_hit'
+      : 'miss')
+    : null;
+
+  const isMatch = c1 != null && c2 != null && c1 === c2;
+  const xp = outcome === 'strong_hit' ? (XP_STRONG[track.rank] ?? 0)
+    : outcome === 'weak_hit' ? (XP_WEAK[track.rank] ?? 0) : 0;
+  const canRecommit = NEXT_RANK[track.rank] !== null || track.rank === 'epic';
+
+  return (
+    <div className="dice-overlay" onClick={onCancel}>
+      <div className="dice-panel" onClick={e => e.stopPropagation()}>
+        <button className="dice-close" onClick={onCancel}>✕</button>
+
+        <div className="dice-title">
+          <span className="dice-move-name">Fulfill Your Vow</span>
+          <p className="dice-trigger">{track.name}</p>
+        </div>
+
+        <div className="dice-stat-badge">
+          <span className="dice-stat-label">Progress</span>
+          <span className="dice-stat-value">{progressScore}</span>
+        </div>
+
+        <div className="dice-area">
+          {c1 != null && c2 != null ? (
+            <>
+              <div className="dice-challenge-row">
+                <div className="die score-die">
+                  <span className="die-label">Progress</span>
+                  <span className="die-value">{progressScore}</span>
+                </div>
+                <span className="dice-vs">vs</span>
+                <div className={`die challenge-die${progressScore > c1 ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{c1}</span>
+                </div>
+                <div className={`die challenge-die${progressScore > c2 ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{c2}</span>
+                </div>
+              </div>
+
+              {outcome && (
+                <div className={`dice-outcome dice-outcome--${outcome}`}>
+                  {outcome === 'strong_hit' ? 'Strong Hit' : outcome === 'weak_hit' ? 'Weak Hit' : 'Miss'}
+                  {isMatch && <span className="dice-match">Match!</span>}
+                </div>
+              )}
+
+              {outcome === 'strong_hit' && (
+                <p className="fulfill-xp-info">Quest complete! Mark {xp} experience.</p>
+              )}
+              {outcome === 'weak_hit' && (
+                <p className="fulfill-xp-info">
+                  There is more to be done, or you realize the truth of your quest.
+                  {xp > 0 ? ` Mark ${xp} experience.` : ''}
+                </p>
+              )}
+              {outcome === 'miss' && (
+                <p className="fulfill-xp-info">
+                  Your quest is undone. Recommit or forsake your vow.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="dice-prompt">Roll the challenge dice against your progress.</p>
+          )}
+        </div>
+
+        <div className="dice-actions">
+          {c1 != null ? (
+            <>
+              <button className="dice-btn dice-btn--roll" onClick={roll}>Re-Roll</button>
+              {(outcome === 'strong_hit' || outcome === 'weak_hit') && (
+                <button className="dice-btn dice-btn--submit" onClick={() => onComplete(xp)}>
+                  Complete Vow
+                </button>
+              )}
+              {outcome === 'miss' && (
+                <>
+                  {canRecommit && (
+                    <button className="dice-btn dice-btn--roll" onClick={onRecommit}>
+                      Recommit
+                    </button>
+                  )}
+                  <button className="dice-btn dice-btn--burn" onClick={onForsake}>
+                    Forsake
+                  </button>
+                </>
+              )}
+            </>
+          ) : (
+            <button className="dice-btn dice-btn--roll" onClick={roll}>Roll Dice</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TrackCard({
-  track, campaignId, isPinned, onUpdate, onRemove, onTogglePin,
+  track, campaignId, isPinned, onUpdate, onRemove, onTogglePin, onXpGain,
 }: {
   track: JournalTrack;
   campaignId: string;
   isPinned: boolean;
-  onUpdate: (id: string, progress: number) => void;
+  onUpdate: (id: string, progress: number, rank?: string) => void;
   onRemove: (id: string) => void;
   onTogglePin: (track: JournalTrack) => void;
+  onXpGain: (xp: number) => void;
 }) {
+  const [fulfilling, setFulfilling] = useState(false);
   const ticks = TICKS_PER_MARK[track.rank] ?? 4;
 
   const handleTick = async () => {
@@ -80,32 +212,55 @@ function TrackCard({
     onUpdate(track.id, res.progress);
   };
 
-  const handleComplete = async () => {
+  const handleFulfillComplete = async (xp: number) => {
+    if (xp > 0) onXpGain(xp);
+    await completeProgress(campaignId, track.id);
+    onRemove(track.id);
+  };
+
+  const handleRecommit = async () => {
+    const nextRank = NEXT_RANK[track.rank];
+    const newRank = nextRank ?? track.rank;
+    const res = await setProgress(campaignId, track.id, 4, newRank);
+    onUpdate(track.id, res.progress, res.rank);
+    setFulfilling(false);
+  };
+
+  const handleForsake = async () => {
     await completeProgress(campaignId, track.id);
     onRemove(track.id);
   };
 
   return (
-    <div className="journal-track">
-      <div className="journal-track-header">
+    <>
+      <div className="journal-track">
         <span className="journal-track-name">{track.name}</span>
         <span className="journal-track-meta">
           {track.type} · {track.rank} · +{ticks} ticks/mark
         </span>
+        <ProgressBar progress={track.progress} onProgressChange={handleProgressChange} />
+        <div className="journal-track-actions">
+          <button className="journal-track-btn mark" onClick={handleTick}>
+            Mark Progress
+          </button>
+          <button className="journal-track-btn pin" onClick={() => onTogglePin(track)}>
+            {isPinned ? 'Unpin' : 'Pin'}
+          </button>
+          <button className="journal-track-btn complete" onClick={() => setFulfilling(true)}>
+            Fulfill
+          </button>
+        </div>
       </div>
-      <ProgressBar progress={track.progress} onProgressChange={handleProgressChange} />
-      <div className="journal-track-actions">
-        <button className="journal-track-btn mark" onClick={handleTick}>
-          Mark Progress
-        </button>
-        <button className="journal-track-btn pin" onClick={() => onTogglePin(track)}>
-          {isPinned ? 'Unpin' : 'Pin'}
-        </button>
-        <button className="journal-track-btn complete" onClick={handleComplete}>
-          Fulfill
-        </button>
-      </div>
-    </div>
+      {fulfilling && (
+        <FulfillRollModal
+          track={track}
+          onComplete={handleFulfillComplete}
+          onRecommit={handleRecommit}
+          onForsake={handleForsake}
+          onCancel={() => setFulfilling(false)}
+        />
+      )}
+    </>
   );
 }
 
@@ -147,7 +302,6 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const [showAssetPicker, setShowAssetPicker] = useState(false);
   const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
-  const [newType, setNewType] = useState('vow');
   const [newName, setNewName] = useState('');
   const [newRank, setNewRank] = useState('dangerous');
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -262,8 +416,9 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
 
   const handleCreate = async () => {
     if (!newName.trim()) return;
+    const trackType = tab === 'journeys' ? 'journey' : 'vow';
     const track = await createProgressTrack(campaignId, {
-      type: newType,
+      type: trackType,
       name: newName.trim(),
       rank: newRank,
     });
@@ -272,13 +427,13 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     setShowCreate(false);
   };
 
-  const handleTrackUpdate = (id: string, progress: number) => {
+  const handleTrackUpdate = (id: string, progress: number, rank?: string) => {
     setData(prev => {
       if (!prev) return prev;
       return {
         ...prev,
         progressTracks: prev.progressTracks.map(t =>
-          t.id === id ? { ...t, progress } : t
+          t.id === id ? { ...t, progress, ...(rank ? { rank } : {}) } : t
         ),
       };
     });
@@ -294,13 +449,15 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     });
   };
 
-  const vowTracks = data?.progressTracks.filter(t => t.type === 'vow' || t.type === 'journey' || t.type === 'combat') ?? [];
+  const vowTracks = data?.progressTracks.filter(t => t.type === 'vow' || t.type === 'combat') ?? [];
+  const journeyTracks = data?.progressTracks.filter(t => t.type === 'journey') ?? [];
   const bondCount = bonds.filter(b => b.bonded).length;
 
   const TABS: { id: Tab; label: string }[] = [
     { id: 'character', label: 'Character' },
     { id: 'assets', label: 'Assets' },
     { id: 'vows', label: 'Vows' },
+    { id: 'journeys', label: 'Journeys' },
     { id: 'bonds', label: 'Bonds' },
   ];
 
@@ -494,34 +651,28 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 <p className="journal-empty">No assets. Add your starting assets above.</p>
               )}
             </div>
-          ) : tab === 'vows' ? (
+          ) : tab === 'vows' || tab === 'journeys' ? (
             <div className="journal-section">
               <div className="journal-progress-header">
-                <label className="journal-field-label">Active Vows & Journeys</label>
+                <label className="journal-field-label">
+                  {tab === 'vows' ? 'Iron Vows' : 'Journeys'}
+                </label>
                 <button
                   className="journal-add-btn"
                   onClick={() => setShowCreate(s => !s)}
                 >
-                  {showCreate ? 'Cancel' : '+ New Track'}
+                  {showCreate ? 'Cancel' : tab === 'vows' ? '+ New Vow' : '+ New Journey'}
                 </button>
               </div>
 
               {showCreate && (
                 <div className="journal-create-form">
                   <div className="journal-create-row">
-                    <select
-                      className="journal-select"
-                      value={newType}
-                      onChange={e => setNewType(e.target.value)}
-                    >
-                      <option value="vow">Vow</option>
-                      <option value="journey">Journey</option>
-                    </select>
                     <input
                       className="journal-input"
                       value={newName}
                       onChange={e => setNewName(e.target.value)}
-                      placeholder="Track name..."
+                      placeholder={tab === 'vows' ? 'Vow name...' : 'Journey name...'}
                       onKeyDown={e => e.key === 'Enter' && handleCreate()}
                     />
                   </div>
@@ -545,11 +696,15 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 </div>
               )}
 
-              {vowTracks.length === 0 && !showCreate ? (
-                <p className="journal-empty">No active vows or journeys. Swear a vow to begin.</p>
+              {(tab === 'vows' ? vowTracks : journeyTracks).length === 0 && !showCreate ? (
+                <p className="journal-empty">
+                  {tab === 'vows'
+                    ? 'No active vows. Swear an iron vow to begin.'
+                    : 'No active journeys. Undertake a journey to begin.'}
+                </p>
               ) : (
                 <div className="journal-track-list">
-                  {vowTracks.map(t => (
+                  {(tab === 'vows' ? vowTracks : journeyTracks).map(t => (
                     <TrackCard
                       key={t.id}
                       track={t}
@@ -563,6 +718,11 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                         } else {
                           onPin(track);
                         }
+                      }}
+                      onXpGain={(xp) => {
+                        const next = xpEarned + xp;
+                        setXpEarned(next);
+                        patchJournal(campaignId, { experienceEarned: next });
                       }}
                     />
                   ))}

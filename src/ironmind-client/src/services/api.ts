@@ -268,12 +268,13 @@ export async function tickProgress(
 export async function setProgress(
   campaignId: string,
   trackId: string,
-  progress: number
-): Promise<{ progress: number }> {
+  progress: number,
+  rank?: string
+): Promise<{ progress: number; rank?: string }> {
   const res = await authFetch(`${gameBase(campaignId)}/progress/${trackId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ progress }),
+    body: JSON.stringify({ progress, rank }),
   });
   if (!res.ok) throw new Error('Failed to set progress');
   return res.json();

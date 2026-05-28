@@ -65,14 +65,108 @@ function fmtN(n: number): string {
   return String(n);
 }
 
-export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenUsage, campaignId, authUser, onAuthUserUpdate, onLogout, onClose }: Props) {
-  const [accountOpen, setAccountOpen] = useState(false);
+function ContextMemoryModal({ campaignId, onClose }: { campaignId: string; onClose: () => void }) {
   const [lore, setLore] = useState<string | null>(null);
   const [recap, setRecap] = useState<string | null>(null);
   const [loreOriginal, setLoreOriginal] = useState('');
   const [recapOriginal, setRecapOriginal] = useState('');
-  const [memoryLoading, setMemoryLoading] = useState(false);
-  const [memorySaving, setMemorySaving] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchContextMemory(campaignId)
+      .then(mem => {
+        setLore(mem.establishedLore);
+        setRecap(mem.recentRecap);
+        setLoreOriginal(mem.establishedLore);
+        setRecapOriginal(mem.recentRecap);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [campaignId]);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
+  const loreDirty = lore !== null && lore !== loreOriginal;
+  const recapDirty = recap !== null && recap !== recapOriginal;
+  const hasDirty = loreDirty || recapDirty;
+
+  const handleSave = useCallback(async () => {
+    if (!hasDirty) return;
+    setSaving(true);
+    try {
+      const patch: { establishedLore?: string; recentRecap?: string } = {};
+      if (loreDirty) patch.establishedLore = lore!;
+      if (recapDirty) patch.recentRecap = recap!;
+      await patchContextMemory(campaignId, patch);
+      if (loreDirty) setLoreOriginal(lore!);
+      if (recapDirty) setRecapOriginal(recap!);
+    } catch { /* ignore */ }
+    setSaving(false);
+  }, [campaignId, lore, recap, loreDirty, recapDirty, hasDirty]);
+
+  return (
+    <div className="settings-overlay context-memory-overlay" onClick={onClose}>
+      <div className="context-memory-panel" onClick={e => e.stopPropagation()}>
+        <div className="settings-header">
+          <span className="settings-title">Context Memory</span>
+          <button className="settings-close" onClick={onClose} aria-label="Close">✕</button>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-label">Established Lore</div>
+          <p className="settings-hint">Permanent facts Claude always remembers. Append-only — add new lines, avoid removing entries.</p>
+          {loading ? (
+            <span className="settings-token-empty">Loading...</span>
+          ) : (
+            <textarea
+              className="settings-textarea"
+              value={lore ?? ''}
+              onChange={e => setLore(e.target.value)}
+              rows={8}
+              placeholder="No established lore yet. Play through a scene to generate, or add facts manually."
+            />
+          )}
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-label">Recent Recap</div>
+          <p className="settings-hint">Rolling summary of the latest scene. Replaced automatically on each scene end.</p>
+          {loading ? (
+            <span className="settings-token-empty">Loading...</span>
+          ) : (
+            <textarea
+              className="settings-textarea"
+              value={recap ?? ''}
+              onChange={e => setRecap(e.target.value)}
+              rows={8}
+              placeholder="No recap yet. Play through a scene to generate, or write one manually."
+            />
+          )}
+        </div>
+
+        {hasDirty && (
+          <button
+            className="settings-save-btn"
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving ? 'Saving...' : 'Save Context Memory'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenUsage, campaignId, authUser, onAuthUserUpdate, onLogout, onClose }: Props) {
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [contextMemoryOpen, setContextMemoryOpen] = useState(false);
   const [usage, setUsage] = useState<UsageInfo | null>(null);
   const [addingOpus, setAddingOpus] = useState(false);
 
@@ -84,22 +178,8 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
 
   useEffect(() => {
     if (!campaignId) return;
-    setMemoryLoading(true);
-    fetchContextMemory(campaignId)
-      .then(mem => {
-        setLore(mem.establishedLore);
-        setRecap(mem.recentRecap);
-        setLoreOriginal(mem.establishedLore);
-        setRecapOriginal(mem.recentRecap);
-      })
-      .catch(() => {})
-      .finally(() => setMemoryLoading(false));
     fetchUsage(campaignId).then(setUsage).catch(() => {});
   }, [campaignId]);
-
-  const loreDirty = lore !== null && lore !== loreOriginal;
-  const recapDirty = recap !== null && recap !== recapOriginal;
-  const hasDirty = loreDirty || recapDirty;
 
   const handleAddOpus = useCallback(async (count: number) => {
     if (!campaignId) return;
@@ -113,20 +193,6 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
   }, [campaignId]);
 
   const isOpusModel = model.includes('opus');
-
-  const handleSaveMemory = useCallback(async () => {
-    if (!campaignId || !hasDirty) return;
-    setMemorySaving(true);
-    try {
-      const patch: { establishedLore?: string; recentRecap?: string } = {};
-      if (loreDirty) patch.establishedLore = lore!;
-      if (recapDirty) patch.recentRecap = recap!;
-      await patchContextMemory(campaignId, patch);
-      if (loreDirty) setLoreOriginal(lore!);
-      if (recapDirty) setRecapOriginal(recap!);
-    } catch { /* ignore */ }
-    setMemorySaving(false);
-  }, [campaignId, lore, recap, loreDirty, recapDirty, hasDirty]);
 
   const totalTokens = tokenUsage.input + tokenUsage.output;
 
@@ -266,51 +332,14 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
         </div>
 
         {campaignId && (
-          <>
-            <div className="settings-divider" />
-
-            <div className="settings-section">
-              <div className="settings-label">Established Lore</div>
-              <p className="settings-hint">Permanent facts Claude always remembers. Append-only — add new lines, avoid removing entries.</p>
-              {memoryLoading ? (
-                <span className="settings-token-empty">Loading...</span>
-              ) : (
-                <textarea
-                  className="settings-textarea"
-                  value={lore ?? ''}
-                  onChange={e => setLore(e.target.value)}
-                  rows={6}
-                  placeholder="No established lore yet. Play through a scene to generate, or add facts manually."
-                />
-              )}
-            </div>
-
-            <div className="settings-section">
-              <div className="settings-label">Recent Recap</div>
-              <p className="settings-hint">Rolling summary of the latest scene. Replaced automatically on each scene end.</p>
-              {memoryLoading ? (
-                <span className="settings-token-empty">Loading...</span>
-              ) : (
-                <textarea
-                  className="settings-textarea"
-                  value={recap ?? ''}
-                  onChange={e => setRecap(e.target.value)}
-                  rows={6}
-                  placeholder="No recap yet. Play through a scene to generate, or write one manually."
-                />
-              )}
-            </div>
-
-            {hasDirty && (
-              <button
-                className="settings-save-btn"
-                onClick={handleSaveMemory}
-                disabled={memorySaving}
-              >
-                {memorySaving ? 'Saving...' : 'Save Context Memory'}
-              </button>
-            )}
-          </>
+          <div className="settings-section">
+            <button
+              className="settings-account-btn settings-context-btn"
+              onClick={() => setContextMemoryOpen(true)}
+            >
+              Context Memory
+            </button>
+          </div>
         )}
 
         <p className="settings-note">
@@ -323,6 +352,13 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
           user={authUser}
           onUpdated={(patch) => onAuthUserUpdate?.(patch)}
           onClose={() => setAccountOpen(false)}
+        />
+      )}
+
+      {contextMemoryOpen && campaignId && (
+        <ContextMemoryModal
+          campaignId={campaignId}
+          onClose={() => setContextMemoryOpen(false)}
         />
       )}
     </div>

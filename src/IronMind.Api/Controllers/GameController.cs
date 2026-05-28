@@ -225,8 +225,10 @@ public class GameController(
         if (track == null) return NotFound();
 
         track.Progress = Math.Clamp(req.Progress, 0, 40);
+        if (!string.IsNullOrEmpty(req.Rank))
+            track.Rank = req.Rank;
         await repo.SaveProgressTracksAsync(campaignId, session);
-        return Ok(new { track.Progress });
+        return Ok(new { track.Progress, track.Rank });
     }
 
     [HttpPost("progress/{trackId}/complete")]

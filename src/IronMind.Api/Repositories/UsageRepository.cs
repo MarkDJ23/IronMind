@@ -32,8 +32,8 @@ public class UsageRepository(IConfiguration config)
         {
             Tier = campaign?.Tier ?? "sonnet",
             OpusBalance = campaign?.OpusExchangesBalance ?? 0,
-            OpusExchangesUsed = row?.OpusCount ?? 0,
-            SonnetExchangesUsed = row?.OtherCount ?? 0,
+            OpusExchangesUsed = (int)(row?.OpusCount ?? 0),
+            SonnetExchangesUsed = (int)(row?.OtherCount ?? 0),
             TotalInputTokens = row?.TotalInput ?? 0,
             TotalOutputTokens = row?.TotalOutput ?? 0,
         };
@@ -84,7 +84,7 @@ public class UsageRepository(IConfiguration config)
     }
 
     private record CampaignUsageRow(string Tier, int OpusExchangesBalance);
-    private record ExchangeCountRow(int? OpusCount, int? OtherCount, int? TotalInput, int? TotalOutput);
+    private record ExchangeCountRow(long? OpusCount, long? OtherCount, long? TotalInput, long? TotalOutput);
 }
 
 public class UsageInfo
