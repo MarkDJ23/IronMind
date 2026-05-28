@@ -98,6 +98,8 @@ export interface CampaignSummary {
 export interface CreateCampaignRequest {
   campaignName: string;
   characterName: string;
+  characterDescription?: string;
+  characterInventory?: string;
   edge: number;
   heart: number;
   iron: number;
@@ -106,5 +108,6 @@ export interface CreateCampaignRequest {
   worldTruths?: string;
   startingVow?: string;
   startingVowRank?: string;
+  startingAssets?: string[];
   includeDelve?: boolean;
 }

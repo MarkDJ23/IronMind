@@ -112,7 +112,25 @@ public class ContextBuilder(IWebHostEnvironment env)
             sb.AppendLine($"Conditions: {string.Join(", ", c.Conditions)}");
 
         if (c.Assets.Count > 0)
-            sb.AppendLine($"Assets: {string.Join(", ", c.Assets)}");
+        {
+            var assetSummary = string.Join(", ", c.Assets.Select(a =>
+            {
+                var marked = a.Abilities.Count(x => x);
+                return $"{a.Name} ({marked}/3)";
+            }));
+            sb.AppendLine($"Assets: {assetSummary}");
+        }
+
+        if (c.Bonds.Count > 0)
+        {
+            var bonded = c.Bonds.Where(b => b.Bonded).Select(b => b.Name);
+            var unbonded = c.Bonds.Where(b => !b.Bonded).Select(b => b.Name);
+            sb.AppendLine($"Bonds: {c.Bonds.Count(b => b.Bonded)} forged");
+            if (bonded.Any()) sb.AppendLine($"  Bonded: {string.Join(", ", bonded)}");
+            if (unbonded.Any()) sb.AppendLine($"  Known (no bond): {string.Join(", ", unbonded)}");
+        }
+
+        sb.AppendLine($"Experience: {c.ExperienceEarned} earned, {c.ExperienceSpent} spent, {c.ExperienceAvailable} available");
 
         if (session.ActiveCombat != null)
         {

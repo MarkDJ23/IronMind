@@ -6,18 +6,19 @@ import './ChatFeed.css';
 interface Props {
   messages: ChatMessage[];
   streamingText: string;
+  rollCard?: React.ReactNode;
 }
 
-export function ChatFeed({ messages, streamingText }: Props) {
+export function ChatFeed({ messages, streamingText, rollCard }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, streamingText]);
+  }, [messages, streamingText, rollCard]);
 
   return (
     <div className="chat-feed">
-      {messages.length === 0 && !streamingText && (
+      {messages.length === 0 && !streamingText && !rollCard && (
         <div className="chat-empty">
           <p>The iron vow weighs heavy.</p>
         </div>
@@ -35,6 +36,7 @@ export function ChatFeed({ messages, streamingText }: Props) {
           </div>
         </div>
       )}
+      {rollCard}
       <div ref={bottomRef} />
     </div>
   );

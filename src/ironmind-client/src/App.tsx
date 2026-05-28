@@ -14,7 +14,8 @@ import type { UserInfo, AuthResponse } from './services/auth';
 import { StatBar } from './components/StatBar';
 import { ChatFeed } from './components/ChatFeed';
 import { PlayerInput } from './components/PlayerInput';
-import { DiceOverlay, type RollSubmission } from './components/DiceOverlay';
+import { InlineRollCard, type RollSubmission } from './components/InlineRollCard';
+import { RollSetupModal, type RollInitData } from './components/RollSetupModal';
 import { ProgressToast } from './components/ProgressToast';
 import { MovePalette, type PaletteMove } from './components/MovePalette';
 import { CampaignMenu } from './components/CampaignMenu';
@@ -196,7 +197,7 @@ export default function App() {
   const [streaming, setStreaming] = useState('');
   const [waiting, setWaiting] = useState(false);
   const [pendingMove, setPendingMove] = useState<MoveRequiredResponse | null>(null);
-  const [suggestedMove, setSuggestedMove] = useState<MoveRequiredResponse | null>(null);
+  const [rollInit, setRollInit] = useState<RollInitData | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastKey, setToastKey] = useState(0);
   const [pinnedTracks, setPinnedTracks] = useState<JournalTrack[]>([]);
@@ -261,7 +262,7 @@ export default function App() {
     setMessages([]);
     setStreaming('');
     setWaiting(false);
-    setPendingMove(null);
+    setPendingMove(null); setRollInit(null);
     setActiveCombat(null);
     setActiveVows([]);
     setPinnedTracks([]);
@@ -292,7 +293,7 @@ export default function App() {
 
   const handlePlayerMessage = useCallback(async (text: string) => {
     if (!campaignId) return;
-    setSuggestedMove(null);
+    setPendingMove(null); setRollInit(null);
     setWaiting(true);
     setMessages(prev => [...prev, { id: makeId(), role: 'user', content: text }]);
 
@@ -322,7 +323,7 @@ export default function App() {
 
     const moveResponse = await sendMessage(campaignId, text, streamCallbacks, model);
     if (moveResponse) {
-      setSuggestedMove(moveResponse);
+      setPendingMove(moveResponse);
       setWaiting(false);
     }
   }, [campaignId, model]);
@@ -332,8 +333,7 @@ export default function App() {
     submission: RollSubmission
   ) => {
     if (!campaignId) return;
-    setPendingMove(null);
-    setSuggestedMove(null);
+    setPendingMove(null); setRollInit(null);
     setWaiting(true);
 
     const { result: rollResult, commentary } = submission;
@@ -390,7 +390,7 @@ export default function App() {
 
     finalizeAssistantMessage(acc);
     if (followUp) {
-      setSuggestedMove(followUp);
+      setPendingMove(followUp);
     }
     setWaiting(false);
   }, [campaignId, model]);
@@ -522,24 +522,20 @@ export default function App() {
 
       <div className="app-body">
         <div className="ic-panel">
-          <ChatFeed messages={messages} streamingText={streaming} />
-          {suggestedMove && !waiting && (
-            <div className="move-suggestion">
-              <span className="move-suggestion-label">Move triggered:</span>
-              <button
-                className="move-suggestion-btn"
-                onClick={() => { setPendingMove(suggestedMove); setSuggestedMove(null); }}
-              >
-                Roll {suggestedMove.moveName}
-              </button>
-              <button
-                className="move-suggestion-dismiss"
-                onClick={() => setSuggestedMove(null)}
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
+          <ChatFeed
+            messages={messages}
+            streamingText={streaming}
+            rollCard={pendingMove && rollInit && !waiting ? (
+              <InlineRollCard
+                move={pendingMove}
+                init={rollInit}
+                momentum={character.momentum}
+                onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
+                onBurnMomentum={() => handleMomentumChange(2)}
+                onDismiss={() => { setPendingMove(null); setRollInit(null); }}
+              />
+            ) : undefined}
+          />
           <MovePalette
             character={characterStats}
             disabled={paletteDisabled}
@@ -617,15 +613,11 @@ export default function App() {
         </DraggablePanel>
       )}
 
-      {pendingMove && (
-        <DiceOverlay
+      {pendingMove && !rollInit && (
+        <RollSetupModal
           move={pendingMove}
-          forwardBonus={0}
-          momentum={character.momentum}
-          momentumMax={character.momentumMax}
-          onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
-          onBurnMomentum={() => handleMomentumChange(2)}
-          onCancel={() => { setPendingMove(null); setWaiting(false); }}
+          onRoll={(data) => setRollInit(data)}
+          onCancel={() => { setPendingMove(null); setRollInit(null); }}
         />
       )}
 

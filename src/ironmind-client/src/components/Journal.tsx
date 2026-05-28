@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   fetchJournal, patchJournal,
   createProgressTrack, tickProgress, completeProgress, setProgress,
-  type JournalData, type JournalTrack,
+  type JournalData, type JournalTrack, type CharacterAsset, type BondEntry,
 } from '../services/api';
+import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
 import './Journal.css';
 
 interface Props {
@@ -14,14 +15,9 @@ interface Props {
   onClose: () => void;
 }
 
-type Tab = 'character' | 'inventory' | 'progress';
+type Tab = 'character' | 'assets' | 'vows' | 'bonds';
 
 const RANKS = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'] as const;
-const TRACK_TYPES = [
-  { value: 'vow', label: 'Vow' },
-  { value: 'journey', label: 'Journey' },
-  { value: 'connection', label: 'Connection' },
-] as const;
 
 const TICKS_PER_MARK: Record<string, number> = {
   troublesome: 12,
@@ -30,6 +26,9 @@ const TICKS_PER_MARK: Record<string, number> = {
   extreme: 2,
   epic: 1,
 };
+
+const NEW_ASSET_COST = 3;
+const UPGRADE_COST = 2;
 
 function ProgressBar({ progress, onProgressChange }: { progress: number; onProgressChange?: (p: number) => void }) {
   const boxes = Math.floor(progress / 4);
@@ -115,17 +114,30 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const [data, setData] = useState<JournalData | null>(null);
   const [description, setDescription] = useState('');
   const [inventory, setInventory] = useState('');
+  const [assets, setAssets] = useState<CharacterAsset[]>([]);
+  const [xpEarned, setXpEarned] = useState(0);
+  const [xpSpent, setXpSpent] = useState(0);
+  const [bonds, setBonds] = useState<BondEntry[]>([]);
+  const [newBondName, setNewBondName] = useState('');
+  const [showAssetPicker, setShowAssetPicker] = useState(false);
+  const [viewingAsset, setViewingAsset] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [newType, setNewType] = useState('vow');
   const [newName, setNewName] = useState('');
   const [newRank, setNewRank] = useState('dangerous');
   const saveTimer = useRef<ReturnType<typeof setTimeout>>();
 
+  const xpAvailable = xpEarned - xpSpent;
+
   useEffect(() => {
     fetchJournal(campaignId).then(d => {
       setData(d);
       setDescription(d.description);
       setInventory(d.inventory);
+      setAssets(d.assets);
+      setBonds(d.bonds);
+      setXpEarned(d.experienceEarned);
+      setXpSpent(d.experienceSpent);
     }).catch(() => {});
   }, [campaignId]);
 
@@ -135,7 +147,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     return () => document.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
-  const debounceSave = useCallback((patch: { description?: string; inventory?: string }) => {
+  const debounceSave = useCallback((patch: Parameters<typeof patchJournal>[1]) => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       patchJournal(campaignId, patch);
@@ -150,6 +162,83 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const handleInvChange = (val: string) => {
     setInventory(val);
     debounceSave({ inventory: val });
+  };
+
+  const handleXpEarnedChange = (delta: number) => {
+    const next = Math.max(0, xpEarned + delta);
+    setXpEarned(next);
+    patchJournal(campaignId, { experienceEarned: next });
+  };
+
+  const handleXpSpentChange = (delta: number) => {
+    const next = Math.max(0, xpSpent + delta);
+    setXpSpent(next);
+    patchJournal(campaignId, { experienceSpent: next });
+  };
+
+  const handleAddAsset = (name: string) => {
+    const newAsset: CharacterAsset = { name, abilities: [true, false, false] };
+    const next = [...assets, newAsset];
+    setAssets(next);
+    if (xpAvailable >= NEW_ASSET_COST) {
+      const nextSpent = xpSpent + NEW_ASSET_COST;
+      setXpSpent(nextSpent);
+      patchJournal(campaignId, { assets: next, experienceSpent: nextSpent });
+    } else {
+      patchJournal(campaignId, { assets: next });
+    }
+    setShowAssetPicker(false);
+  };
+
+  const handleRemoveAsset = (name: string) => {
+    const next = assets.filter(a => a.name !== name);
+    setAssets(next);
+    patchJournal(campaignId, { assets: next });
+  };
+
+  const handleToggleAbility = (assetName: string, abilityIndex: number) => {
+    const asset = assets.find(a => a.name === assetName);
+    if (!asset) return;
+    const isMarking = !asset.abilities[abilityIndex];
+    if (isMarking && abilityIndex > 0 && xpAvailable < UPGRADE_COST) return;
+    const nextAbilities = [...asset.abilities];
+    nextAbilities[abilityIndex] = isMarking;
+    const nextAssets = assets.map(a =>
+      a.name === assetName ? { ...a, abilities: nextAbilities } : a
+    );
+    setAssets(nextAssets);
+    if (isMarking && abilityIndex > 0) {
+      const nextSpent = xpSpent + UPGRADE_COST;
+      setXpSpent(nextSpent);
+      patchJournal(campaignId, { assets: nextAssets, experienceSpent: nextSpent });
+    } else if (!isMarking && abilityIndex > 0) {
+      const nextSpent = Math.max(0, xpSpent - UPGRADE_COST);
+      setXpSpent(nextSpent);
+      patchJournal(campaignId, { assets: nextAssets, experienceSpent: nextSpent });
+    } else {
+      patchJournal(campaignId, { assets: nextAssets });
+    }
+  };
+
+  const handleAddBond = () => {
+    const name = newBondName.trim();
+    if (!name || bonds.some(b => b.name.toLowerCase() === name.toLowerCase())) return;
+    const next = [...bonds, { name, bonded: false }];
+    setBonds(next);
+    setNewBondName('');
+    patchJournal(campaignId, { bonds: next });
+  };
+
+  const handleToggleBond = (name: string) => {
+    const next = bonds.map(b => b.name === name ? { ...b, bonded: !b.bonded } : b);
+    setBonds(next);
+    patchJournal(campaignId, { bonds: next });
+  };
+
+  const handleRemoveBond = (name: string) => {
+    const next = bonds.filter(b => b.name !== name);
+    setBonds(next);
+    patchJournal(campaignId, { bonds: next });
   };
 
   const handleCreate = async () => {
@@ -186,10 +275,14 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     });
   };
 
+  const vowTracks = data?.progressTracks.filter(t => t.type === 'vow' || t.type === 'journey' || t.type === 'combat') ?? [];
+  const bondCount = bonds.filter(b => b.bonded).length;
+
   const TABS: { id: Tab; label: string }[] = [
     { id: 'character', label: 'Character' },
-    { id: 'inventory', label: 'Inventory' },
-    { id: 'progress', label: 'Vows & Progress' },
+    { id: 'assets', label: 'Assets' },
+    { id: 'vows', label: 'Vows' },
+    { id: 'bonds', label: 'Bonds' },
   ];
 
   return (
@@ -215,30 +308,179 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
             <p className="journal-loading">Loading...</p>
           ) : tab === 'character' ? (
             <div className="journal-section">
-              <label className="journal-field-label">Description & Notes</label>
+              <label className="journal-field-label">Description</label>
               <textarea
-                className="journal-textarea"
+                className="journal-textarea journal-textarea--short"
                 value={description}
                 onChange={e => handleDescChange(e.target.value)}
-                placeholder="Describe your character — appearance, personality, backstory, goals..."
-                rows={12}
+                placeholder="Appearance, personality, backstory..."
+                rows={4}
               />
-            </div>
-          ) : tab === 'inventory' ? (
-            <div className="journal-section">
-              <label className="journal-field-label">Inventory & Equipment</label>
+              <label className="journal-field-label">Inventory</label>
               <textarea
-                className="journal-textarea"
+                className="journal-textarea journal-textarea--short"
                 value={inventory}
                 onChange={e => handleInvChange(e.target.value)}
                 placeholder="Track your gear, supplies, and notable items..."
-                rows={12}
+                rows={4}
               />
             </div>
-          ) : (
+          ) : tab === 'assets' ? (
+            <div className="journal-section">
+              <div className="journal-xp-bar">
+                <label className="journal-field-label">Experience</label>
+                <div className="journal-xp-controls">
+                  <div className="journal-xp-group">
+                    <span className="journal-xp-label">Earned</span>
+                    <button className="journal-xp-btn" onClick={() => handleXpEarnedChange(-1)} disabled={xpEarned <= 0}>-</button>
+                    <span className="journal-xp-value">{xpEarned}</span>
+                    <button className="journal-xp-btn" onClick={() => handleXpEarnedChange(1)}>+</button>
+                  </div>
+                  <div className="journal-xp-group">
+                    <span className="journal-xp-label">Spent</span>
+                    <span className="journal-xp-value">{xpSpent}</span>
+                  </div>
+                  <div className="journal-xp-group available">
+                    <span className="journal-xp-label">Available</span>
+                    <span className={`journal-xp-value${xpAvailable <= 0 ? ' zero' : ''}`}>{xpAvailable}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="journal-assets-header">
+                <label className="journal-field-label">Assets</label>
+                <button
+                  className="journal-add-btn"
+                  onClick={() => setShowAssetPicker(s => !s)}
+                >
+                  {showAssetPicker ? 'Cancel' : '+ Add Asset'}
+                </button>
+              </div>
+
+              {showAssetPicker && (
+                <div className="journal-asset-picker">
+                  {xpAvailable < NEW_ASSET_COST && (
+                    <div className="journal-xp-warning">
+                      New assets cost {NEW_ASSET_COST} XP ({xpAvailable} available)
+                    </div>
+                  )}
+                  {ASSET_CATEGORIES.map(cat => {
+                    const ownedNames = new Set(assets.map(a => a.name));
+                    const available = ASSETS.filter(a => a.category === cat && !ownedNames.has(a.name));
+                    if (available.length === 0) return null;
+                    return (
+                      <div key={cat} className="journal-asset-cat">
+                        <div className="journal-asset-cat-name">{cat}</div>
+                        <div className="journal-asset-cat-list">
+                          {available.map(a => (
+                            <button
+                              key={a.name}
+                              className="journal-asset-pick-btn"
+                              onClick={() => handleAddAsset(a.name)}
+                              onContextMenu={e => { e.preventDefault(); setViewingAsset(a.name); }}
+                              title="Right-click to preview"
+                            >
+                              {a.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {assets.length > 0 ? (
+                <div className="journal-asset-list">
+                  {assets.map(a => {
+                    const marked = a.abilities.filter(Boolean).length;
+                    return (
+                      <div
+                        key={a.name}
+                        className="journal-asset-chip"
+                        onClick={() => setViewingAsset(a.name)}
+                        title="Click to view & upgrade"
+                      >
+                        <span>{a.name}</span>
+                        <span className="journal-asset-pips">
+                          {a.abilities.map((on, i) => (
+                            <span key={i} className={`journal-asset-pip${on ? ' marked' : ''}`} />
+                          ))}
+                        </span>
+                        {marked < 3 && <span className="journal-asset-upgrade-hint">{marked}/3</span>}
+                        <button
+                          className="journal-asset-remove"
+                          onClick={e => { e.stopPropagation(); handleRemoveAsset(a.name); }}
+                          title="Remove asset"
+                        >✕</button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : !showAssetPicker && (
+                <p className="journal-empty">No assets. Add your starting assets above.</p>
+              )}
+
+              {viewingAsset && (() => {
+                const def = ASSET_MAP.get(viewingAsset);
+                if (!def) return null;
+                const owned = assets.find(a => a.name === viewingAsset);
+                return (
+                  <div className="journal-asset-popup-overlay" onClick={() => setViewingAsset(null)}>
+                    <div className="journal-asset-popup" onClick={e => e.stopPropagation()}>
+                      <div className="journal-asset-popup-header">
+                        <div>
+                          <div className="journal-asset-popup-name">{def.name}</div>
+                          <div className="journal-asset-popup-cat">{def.category}</div>
+                        </div>
+                        <button className="journal-close" onClick={() => setViewingAsset(null)}>✕</button>
+                      </div>
+                      {def.flavor && (
+                        <p className="journal-asset-popup-flavor">{def.flavor}</p>
+                      )}
+                      <ol className="journal-asset-popup-abilities">
+                        {def.abilities.map((ab, i) => {
+                          const isMarked = owned?.abilities[i] ?? false;
+                          const canToggle = owned != null && (i === 0 || isMarked || xpAvailable >= UPGRADE_COST);
+                          return (
+                            <li key={i} className={isMarked ? 'marked' : ''}>
+                              {owned && (
+                                <button
+                                  className={`journal-ability-check${isMarked ? ' checked' : ''}`}
+                                  onClick={() => handleToggleAbility(viewingAsset, i)}
+                                  disabled={!canToggle}
+                                  title={
+                                    !owned ? '' :
+                                    isMarked ? (i === 0 ? 'First ability always active' : 'Unmark (refund 2 XP)') :
+                                    xpAvailable >= UPGRADE_COST ? `Mark (spend ${UPGRADE_COST} XP)` :
+                                    'Not enough XP'
+                                  }
+                                >
+                                  {isMarked ? '✓' : ''}
+                                </button>
+                              )}
+                              <span className="journal-ability-text">{ab}</span>
+                              {owned && !isMarked && i > 0 && (
+                                <span className="journal-ability-cost">{UPGRADE_COST} XP</span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                      {owned && (
+                        <div className="journal-asset-popup-footer">
+                          {owned.abilities.filter(Boolean).length}/3 abilities marked
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : tab === 'vows' ? (
             <div className="journal-section">
               <div className="journal-progress-header">
-                <label className="journal-field-label">Active Tracks</label>
+                <label className="journal-field-label">Active Vows & Journeys</label>
                 <button
                   className="journal-add-btn"
                   onClick={() => setShowCreate(s => !s)}
@@ -255,9 +497,8 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                       value={newType}
                       onChange={e => setNewType(e.target.value)}
                     >
-                      {TRACK_TYPES.map(t => (
-                        <option key={t.value} value={t.value}>{t.label}</option>
-                      ))}
+                      <option value="vow">Vow</option>
+                      <option value="journey">Journey</option>
                     </select>
                     <input
                       className="journal-input"
@@ -287,11 +528,11 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 </div>
               )}
 
-              {data.progressTracks.length === 0 && !showCreate ? (
-                <p className="journal-empty">No active tracks. Swear a vow or begin a journey.</p>
+              {vowTracks.length === 0 && !showCreate ? (
+                <p className="journal-empty">No active vows or journeys. Swear a vow to begin.</p>
               ) : (
                 <div className="journal-track-list">
-                  {data.progressTracks.map(t => (
+                  {vowTracks.map(t => (
                     <TrackCard
                       key={t.id}
                       track={t}
@@ -307,6 +548,55 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                         }
                       }}
                     />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="journal-section">
+              <div className="journal-progress-header">
+                <label className="journal-field-label">
+                  Bonds ({bondCount} forged)
+                </label>
+              </div>
+
+              <div className="journal-bond-add">
+                <input
+                  className="journal-input"
+                  value={newBondName}
+                  onChange={e => setNewBondName(e.target.value)}
+                  placeholder="Add NPC name..."
+                  onKeyDown={e => e.key === 'Enter' && handleAddBond()}
+                />
+                <button
+                  className="journal-create-btn"
+                  onClick={handleAddBond}
+                  disabled={!newBondName.trim()}
+                >
+                  Add
+                </button>
+              </div>
+
+              {bonds.length === 0 ? (
+                <p className="journal-empty">No bonds yet. Add NPCs you encounter above.</p>
+              ) : (
+                <div className="journal-bond-list">
+                  {bonds.map(b => (
+                    <div key={b.name} className={`journal-bond-entry${b.bonded ? ' bonded' : ''}`}>
+                      <button
+                        className={`journal-bond-toggle${b.bonded ? ' active' : ''}`}
+                        onClick={() => handleToggleBond(b.name)}
+                        title={b.bonded ? 'Remove bond' : 'Forge bond'}
+                      >
+                        {b.bonded ? '✓' : ''}
+                      </button>
+                      <span className="journal-bond-name">{b.name}</span>
+                      <button
+                        className="journal-asset-remove"
+                        onClick={() => handleRemoveBond(b.name)}
+                        title="Remove NPC"
+                      >✕</button>
+                    </div>
                   ))}
                 </div>
               )}

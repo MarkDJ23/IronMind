@@ -45,6 +45,7 @@ export function SignupPage({ onRegister, onLogin }: Props) {
       <div className="auth-card">
         <h1 className="auth-title">IronMind</h1>
         <p className="auth-subtitle">Create your account</p>
+        <div className="auth-divider" />
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label className="auth-label">

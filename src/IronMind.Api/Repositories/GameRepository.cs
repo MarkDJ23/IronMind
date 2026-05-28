@@ -120,7 +120,8 @@ public class GameRepository(IConfiguration config)
             @"UPDATE Characters SET
                 Health = @Health, Spirit = @Spirit, Supply = @Supply,
                 Momentum = @Momentum, MomentumMax = @MomentumMax, MomentumReset = @MomentumReset,
-                Conditions = @Conditions, Assets = @Assets,
+                Conditions = @Conditions, Assets = @Assets, Bonds = @Bonds,
+                ExperienceEarned = @ExperienceEarned, ExperienceSpent = @ExperienceSpent,
                 Inventory = @Inventory, Description = @Description
               WHERE CampaignId = @CampaignId",
             new
@@ -128,6 +129,8 @@ public class GameRepository(IConfiguration config)
                 c.Health, c.Spirit, c.Supply, c.Momentum, c.MomentumMax, c.MomentumReset,
                 Conditions = JsonSerializer.Serialize(c.Conditions),
                 Assets = JsonSerializer.Serialize(c.Assets),
+                Bonds = JsonSerializer.Serialize(c.Bonds),
+                c.ExperienceEarned, c.ExperienceSpent,
                 c.Inventory, c.Description,
                 CampaignId = campaignId
             });
@@ -282,15 +285,32 @@ public class GameRepository(IConfiguration config)
         Edge = r.Edge, Heart = r.Heart, Iron = r.Iron, Shadow = r.Shadow, Wits = r.Wits,
         Health = r.Health, Spirit = r.Spirit, Supply = r.Supply,
         Momentum = r.Momentum, MomentumMax = r.MomentumMax, MomentumReset = r.MomentumReset,
-        Assets = r.Assets != null
-            ? JsonSerializer.Deserialize<List<string>>(r.Assets, JsonOpts) ?? []
-            : [],
+        Assets = DeserializeAssets(r.Assets),
         Conditions = r.Conditions != null
             ? JsonSerializer.Deserialize<List<string>>(r.Conditions, JsonOpts) ?? []
             : [],
+        Bonds = r.Bonds != null
+            ? JsonSerializer.Deserialize<List<Bond>>(r.Bonds, JsonOpts) ?? []
+            : [],
+        ExperienceEarned = r.ExperienceEarned,
+        ExperienceSpent = r.ExperienceSpent,
         Inventory = r.Inventory,
         Description = r.Description
     };
+
+    private static List<CharacterAsset> DeserializeAssets(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return [];
+        var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() == 0)
+            return [];
+        var first = doc.RootElement[0];
+        if (first.ValueKind == JsonValueKind.String)
+            return doc.RootElement.EnumerateArray()
+                .Select(e => new CharacterAsset { Name = e.GetString() ?? "", Abilities = [true, false, false] })
+                .ToList();
+        return JsonSerializer.Deserialize<List<CharacterAsset>>(json, JsonOpts) ?? [];
+    }
 
     private static Message MapMessage(MessageRow r) => new()
     {
@@ -323,7 +343,7 @@ public class GameRepository(IConfiguration config)
         int Health, int Spirit, int Supply, int Momentum, int MomentumMax, int MomentumReset,
         string? Assets, string? Conditions,
         int ExperienceEarned, int ExperienceSpent,
-        string? Inventory, string? Description);
+        string? Inventory, string? Description, string? Bonds);
 
     private record MessageRow(
         Guid Id, string Role, string Content,

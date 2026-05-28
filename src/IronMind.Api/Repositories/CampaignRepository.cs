@@ -1,5 +1,6 @@
 using System.Data;
 using Dapper;
+using IronMind.Api.Models.Domain;
 using IronMind.Api.Models.Dto;
 using Microsoft.Data.SqlClient;
 
@@ -46,20 +47,31 @@ public class CampaignRepository(IConfiguration config)
             new { Id = campaignId, UserId = userId, Name = req.CampaignName, req.WorldTruths, req.IncludeDelve, Now = now },
             tx);
 
+        var assetsJson = "[]";
+        if (req.StartingAssets is { Count: > 0 })
+        {
+            var assetObjects = req.StartingAssets.Select(name =>
+                new CharacterAsset { Name = name, Abilities = [true, false, false] }).ToList();
+            assetsJson = System.Text.Json.JsonSerializer.Serialize(assetObjects);
+        }
+
         await db.ExecuteAsync(
             @"INSERT INTO Characters
-                (Id, CampaignId, Name, Edge, Heart, Iron, Shadow, Wits,
+                (Id, CampaignId, Name, Description, Inventory, Edge, Heart, Iron, Shadow, Wits,
                  Health, Spirit, Supply, Momentum, MomentumMax, MomentumReset,
                  Assets, Conditions, ExperienceEarned, ExperienceSpent)
               VALUES
-                (NEWID(), @CampaignId, @Name, @Edge, @Heart, @Iron, @Shadow, @Wits,
+                (NEWID(), @CampaignId, @Name, @Description, @Inventory, @Edge, @Heart, @Iron, @Shadow, @Wits,
                  5, 5, 5, 2, 10, 2,
-                 '[]', '[]', 0, 0)",
+                 @Assets, '[]', 0, 0)",
             new
             {
                 CampaignId = campaignId,
                 Name = req.CharacterName,
-                req.Edge, req.Heart, req.Iron, req.Shadow, req.Wits
+                Description = req.CharacterDescription,
+                Inventory = req.CharacterInventory,
+                req.Edge, req.Heart, req.Iron, req.Shadow, req.Wits,
+                Assets = assetsJson
             },
             tx);
 

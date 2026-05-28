@@ -194,9 +194,23 @@ export interface JournalTrack {
   progress: number;
 }
 
+export interface CharacterAsset {
+  name: string;
+  abilities: boolean[];
+}
+
+export interface BondEntry {
+  name: string;
+  bonded: boolean;
+}
+
 export interface JournalData {
   description: string;
   inventory: string;
+  assets: CharacterAsset[];
+  bonds: BondEntry[];
+  experienceEarned: number;
+  experienceSpent: number;
   progressTracks: JournalTrack[];
 }
 
@@ -208,7 +222,14 @@ export async function fetchJournal(campaignId: string): Promise<JournalData> {
 
 export async function patchJournal(
   campaignId: string,
-  patch: { description?: string; inventory?: string }
+  patch: {
+    description?: string;
+    inventory?: string;
+    assets?: CharacterAsset[];
+    bonds?: BondEntry[];
+    experienceEarned?: number;
+    experienceSpent?: number;
+  }
 ): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/journal`, {
     method: 'PATCH',

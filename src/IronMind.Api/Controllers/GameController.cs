@@ -131,6 +131,18 @@ public class GameController(
         {
             Description = session.Character.Description ?? "",
             Inventory = session.Character.Inventory ?? "",
+            Assets = session.Character.Assets.Select(a => new CharacterAssetDto
+            {
+                Name = a.Name,
+                Abilities = a.Abilities
+            }).ToList(),
+            Bonds = session.Character.Bonds.Select(b => new BondDto
+            {
+                Name = b.Name,
+                Bonded = b.Bonded
+            }).ToList(),
+            ExperienceEarned = session.Character.ExperienceEarned,
+            ExperienceSpent = session.Character.ExperienceSpent,
             ProgressTracks = tracks
         });
     }
@@ -142,6 +154,20 @@ public class GameController(
         var session = await repo.LoadSessionAsync(campaignId);
         if (req.Description != null) session.Character.Description = req.Description;
         if (req.Inventory != null) session.Character.Inventory = req.Inventory;
+        if (req.Assets != null)
+            session.Character.Assets = req.Assets.Select(a => new CharacterAsset
+            {
+                Name = a.Name,
+                Abilities = a.Abilities
+            }).ToList();
+        if (req.Bonds != null)
+            session.Character.Bonds = req.Bonds.Select(b => new Bond
+            {
+                Name = b.Name,
+                Bonded = b.Bonded
+            }).ToList();
+        if (req.ExperienceEarned.HasValue) session.Character.ExperienceEarned = req.ExperienceEarned.Value;
+        if (req.ExperienceSpent.HasValue) session.Character.ExperienceSpent = req.ExperienceSpent.Value;
         await repo.SaveCharacterAsync(campaignId, session.Character);
         return Ok();
     }

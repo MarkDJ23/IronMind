@@ -69,10 +69,26 @@ public class ProgressTrackDto
     public int Progress { get; set; }
 }
 
+public class CharacterAssetDto
+{
+    public string Name { get; set; } = string.Empty;
+    public bool[] Abilities { get; set; } = [true, false, false];
+}
+
+public class BondDto
+{
+    public string Name { get; set; } = string.Empty;
+    public bool Bonded { get; set; }
+}
+
 public class JournalResponse
 {
     public string Description { get; set; } = string.Empty;
     public string Inventory { get; set; } = string.Empty;
+    public List<CharacterAssetDto> Assets { get; set; } = [];
+    public List<BondDto> Bonds { get; set; } = [];
+    public int ExperienceEarned { get; set; }
+    public int ExperienceSpent { get; set; }
     public List<ProgressTrackDto> ProgressTracks { get; set; } = [];
 }
 
@@ -80,6 +96,10 @@ public class PatchJournalRequest
 {
     public string? Description { get; set; }
     public string? Inventory { get; set; }
+    public List<CharacterAssetDto>? Assets { get; set; }
+    public List<BondDto>? Bonds { get; set; }
+    public int? ExperienceEarned { get; set; }
+    public int? ExperienceSpent { get; set; }
 }
 
 public class CreateProgressTrackRequest

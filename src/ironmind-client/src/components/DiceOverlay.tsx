@@ -95,54 +95,51 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurn
   return (
     <div className="dice-overlay" onClick={onCancel}>
       <div className="dice-panel" onClick={e => e.stopPropagation()}>
-        <div className="dice-header">
-          <span className="move-name">{move.moveName}</span>
-          <button className="cancel-btn" onClick={onCancel}>✕</button>
-        </div>
-        <p className="move-trigger">{move.trigger}</p>
+        <button className="dice-close" onClick={onCancel}>✕</button>
 
-        <div className="dice-stat-row">
-          <span className="dice-stat-label">
-            {STAT_LABELS[move.stat] ?? move.stat}
-          </span>
+        <div className="dice-title">
+          <span className="dice-move-name">{move.moveName}</span>
+        </div>
+
+        <div className="dice-stat-badge">
+          <span className="dice-stat-label">{STAT_LABELS[move.stat] ?? move.stat}</span>
           <span className="dice-stat-value">{statValue}</span>
-          {bonus > 0 && <span className="dice-bonus">+{bonus} forward</span>}
+          {bonus > 0 && <span className="dice-bonus">+{bonus}</span>}
         </div>
 
         <div className="dice-area">
           {actionDie != null ? (
             <>
               <div className="dice-equation">
-                <div className="die die-sm action-die">
+                <div className="die action-die">
                   <span className="die-label">d6</span>
                   <span className="die-value">{actionDie}</span>
                 </div>
                 <span className="dice-op">+</span>
-                <div className="die die-sm">
+                <div className="die stat-die">
                   <span className="die-label">{STAT_LABELS[move.stat]}</span>
                   <span className="die-value">{statValue}</span>
                 </div>
                 {bonus > 0 && <>
                   <span className="dice-op">+</span>
-                  <div className="die die-sm">
+                  <div className="die stat-die">
                     <span className="die-label">Fwd</span>
                     <span className="die-value">{bonus}</span>
                   </div>
                 </>}
                 <span className="dice-op">=</span>
-                <div className="die die-score">
-                  <span className="die-label">Score</span>
+                <div className="die score-die">
                   <span className="die-value">{actionScore}</span>
                 </div>
               </div>
 
-              <div className="dice-vs-row">
-                <span className="dice-vs-label">vs</span>
-                <div className={`die-challenge${challenge1 != null && actionScore! > challenge1 ? ' beaten' : ' beats'}`}>
-                  {challenge1}
+              <div className="dice-challenge-row">
+                <span className="dice-vs">vs</span>
+                <div className={`die challenge-die${actionScore! > challenge1! ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{challenge1}</span>
                 </div>
-                <div className={`die-challenge${challenge2 != null && actionScore! > challenge2 ? ' beaten' : ' beats'}`}>
-                  {challenge2}
+                <div className={`die challenge-die${actionScore! > challenge2! ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{challenge2}</span>
                 </div>
               </div>
 
@@ -158,17 +155,17 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurn
           )}
 
           {manualMode && (
-            <div className="manual-inputs">
+            <div className="dice-manual">
               <label>
-                d6
+                <span>d6</span>
                 <input type="number" min={1} max={6} value={actionDie ?? ''} onChange={e => setActionDie(+e.target.value)} />
               </label>
               <label>
-                d10
+                <span>d10</span>
                 <input type="number" min={1} max={10} value={challenge1 ?? ''} onChange={e => setChallenge1(+e.target.value)} />
               </label>
               <label>
-                d10
+                <span>d10</span>
                 <input type="number" min={1} max={10} value={challenge2 ?? ''} onChange={e => setChallenge2(+e.target.value)} />
               </label>
             </div>
@@ -186,19 +183,19 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurn
         )}
 
         <div className="dice-actions">
-          <button className="manual-btn" onClick={() => setManualMode(m => !m)}>
+          <button className="dice-btn dice-btn--manual" onClick={() => setManualMode(m => !m)}>
             {manualMode ? 'Auto' : '⚙'}
           </button>
           {canSubmit ? (
             <>
-              <button className="roll-btn" onClick={handleAutoRoll}>Re-Roll</button>
-              <button className="submit-btn" onClick={handleSubmit}>Submit Roll</button>
+              <button className="dice-btn dice-btn--roll" onClick={handleAutoRoll}>Re-Roll</button>
+              <button className="dice-btn dice-btn--submit" onClick={handleSubmit}>Submit Roll</button>
             </>
           ) : (
-            <button className="roll-btn" onClick={handleAutoRoll}>Roll Dice</button>
+            <button className="dice-btn dice-btn--roll" onClick={handleAutoRoll}>Roll Dice</button>
           )}
           {canBurn && (
-            <button className="burn-btn" onClick={handleBurn}>
+            <button className="dice-btn dice-btn--burn" onClick={handleBurn}>
               Burn ({momentum})
             </button>
           )}

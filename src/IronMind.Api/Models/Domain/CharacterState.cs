@@ -1,5 +1,17 @@
 namespace IronMind.Api.Models.Domain;
 
+public class CharacterAsset
+{
+    public string Name { get; set; } = string.Empty;
+    public bool[] Abilities { get; set; } = [true, false, false];
+}
+
+public class Bond
+{
+    public string Name { get; set; } = string.Empty;
+    public bool Bonded { get; set; }
+}
+
 public class CharacterState
 {
     public string Name { get; set; } = "Kael";
@@ -19,8 +31,14 @@ public class CharacterState
     public int MomentumMax { get; set; } = 10;
     public int MomentumReset { get; set; } = 2;
 
-    public List<string> Assets { get; set; } = [];
+    public List<CharacterAsset> Assets { get; set; } = [];
     public List<string> Conditions { get; set; } = [];
+
+    public int ExperienceEarned { get; set; }
+    public int ExperienceSpent { get; set; }
+    public int ExperienceAvailable => ExperienceEarned - ExperienceSpent;
+
+    public List<Bond> Bonds { get; set; } = [];
 
     public string? Inventory { get; set; }
     public string? Description { get; set; }
