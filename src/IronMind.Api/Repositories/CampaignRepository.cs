@@ -55,15 +55,23 @@ public class CampaignRepository(IConfiguration config)
             assetsJson = System.Text.Json.JsonSerializer.Serialize(assetObjects);
         }
 
+        var bondsJson = "[]";
+        if (req.StartingBonds is { Count: > 0 })
+        {
+            var bondObjects = req.StartingBonds.Select(name =>
+                new Bond { Name = name, Bonded = true }).ToList();
+            bondsJson = System.Text.Json.JsonSerializer.Serialize(bondObjects);
+        }
+
         await db.ExecuteAsync(
             @"INSERT INTO Characters
                 (Id, CampaignId, Name, Description, Inventory, Edge, Heart, Iron, Shadow, Wits,
                  Health, Spirit, Supply, Momentum, MomentumMax, MomentumReset,
-                 Assets, Conditions, ExperienceEarned, ExperienceSpent)
+                 Assets, Bonds, Conditions, ExperienceEarned, ExperienceSpent)
               VALUES
                 (gen_random_uuid(), @CampaignId, @Name, @Description, @Inventory, @Edge, @Heart, @Iron, @Shadow, @Wits,
                  5, 5, 5, 2, 10, 2,
-                 @Assets, '[]', 0, 0)",
+                 @Assets, @Bonds, '[]', 0, 0)",
             new
             {
                 CampaignId = campaignId,
@@ -71,7 +79,8 @@ public class CampaignRepository(IConfiguration config)
                 Description = req.CharacterDescription,
                 Inventory = req.CharacterInventory,
                 req.Edge, req.Heart, req.Iron, req.Shadow, req.Wits,
-                Assets = assetsJson
+                Assets = assetsJson,
+                Bonds = bondsJson
             },
             tx);
 

@@ -144,8 +144,9 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
             <div className="settings-account">
               <div className="settings-account-row">
                 <span className="settings-account-email">{authUser.email}</span>
-                <span className={`settings-tier-badge tier-${authUser.tier}`}>{authUser.tier}</span>
-                {authUser.isAdmin && <span className="settings-tier-badge tier-admin">admin</span>}
+                <span className={`settings-tier-badge tier-${authUser.isAdmin ? 'admin' : authUser.tier}`}>
+                  {authUser.isAdmin ? 'admin' : authUser.tier}
+                </span>
               </div>
               {authUser.displayName && (
                 <div className="settings-account-name">{authUser.displayName}</div>

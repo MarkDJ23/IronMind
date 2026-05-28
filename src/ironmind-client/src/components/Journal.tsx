@@ -112,6 +112,31 @@ function TrackCard({
 export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('character');
   const [data, setData] = useState<JournalData | null>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const handleDragStart = useCallback((e: React.MouseEvent) => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const current = pos ?? { x: rect.left, y: rect.top };
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: current.x, origY: current.y };
+
+    const handleMove = (ev: MouseEvent) => {
+      if (!dragRef.current) return;
+      const dx = ev.clientX - dragRef.current.startX;
+      const dy = ev.clientY - dragRef.current.startY;
+      setPos({ x: dragRef.current.origX + dx, y: dragRef.current.origY + dy });
+    };
+    const handleUp = () => {
+      dragRef.current = null;
+      document.removeEventListener('mousemove', handleMove);
+      document.removeEventListener('mouseup', handleUp);
+    };
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('mouseup', handleUp);
+  }, [pos]);
   const [description, setDescription] = useState('');
   const [inventory, setInventory] = useState('');
   const [assets, setAssets] = useState<CharacterAsset[]>([]);
@@ -120,7 +145,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const [bonds, setBonds] = useState<BondEntry[]>([]);
   const [newBondName, setNewBondName] = useState('');
   const [showAssetPicker, setShowAssetPicker] = useState(false);
-  const [viewingAsset, setViewingAsset] = useState<string | null>(null);
+  const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [newType, setNewType] = useState('vow');
   const [newName, setNewName] = useState('');
@@ -280,9 +305,12 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   ];
 
   return (
-    <div className="journal-overlay" onClick={onClose}>
-      <div className="journal-panel" onClick={e => e.stopPropagation()}>
-        <div className="journal-header">
+    <div
+      ref={panelRef}
+      className="journal-panel"
+      style={pos ? { position: 'fixed', left: pos.x, top: pos.y, transform: 'none' } : undefined}
+    >
+        <div className="journal-header" onMouseDown={handleDragStart} style={{ cursor: 'grab' }}>
           <div className="journal-tabs">
             {TABS.map(t => (
               <button
@@ -345,14 +373,14 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 <label className="journal-field-label">Assets</label>
                 <button
                   className="journal-add-btn"
-                  onClick={() => setShowAssetPicker(s => !s)}
+                  onClick={() => { setShowAssetPicker(s => !s); setExpandedAsset(null); }}
                 >
                   {showAssetPicker ? 'Cancel' : '+ Add Asset'}
                 </button>
               </div>
 
               {showAssetPicker && (
-                <div className="journal-asset-picker">
+                <div className="journal-asset-accordion">
                   {xpAvailable < NEW_ASSET_COST && (
                     <div className="journal-xp-warning">
                       New assets cost {NEW_ASSET_COST} XP ({xpAvailable} available)
@@ -365,19 +393,34 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                     return (
                       <div key={cat} className="journal-asset-cat">
                         <div className="journal-asset-cat-name">{cat}</div>
-                        <div className="journal-asset-cat-list">
-                          {available.map(a => (
-                            <button
-                              key={a.name}
-                              className="journal-asset-pick-btn"
-                              onClick={() => handleAddAsset(a.name)}
-                              onContextMenu={e => { e.preventDefault(); setViewingAsset(a.name); }}
-                              title="Right-click to preview"
-                            >
-                              {a.name}
-                            </button>
-                          ))}
-                        </div>
+                        {available.map(a => {
+                          const expanded = expandedAsset === `pick:${a.name}`;
+                          return (
+                            <div key={a.name} className={`journal-asset-row${expanded ? ' journal-asset-row--expanded' : ''}`}>
+                              <button
+                                className="journal-asset-row-header"
+                                onClick={() => setExpandedAsset(expanded ? null : `pick:${a.name}`)}
+                              >
+                                <span className="journal-asset-row-name">{a.name}</span>
+                                <span className={`journal-asset-row-arrow${expanded ? ' open' : ''}`}>&#9662;</span>
+                              </button>
+                              {expanded && (
+                                <div className="journal-asset-row-body">
+                                  {a.flavor && <p className="journal-asset-row-flavor">{a.flavor}</p>}
+                                  <ol className="journal-asset-row-abilities">
+                                    {a.abilities.map((ab, i) => <li key={i}>{ab}</li>)}
+                                  </ol>
+                                  <button
+                                    className="journal-asset-row-toggle"
+                                    onClick={() => handleAddAsset(a.name)}
+                                  >
+                                    Add Asset
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     );
                   })}
@@ -385,28 +428,64 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
               )}
 
               {assets.length > 0 ? (
-                <div className="journal-asset-list">
+                <div className="journal-asset-accordion">
                   {assets.map(a => {
+                    const def = ASSET_MAP.get(a.name);
+                    if (!def) return null;
+                    const expanded = expandedAsset === `own:${a.name}`;
                     const marked = a.abilities.filter(Boolean).length;
                     return (
-                      <div
-                        key={a.name}
-                        className="journal-asset-chip"
-                        onClick={() => setViewingAsset(a.name)}
-                        title="Click to view & upgrade"
-                      >
-                        <span>{a.name}</span>
-                        <span className="journal-asset-pips">
-                          {a.abilities.map((on, i) => (
-                            <span key={i} className={`journal-asset-pip${on ? ' marked' : ''}`} />
-                          ))}
-                        </span>
-                        {marked < 3 && <span className="journal-asset-upgrade-hint">{marked}/3</span>}
+                      <div key={a.name} className={`journal-asset-row journal-asset-row--owned${expanded ? ' journal-asset-row--expanded' : ''}`}>
                         <button
-                          className="journal-asset-remove"
-                          onClick={e => { e.stopPropagation(); handleRemoveAsset(a.name); }}
-                          title="Remove asset"
-                        >✕</button>
+                          className="journal-asset-row-header"
+                          onClick={() => setExpandedAsset(expanded ? null : `own:${a.name}`)}
+                        >
+                          <span className="journal-asset-row-name">{a.name}</span>
+                          <span className="journal-asset-pips">
+                            {a.abilities.map((on, i) => (
+                              <span key={i} className={`journal-asset-pip${on ? ' marked' : ''}`} />
+                            ))}
+                          </span>
+                          {marked < 3 && <span className="journal-asset-upgrade-hint">{marked}/3</span>}
+                          <span className={`journal-asset-row-arrow${expanded ? ' open' : ''}`}>&#9662;</span>
+                        </button>
+                        {expanded && (
+                          <div className="journal-asset-row-body">
+                            {def.flavor && <p className="journal-asset-row-flavor">{def.flavor}</p>}
+                            <ol className="journal-asset-row-abilities">
+                              {def.abilities.map((ab, i) => {
+                                const isMarked = a.abilities[i] ?? false;
+                                const canToggle = i === 0 || isMarked || xpAvailable >= UPGRADE_COST;
+                                return (
+                                  <li key={i} className={isMarked ? 'marked' : ''}>
+                                    <button
+                                      className={`journal-ability-check${isMarked ? ' checked' : ''}`}
+                                      onClick={() => handleToggleAbility(a.name, i)}
+                                      disabled={!canToggle}
+                                      title={
+                                        isMarked ? (i === 0 ? 'First ability always active' : 'Unmark (refund 2 XP)') :
+                                        xpAvailable >= UPGRADE_COST ? `Mark (spend ${UPGRADE_COST} XP)` :
+                                        'Not enough XP'
+                                      }
+                                    >
+                                      {isMarked ? '✓' : ''}
+                                    </button>
+                                    <span className="journal-ability-text">{ab}</span>
+                                    {!isMarked && i > 0 && (
+                                      <span className="journal-ability-cost">{UPGRADE_COST} XP</span>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ol>
+                            <button
+                              className="journal-asset-row-toggle remove"
+                              onClick={() => handleRemoveAsset(a.name)}
+                            >
+                              Remove Asset
+                            </button>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -414,62 +493,6 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
               ) : !showAssetPicker && (
                 <p className="journal-empty">No assets. Add your starting assets above.</p>
               )}
-
-              {viewingAsset && (() => {
-                const def = ASSET_MAP.get(viewingAsset);
-                if (!def) return null;
-                const owned = assets.find(a => a.name === viewingAsset);
-                return (
-                  <div className="journal-asset-popup-overlay" onClick={() => setViewingAsset(null)}>
-                    <div className="journal-asset-popup" onClick={e => e.stopPropagation()}>
-                      <div className="journal-asset-popup-header">
-                        <div>
-                          <div className="journal-asset-popup-name">{def.name}</div>
-                          <div className="journal-asset-popup-cat">{def.category}</div>
-                        </div>
-                        <button className="journal-close" onClick={() => setViewingAsset(null)}>✕</button>
-                      </div>
-                      {def.flavor && (
-                        <p className="journal-asset-popup-flavor">{def.flavor}</p>
-                      )}
-                      <ol className="journal-asset-popup-abilities">
-                        {def.abilities.map((ab, i) => {
-                          const isMarked = owned?.abilities[i] ?? false;
-                          const canToggle = owned != null && (i === 0 || isMarked || xpAvailable >= UPGRADE_COST);
-                          return (
-                            <li key={i} className={isMarked ? 'marked' : ''}>
-                              {owned && (
-                                <button
-                                  className={`journal-ability-check${isMarked ? ' checked' : ''}`}
-                                  onClick={() => handleToggleAbility(viewingAsset, i)}
-                                  disabled={!canToggle}
-                                  title={
-                                    !owned ? '' :
-                                    isMarked ? (i === 0 ? 'First ability always active' : 'Unmark (refund 2 XP)') :
-                                    xpAvailable >= UPGRADE_COST ? `Mark (spend ${UPGRADE_COST} XP)` :
-                                    'Not enough XP'
-                                  }
-                                >
-                                  {isMarked ? '✓' : ''}
-                                </button>
-                              )}
-                              <span className="journal-ability-text">{ab}</span>
-                              {owned && !isMarked && i > 0 && (
-                                <span className="journal-ability-cost">{UPGRADE_COST} XP</span>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ol>
-                      {owned && (
-                        <div className="journal-asset-popup-footer">
-                          {owned.abilities.filter(Boolean).length}/3 abilities marked
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
           ) : tab === 'vows' ? (
             <div className="journal-section">
@@ -552,6 +575,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 <label className="journal-field-label">
                   Bonds ({bondCount} forged)
                 </label>
+                <ProgressBar progress={bondCount} />
               </div>
 
               <div className="journal-bond-add">
@@ -559,7 +583,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                   className="journal-input"
                   value={newBondName}
                   onChange={e => setNewBondName(e.target.value)}
-                  placeholder="Add NPC name..."
+                  placeholder="Add bond name..."
                   onKeyDown={e => e.key === 'Enter' && handleAddBond()}
                 />
                 <button
@@ -597,7 +621,6 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
             </div>
           )}
         </div>
-      </div>
     </div>
   );
 }

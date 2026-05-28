@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { CreateCampaignRequest, MapLabel } from '../types/game';
 import { TRUTH_CATEGORIES } from '../data/truths';
-import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
+import { ASSETS, ASSET_CATEGORIES } from '../data/assets';
 import { WizardMap } from './WizardMap';
 import './CreateWizard.css';
-import './Journal.css';
 
 export interface WizardMapData {
   labels: MapLabel[];
@@ -19,7 +18,6 @@ interface Props {
 const STAT_NAMES = ['edge', 'heart', 'iron', 'shadow', 'wits'] as const;
 type StatName = typeof STAT_NAMES[number];
 
-
 type Stats = Record<StatName, number>;
 
 const DEFAULT_STATS: Stats = { edge: 1, heart: 1, iron: 1, shadow: 1, wits: 1 };
@@ -27,6 +25,8 @@ const DEFAULT_STATS: Stats = { edge: 1, heart: 1, iron: 1, shadow: 1, wits: 1 };
 function totalStats(s: Stats) {
   return STAT_NAMES.reduce((sum, k) => sum + s[k], 0);
 }
+
+const TOTAL_STEPS = 7;
 
 export function CreateWizard({ onCreate, onCancel }: Props) {
   const [step, setStep] = useState(0);
@@ -39,8 +39,9 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
   const [customTruthTexts, setCustomTruthTexts] = useState<Record<string, string>>({});
   const [startingVow, setStartingVow] = useState('');
   const [startingVowRank, setStartingVowRank] = useState('extreme');
+  const [bonds, setBonds] = useState<string[]>(['', '', '']);
   const [selectedAssets, setSelectedAssets] = useState<string[]>([]);
-  const [viewingAsset, setViewingAsset] = useState<string | null>(null);
+  const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
   const [includeDelve, setIncludeDelve] = useState(false);
   const [mapLabels, setMapLabels] = useState<MapLabel[]>([]);
   const [startingLabelId, setStartingLabelId] = useState<string | null>(null);
@@ -49,14 +50,11 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
 
   const total = totalStats(stats);
 
-  // Step 0 validation
   const step0Valid = campaignName.trim().length > 0 && characterName.trim().length > 0;
 
-  // Step 1 validation
-  const step1Valid = total === 9 && STAT_NAMES.every(k => stats[k] >= 1 && stats[k] <= 3);
+  const step2Valid = total === 9 && STAT_NAMES.every(k => stats[k] >= 1 && stats[k] <= 3);
 
-  // Step 2 validation
-  const step2Valid = TRUTH_CATEGORIES.every(cat => {
+  const step3Valid = TRUTH_CATEGORIES.every(cat => {
     const sel = selectedTruths[cat.id];
     if (sel === undefined) return false;
     if (sel === 'custom') return (customTruthTexts[cat.id] ?? '').trim().length > 0;
@@ -97,6 +95,14 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
     return JSON.stringify(arr);
   }
 
+  function toggleAsset(name: string) {
+    if (selectedAssets.includes(name)) {
+      setSelectedAssets(prev => prev.filter(n => n !== name));
+    } else if (selectedAssets.length < 3) {
+      setSelectedAssets(prev => [...prev, name]);
+    }
+  }
+
   async function handleSubmit() {
     setSubmitting(true);
     setError(null);
@@ -115,6 +121,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
         startingVow: startingVow.trim() || undefined,
         startingVowRank: startingVow.trim() ? startingVowRank : undefined,
         startingAssets: selectedAssets.length > 0 ? selectedAssets : undefined,
+        startingBonds: bonds.filter(b => b.trim()).length > 0 ? bonds.filter(b => b.trim()) : undefined,
         includeDelve,
       };
       await onCreate(req, { labels: mapLabels, startingLabelId });
@@ -126,16 +133,17 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
 
   return (
     <div className="wizard">
-      <div className={`wizard__inner${step === 4 ? ' wizard__inner--wide' : ''}`}>
+      <div className={`wizard__inner${step === 5 ? ' wizard__inner--wide' : ''}`}>
         <header className="wizard__header">
           <button className="wizard__cancel" onClick={onCancel}>← Back</button>
           <div className="wizard__steps">
-            {[0, 1, 2, 3, 4, 5].map(i => (
+            {Array.from({ length: TOTAL_STEPS }, (_, i) => (
               <div key={i} className={`wizard__dot${i === step ? ' wizard__dot--active' : i < step ? ' wizard__dot--done' : ''}`} />
             ))}
           </div>
         </header>
 
+        {/* Step 0: Campaign & Character Names */}
         {step === 0 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">Name Your Journey</h2>
@@ -178,74 +186,6 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                 rows={2}
               />
             </label>
-            <div className="wizard__label">
-              Starting Assets <span style={{ textTransform: 'none', letterSpacing: 0 }}>(up to 3)</span>
-            </div>
-            <div className="wizard__asset-picker">
-              {ASSET_CATEGORIES.map(cat => {
-                const catAssets = ASSETS.filter(a => a.category === cat);
-                return (
-                  <div key={cat} className="wizard__asset-cat">
-                    <div className="wizard__asset-cat-name">{cat}</div>
-                    <div className="wizard__asset-cat-list">
-                      {catAssets.map(a => {
-                        const picked = selectedAssets.includes(a.name);
-                        return (
-                          <button
-                            key={a.name}
-                            className={`wizard__asset-btn${picked ? ' wizard__asset-btn--picked' : ''}`}
-                            onClick={() => {
-                              if (picked) setSelectedAssets(prev => prev.filter(n => n !== a.name));
-                              else if (selectedAssets.length < 3) setSelectedAssets(prev => [...prev, a.name]);
-                            }}
-                            onContextMenu={e => { e.preventDefault(); setViewingAsset(a.name); }}
-                            disabled={!picked && selectedAssets.length >= 3}
-                            title={picked ? 'Click to remove' : 'Click to add, right-click to preview'}
-                          >
-                            {a.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {selectedAssets.length > 0 && (
-              <div className="wizard__asset-selected">
-                {selectedAssets.map(name => (
-                  <span key={name} className="wizard__asset-chip">
-                    {name}
-                    <button className="wizard__asset-chip-remove" onClick={() => setSelectedAssets(prev => prev.filter(n => n !== name))}>✕</button>
-                  </span>
-                ))}
-                <span className="wizard__asset-count">{selectedAssets.length}/3</span>
-              </div>
-            )}
-
-            {viewingAsset && (() => {
-              const def = ASSET_MAP.get(viewingAsset);
-              if (!def) return null;
-              return (
-                <div className="journal-asset-popup-overlay" onClick={() => setViewingAsset(null)}>
-                  <div className="journal-asset-popup" onClick={e => e.stopPropagation()}>
-                    <div className="journal-asset-popup-header">
-                      <div>
-                        <div className="journal-asset-popup-name">{def.name}</div>
-                        <div className="journal-asset-popup-cat">{def.category}</div>
-                      </div>
-                      <button className="journal-close" onClick={() => setViewingAsset(null)}>✕</button>
-                    </div>
-                    {def.flavor && <p className="journal-asset-popup-flavor">{def.flavor}</p>}
-                    <ol className="journal-asset-popup-abilities">
-                      {def.abilities.map((ab, i) => (
-                        <li key={i}><span className="journal-ability-text">{ab}</span></li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-              );
-            })()}
 
             <label className="wizard__checkbox-label">
               <input
@@ -266,7 +206,78 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
           </div>
         )}
 
+        {/* Step 1: Assets */}
         {step === 1 && (
+          <div className="wizard__step">
+            <h2 className="wizard__step-title">Starting Assets</h2>
+            <p className="wizard__hint">Choose up to 3 assets. Click a row to see its description, then add or remove it.</p>
+
+            {selectedAssets.length > 0 && (
+              <div className="wizard__asset-selected">
+                {selectedAssets.map(name => (
+                  <span key={name} className="wizard__asset-chip">
+                    {name}
+                    <button className="wizard__asset-chip-remove" onClick={() => toggleAsset(name)}>✕</button>
+                  </span>
+                ))}
+                <span className="wizard__asset-count">{selectedAssets.length}/3</span>
+              </div>
+            )}
+
+            <div className="wizard__asset-accordion">
+              {ASSET_CATEGORIES.map(cat => {
+                const catAssets = ASSETS.filter(a => a.category === cat);
+                return (
+                  <div key={cat} className="wizard__asset-cat">
+                    <div className="wizard__asset-cat-name">{cat}</div>
+                    {catAssets.map(a => {
+                      const picked = selectedAssets.includes(a.name);
+                      const expanded = expandedAsset === a.name;
+                      return (
+                        <div key={a.name} className={`wizard__asset-row${picked ? ' wizard__asset-row--picked' : ''}${expanded ? ' wizard__asset-row--expanded' : ''}`}>
+                          <button
+                            className="wizard__asset-row-header"
+                            onClick={() => setExpandedAsset(expanded ? null : a.name)}
+                          >
+                            <span className="wizard__asset-row-name">{a.name}</span>
+                            <span className={`wizard__asset-row-arrow${expanded ? ' open' : ''}`}>&#9662;</span>
+                          </button>
+                          {expanded && (
+                            <div className="wizard__asset-row-body">
+                              {a.flavor && <p className="wizard__asset-row-flavor">{a.flavor}</p>}
+                              <ol className="wizard__asset-row-abilities">
+                                {a.abilities.map((ab, i) => (
+                                  <li key={i}>{ab}</li>
+                                ))}
+                              </ol>
+                              <button
+                                className={`wizard__asset-row-toggle${picked ? ' remove' : ''}`}
+                                onClick={() => toggleAsset(a.name)}
+                                disabled={!picked && selectedAssets.length >= 3}
+                              >
+                                {picked ? 'Remove' : 'Add Asset'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="wizard__actions wizard__actions--sticky">
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(0)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(2)}>
+                {selectedAssets.length === 0 ? 'Skip' : 'Next'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Stats */}
+        {step === 2 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">Set Your Stats</h2>
             <p className="wizard__hint">Distribute 9 points across 5 stats (min 1 each, max 3).</p>
@@ -293,15 +304,16 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             </div>
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(0)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" disabled={!step1Valid} onClick={() => setStep(2)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(1)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step2Valid} onClick={() => setStep(3)}>
                 Next
               </button>
             </div>
           </div>
         )}
 
-        {step === 2 && (
+        {/* Step 3: World Truths */}
+        {step === 3 && (
           <div className="wizard__step wizard__step--truths">
             <h2 className="wizard__step-title">World Truths</h2>
             <p className="wizard__hint">Choose one truth for each category to shape your Ironlands.</p>
@@ -355,21 +367,39 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             </div>
 
             <div className="wizard__actions wizard__actions--sticky">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(1)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" disabled={!step2Valid} onClick={() => setStep(3)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(2)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step3Valid} onClick={() => setStep(4)}>
                 Next
               </button>
             </div>
           </div>
         )}
 
-        {step === 3 && (
+        {/* Step 4: Bonds & Vows */}
+        {step === 4 && (
           <div className="wizard__step">
-            <h2 className="wizard__step-title">Your Iron Vow</h2>
-            <p className="wizard__hint">Swear a starting vow — the quest that drives you. You can skip this and begin with a vow later.</p>
+            <h2 className="wizard__step-title">Bonds & Vows</h2>
+            <p className="wizard__hint">Create up to 3 background bonds — connections to home, friends, family, or other loyalties. Then swear a starting vow if you wish.</p>
+
+            <div className="wizard__bonds">
+              <div className="wizard__label">Background Bonds</div>
+              {bonds.map((b, i) => (
+                <input
+                  key={i}
+                  className="wizard__input"
+                  value={b}
+                  onChange={e => setBonds(prev => prev.map((v, j) => j === i ? e.target.value : v))}
+                  placeholder={
+                    i === 0 ? 'e.g. The people of Ravenridge'
+                    : i === 1 ? 'e.g. My sister, Thara'
+                    : 'e.g. The warden Korin'
+                  }
+                />
+              ))}
+            </div>
 
             <label className="wizard__label">
-              Vow (optional)
+              Starting Vow <span style={{ textTransform: 'none', letterSpacing: 0 }}>(optional)</span>
               <textarea
                 className="wizard__textarea"
                 value={startingVow}
@@ -378,6 +408,32 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                 rows={3}
               />
             </label>
+
+            {(() => {
+              const quests = TRUTH_CATEGORIES.flatMap(cat => {
+                const sel = selectedTruths[cat.id];
+                if (sel === undefined || sel === 'custom') return [];
+                const opt = cat.options[sel as number];
+                return opt?.questStarter ? [{ category: cat.name, text: opt.questStarter }] : [];
+              });
+              if (quests.length === 0) return null;
+              const selectedQuest = quests.find(q => q.text === startingVow)?.text ?? '';
+              return (
+                <label className="wizard__label">
+                  Use a quest starter from your truths
+                  <select
+                    className="wizard__select"
+                    value={selectedQuest}
+                    onChange={e => setStartingVow(e.target.value)}
+                  >
+                    <option value=""></option>
+                    {quests.map(q => (
+                      <option key={q.category} value={q.text}>{q.category}</option>
+                    ))}
+                  </select>
+                </label>
+              );
+            })()}
 
             {startingVow.trim() && (
               <label className="wizard__label">
@@ -394,18 +450,16 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             )}
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(2)}>Back</button>
-              <button className="wizard__btn wizard__btn--secondary" onClick={() => { setStartingVow(''); setStep(4); }}>
-                Skip
-              </button>
-              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(4)}>
-                Next — Map
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(3)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(5)}>
+                Next
               </button>
             </div>
           </div>
         )}
 
-        {step === 4 && (
+        {/* Step 5: Map */}
+        {step === 5 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">The Ironlands</h2>
             <p className="wizard__hint">Place locations on the map. Click a location orb to set your starting point.</p>
@@ -418,15 +472,16 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             />
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(3)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" disabled={!startingLabelId} onClick={() => setStep(5)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(4)}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!startingLabelId} onClick={() => setStep(6)}>
                 Next
               </button>
             </div>
           </div>
         )}
 
-        {step === 5 && (
+        {/* Step 6: Review */}
+        {step === 6 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">Ready to Begin</h2>
 
@@ -459,6 +514,12 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                   <span className="wizard__review-value">{selectedAssets.join(', ')}</span>
                 </div>
               )}
+              {bonds.some(b => b.trim()) && (
+                <div className="wizard__review-row">
+                  <span className="wizard__review-label">Bonds</span>
+                  <span className="wizard__review-value">{bonds.filter(b => b.trim()).join(', ')}</span>
+                </div>
+              )}
               {startingVow.trim() && (
                 <div className="wizard__review-row">
                   <span className="wizard__review-label">Starting Vow</span>
@@ -480,7 +541,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             {error && <div className="wizard__error">{error}</div>}
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(4)}>Back</button>
+              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(5)}>Back</button>
               <button
                 className="wizard__btn wizard__btn--primary"
                 disabled={submitting}

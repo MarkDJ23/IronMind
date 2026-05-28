@@ -179,6 +179,7 @@ export function AdminPanel({ onBack }: Props) {
                     <option value="free">Free</option>
                     <option value="adventurer">Adventurer</option>
                     <option value="storyteller">Storyteller</option>
+                    <option value="admin">Admin</option>
                   </select>
 
                   <div className="admin-opus-controls">

@@ -7,6 +7,7 @@ using IronMind.Api.Repositories;
 using IronMind.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace IronMind.Api.Controllers;
 
@@ -40,6 +41,7 @@ public class GameController(
     }
 
     [HttpPost("message")]
+    [EnableRateLimiting("claude")]
     public async Task<IActionResult> PostMessage(Guid campaignId, [FromBody] PlayerMessageRequest req, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(req.Content))
@@ -72,6 +74,7 @@ public class GameController(
     }
 
     [HttpPost("roll")]
+    [EnableRateLimiting("claude")]
     public async Task<IActionResult> PostRoll(Guid campaignId, [FromBody] RollRequest req, CancellationToken ct)
     {
         if (req.ChallengeDice?.Length != 2)
@@ -253,6 +256,7 @@ public class GameController(
         """;
 
     [HttpPost("ooc")]
+    [EnableRateLimiting("claude")]
     public async Task<IActionResult> PostOoc(Guid campaignId, [FromBody] PlayerMessageRequest req, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(req.Content))
@@ -317,7 +321,7 @@ public class GameController(
         }
 
         _ = usageService.LogExchangeAsync(campaignId, model, "ooc", oocInput, oocOutput);
-        await exchangeGuard.RecordExchangeAsync(userId, User.GetTier());
+        await exchangeGuard.RecordExchangeAsync(userId, User.GetTier(), User.IsAdmin());
 
         var assistantMsg = new Message { Role = "assistant", Content = fullResponse.ToString(), IsOoc = true };
         await repo.AddMessageAsync(campaignId, assistantMsg);
@@ -445,7 +449,7 @@ public class GameController(
         }
 
         _ = usageService.LogExchangeAsync(campaignId, actualModel, "ic", trackedInput, trackedOutput);
-        await exchangeGuard.RecordExchangeAsync(userId, User.GetTier());
+        await exchangeGuard.RecordExchangeAsync(userId, User.GetTier(), User.IsAdmin());
 
         var (prose, stateBlock) = stateParser.Parse(fullResponse.ToString(), rollResult);
 

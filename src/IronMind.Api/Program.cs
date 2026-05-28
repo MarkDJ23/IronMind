@@ -82,9 +82,19 @@ builder.Services.AddRateLimiter(opts =>
         o.Window = TimeSpan.FromMinutes(1);
         o.QueueLimit = 0;
     });
+    opts.AddSlidingWindowLimiter("claude", o =>
+    {
+        o.PermitLimit = 20;
+        o.Window = TimeSpan.FromMinutes(1);
+        o.SegmentsPerWindow = 4;
+        o.QueueLimit = 0;
+    });
 });
 
 var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 
 app.UseCors();
 app.UseRateLimiter();

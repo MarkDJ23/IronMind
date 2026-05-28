@@ -14,7 +14,7 @@ namespace IronMind.Api.Controllers;
 [Authorize]
 public class AdminController(UserRepository userRepo, IConfiguration config) : ControllerBase
 {
-    private static readonly HashSet<string> ValidTiers = ["free", "adventurer", "storyteller"];
+    private static readonly HashSet<string> ValidTiers = ["free", "adventurer", "storyteller", "admin"];
 
     private IDbConnection OpenDb() =>
         new NpgsqlConnection(config.GetConnectionString("Default"));
@@ -150,5 +150,5 @@ public record SetAdminRequest(bool IsAdmin);
 public record SetRegistrationRequest(bool Open);
 
 file record StatsRow(
-    int TotalUsers, int ActiveCampaigns, int TotalMessages,
-    int TotalExchanges, long TotalInputTokens, long TotalOutputTokens);
+    long TotalUsers, long ActiveCampaigns, long TotalMessages,
+    long TotalExchanges, long TotalInputTokens, long TotalOutputTokens);

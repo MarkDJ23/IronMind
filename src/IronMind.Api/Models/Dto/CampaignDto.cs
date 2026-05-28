@@ -14,5 +14,6 @@ public record CreateCampaignRequest(
     string? StartingVow,
     string? StartingVowRank,
     List<string>? StartingAssets = null,
+    List<string>? StartingBonds = null,
     bool IncludeDelve = false
 );

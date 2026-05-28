@@ -109,5 +109,6 @@ export interface CreateCampaignRequest {
   startingVow?: string;
   startingVowRank?: string;
   startingAssets?: string[];
+  startingBonds?: string[];
   includeDelve?: boolean;
 }

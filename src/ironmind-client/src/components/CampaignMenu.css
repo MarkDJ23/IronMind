@@ -143,47 +143,55 @@
   color: var(--bg);
 }
 
+.campaign-menu__top-bar {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .campaign-menu__admin-btn {
-  align-self: center;
-  padding: 0.5rem 1.5rem;
-  background: none;
-  color: var(--text-dim);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: var(--text-xs);
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  color: var(--text-muted);
   font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 7px 14px;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
   letter-spacing: 0.04em;
 }
 
 .campaign-menu__admin-btn:hover {
   color: var(--accent);
-  border-color: var(--accent-dim);
-}
-
-.campaign-menu__settings {
-  position: fixed;
-  top: 12px;
-  right: 14px;
+  border-color: var(--accent);
+  background: var(--accent-dim);
 }
 
 .campaign-menu__settings-btn {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
   border-radius: 4px;
-  color: var(--text-dim);
-  font-size: var(--text-md);
-  width: 34px;
-  height: 34px;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.campaign-menu__settings-btn:hover { color: var(--text-muted); border-color: var(--border-light); }
+.campaign-menu__settings-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
 
 /* ── Delete confirmation modal ──────────────────────────────── */
 .delete-modal-overlay {

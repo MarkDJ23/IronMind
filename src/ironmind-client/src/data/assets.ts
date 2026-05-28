@@ -528,6 +528,8 @@ export const ASSETS: AssetDef[] = [
   },
 ];
 
+ASSETS.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+
 export const ASSET_MAP = new Map(ASSETS.map(a => [a.name, a]));
 
 export const ASSET_CATEGORIES = [...new Set(ASSETS.map(a => a.category))];

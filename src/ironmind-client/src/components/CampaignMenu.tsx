@@ -69,7 +69,10 @@ export function CampaignMenu({ onSelect, onCreate, onSettings, isAdmin, onAdmin 
 
   return (
     <div className="campaign-menu">
-      <div className="campaign-menu__settings">
+      <div className="campaign-menu__top-bar">
+        {isAdmin && onAdmin && (
+          <button className="campaign-menu__admin-btn" onClick={onAdmin}>Admin</button>
+        )}
         <button className="campaign-menu__settings-btn" onClick={onSettings} aria-label="Settings">&#9881;</button>
       </div>
       <div className="campaign-menu__inner">
@@ -120,12 +123,6 @@ export function CampaignMenu({ onSelect, onCreate, onSettings, isAdmin, onAdmin 
         <button className="campaign-menu__new-btn" onClick={onCreate}>
           + New Journey
         </button>
-
-        {isAdmin && onAdmin && (
-          <button className="campaign-menu__admin-btn" onClick={onAdmin}>
-            Admin Console
-          </button>
-        )}
       </div>
 
       {deleteTarget && (

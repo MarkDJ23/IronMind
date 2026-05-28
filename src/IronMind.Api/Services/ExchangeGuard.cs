@@ -20,6 +20,9 @@ public class ExchangeGuard(UserRepository userRepo)
         if (user == null)
             return new ExchangeEvaluation(false, ClaudeService.DefaultModel, false, "User not found.");
 
+        if (user.IsAdmin)
+            return new ExchangeEvaluation(true, requestedModel, false, null);
+
         var isOpus = requestedModel.Contains("opus");
         var sonnetModel = ClaudeService.DefaultModel;
 
@@ -56,9 +59,9 @@ public class ExchangeGuard(UserRepository userRepo)
         }
     }
 
-    public async Task RecordExchangeAsync(Guid userId, string tier)
+    public async Task RecordExchangeAsync(Guid userId, string tier, bool isAdmin)
     {
-        if (tier == "free")
+        if (!isAdmin && tier == "free")
             await userRepo.IncrementFreeExchangesAsync(userId);
     }
 }
