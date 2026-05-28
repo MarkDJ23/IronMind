@@ -1,21 +1,16 @@
 -- Exchange tracking and billing infrastructure
 
-IF OBJECT_ID('ExchangeLog', 'U') IS NULL
-CREATE TABLE ExchangeLog (
-    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    CampaignId UNIQUEIDENTIFIER NOT NULL REFERENCES Campaigns(Id),
-    Model NVARCHAR(100) NOT NULL,
-    ExchangeType NVARCHAR(20) NOT NULL,
+CREATE TABLE IF NOT EXISTS ExchangeLog (
+    Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    CampaignId UUID NOT NULL REFERENCES Campaigns(Id),
+    Model VARCHAR(100) NOT NULL,
+    ExchangeType VARCHAR(20) NOT NULL,
     InputTokens INT NOT NULL DEFAULT 0,
     OutputTokens INT NOT NULL DEFAULT 0,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ExchangeLog_CampaignId')
-    CREATE INDEX IX_ExchangeLog_CampaignId ON ExchangeLog(CampaignId);
+CREATE INDEX IF NOT EXISTS IX_ExchangeLog_CampaignId ON ExchangeLog(CampaignId);
 
-IF COL_LENGTH('Campaigns', 'Tier') IS NULL
-    ALTER TABLE Campaigns ADD Tier NVARCHAR(20) NOT NULL DEFAULT 'sonnet';
-
-IF COL_LENGTH('Campaigns', 'OpusExchangesBalance') IS NULL
-    ALTER TABLE Campaigns ADD OpusExchangesBalance INT NOT NULL DEFAULT 0;
+ALTER TABLE Campaigns ADD COLUMN IF NOT EXISTS Tier VARCHAR(20) NOT NULL DEFAULT 'sonnet';
+ALTER TABLE Campaigns ADD COLUMN IF NOT EXISTS OpusExchangesBalance INT NOT NULL DEFAULT 0;

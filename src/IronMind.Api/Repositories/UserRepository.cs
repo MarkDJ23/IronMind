@@ -1,14 +1,14 @@
 using System.Data;
 using Dapper;
 using IronMind.Api.Models.Domain;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace IronMind.Api.Repositories;
 
 public class UserRepository(IConfiguration config)
 {
     private IDbConnection Open() =>
-        new SqlConnection(config.GetConnectionString("Default"));
+        new NpgsqlConnection(config.GetConnectionString("Default"));
 
     private const string SafeColumns =
         "Id, Email, DisplayName, Tier, IsAdmin, FreeExchangesUsed, OpusExchangesBalance, MonthlyResetAt, CreatedAt";
@@ -43,7 +43,7 @@ public class UserRepository(IConfiguration config)
 
         await db.ExecuteAsync(
             @"INSERT INTO Users (Id, Email, PasswordHash, DisplayName, Tier, IsAdmin, CreatedAt)
-              VALUES (@Id, @Email, @PasswordHash, @DisplayName, @Tier, @IsAdmin, SYSUTCDATETIME())",
+              VALUES (@Id, @Email, @PasswordHash, @DisplayName, @Tier, @IsAdmin, NOW())",
             user);
     }
 
@@ -59,7 +59,7 @@ public class UserRepository(IConfiguration config)
     {
         using var db = Open();
         return await db.QuerySingleOrDefaultAsync<User>(
-            $"SELECT {AuthColumns} FROM Users WHERE RefreshToken = @refreshToken AND RefreshTokenExpiry > SYSUTCDATETIME()",
+            $"SELECT {AuthColumns} FROM Users WHERE RefreshToken = @refreshToken AND RefreshTokenExpiry > NOW()",
             new { refreshToken });
     }
 
@@ -92,7 +92,7 @@ public class UserRepository(IConfiguration config)
     {
         using var db = Open();
         await db.ExecuteAsync(
-            "UPDATE Users SET OpusExchangesBalance = @allowance, MonthlyResetAt = SYSUTCDATETIME() WHERE Id = @userId",
+            "UPDATE Users SET OpusExchangesBalance = @allowance, MonthlyResetAt = NOW() WHERE Id = @userId",
             new { userId, allowance });
     }
 

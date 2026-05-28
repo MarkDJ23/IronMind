@@ -1,13 +1,13 @@
 using System.Data;
 using Dapper;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace IronMind.Api.Repositories;
 
 public class UsageRepository(IConfiguration config)
 {
     private IDbConnection Open() =>
-        new SqlConnection(config.GetConnectionString("Default"));
+        new NpgsqlConnection(config.GetConnectionString("Default"));
 
     public async Task<UsageInfo> LoadUsageAsync(Guid campaignId)
     {

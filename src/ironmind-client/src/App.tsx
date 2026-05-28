@@ -27,9 +27,10 @@ import { Journal } from './components/Journal';
 import { OocPanel } from './components/OocPanel';
 import { OraclePanel } from './components/OraclePanel';
 import { IronlandsMap } from './components/IronlandsMap';
+import { AdminPanel } from './components/AdminPanel';
 import './App.css';
 
-type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing';
+type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing' | 'admin';
 
 function makeId() {
   return Math.random().toString(36).slice(2);
@@ -479,6 +480,8 @@ export default function App() {
           onSelect={handleSelectCampaign}
           onCreate={() => setView('wizard')}
           onSettings={() => setSettingsOpen(true)}
+          isAdmin={authUser?.isAdmin ?? false}
+          onAdmin={() => setView('admin')}
         />
         {settingsOpen && (
           <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
@@ -494,6 +497,11 @@ export default function App() {
         onCancel={() => setView('menu')}
       />
     );
+  }
+
+  if (view === 'admin') {
+    if (!authUser?.isAdmin) { setView('menu'); return null; }
+    return <AdminPanel onBack={() => setView('menu')} />;
   }
 
   if (gameLoading) {

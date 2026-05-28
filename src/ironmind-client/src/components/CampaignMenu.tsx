@@ -7,6 +7,8 @@ interface Props {
   onSelect: (id: string, name: string) => void;
   onCreate: () => void;
   onSettings: () => void;
+  isAdmin?: boolean;
+  onAdmin?: () => void;
 }
 
 function formatDate(iso: string): string {
@@ -21,7 +23,7 @@ function randomCode(): string {
   return code;
 }
 
-export function CampaignMenu({ onSelect, onCreate, onSettings }: Props) {
+export function CampaignMenu({ onSelect, onCreate, onSettings, isAdmin, onAdmin }: Props) {
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +120,12 @@ export function CampaignMenu({ onSelect, onCreate, onSettings }: Props) {
         <button className="campaign-menu__new-btn" onClick={onCreate}>
           + New Journey
         </button>
+
+        {isAdmin && onAdmin && (
+          <button className="campaign-menu__admin-btn" onClick={onAdmin}>
+            Admin Console
+          </button>
+        )}
       </div>
 
       {deleteTarget && (

@@ -2,7 +2,7 @@ using System.Data;
 using System.Text.Json;
 using Dapper;
 using IronMind.Api.Models.Domain;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace IronMind.Api.Repositories;
 
@@ -11,7 +11,7 @@ public class GameRepository(IConfiguration config)
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
     private IDbConnection Open() =>
-        new SqlConnection(config.GetConnectionString("Default"));
+        new NpgsqlConnection(config.GetConnectionString("Default"));
 
     public async Task<GameSession> LoadSessionAsync(Guid campaignId)
     {
@@ -22,12 +22,12 @@ public class GameRepository(IConfiguration config)
             new { id = campaignId });
 
         var messageRows = await db.QueryAsync<MessageRow>(
-            @"SELECT TOP 15 Id, Role, Content, MoveTriggered, RollResult, CreatedAt
-              FROM Messages WHERE CampaignId = @id AND IsOoc = 0 ORDER BY CreatedAt DESC",
+            @"SELECT Id, Role, Content, MoveTriggered, RollResult, CreatedAt
+              FROM Messages WHERE CampaignId = @id AND IsOoc = FALSE ORDER BY CreatedAt DESC LIMIT 15",
             new { id = campaignId });
 
         var trackRows = await db.QueryAsync<TrackRow>(
-            "SELECT * FROM ProgressTracks WHERE CampaignId = @id AND IsComplete = 0",
+            "SELECT * FROM ProgressTracks WHERE CampaignId = @id AND IsComplete = FALSE",
             new { id = campaignId });
 
         var campaignRow = await db.QuerySingleOrDefaultAsync<CampaignRow>(
@@ -37,8 +37,8 @@ public class GameRepository(IConfiguration config)
         var npcRows = await db.QueryAsync<NpcRow>(
             @"SELECT Id, Name, Role, Disposition, Notes, FirstSeen, IsAlive, LastSeenAt
               FROM Npcs
-              WHERE CampaignId = @id AND IsAlive = 1
-                AND (LastSeenAt IS NULL OR LastSeenAt >= DATEADD(HOUR, -24, SYSUTCDATETIME()))
+              WHERE CampaignId = @id AND IsAlive = TRUE
+                AND (LastSeenAt IS NULL OR LastSeenAt >= NOW() - INTERVAL '24 hours')
               ORDER BY LastSeenAt DESC",
             new { id = campaignId });
 
@@ -107,8 +107,8 @@ public class GameRepository(IConfiguration config)
     {
         using var db = Open();
         var rows = await db.QueryAsync<MessageRow>(
-            @"SELECT TOP 15 Id, Role, Content, MoveTriggered, RollResult, CreatedAt
-              FROM Messages WHERE CampaignId = @id AND IsOoc = 1 ORDER BY CreatedAt DESC",
+            @"SELECT Id, Role, Content, MoveTriggered, RollResult, CreatedAt
+              FROM Messages WHERE CampaignId = @id AND IsOoc = TRUE ORDER BY CreatedAt DESC LIMIT 15",
             new { id = campaignId });
         return rows.Reverse().Select(MapMessage).ToList();
     }
@@ -150,14 +150,14 @@ public class GameRepository(IConfiguration config)
             await SyncTrack(db, campaignId, conn, "connection");
 
         await db.ExecuteAsync(
-            @"UPDATE ProgressTracks SET IsComplete = 1
-              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = 0
+            @"UPDATE ProgressTracks SET IsComplete = TRUE
+              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = FALSE
                 AND (@ActiveId IS NULL OR Id != @ActiveId)",
             new { CampaignId = campaignId, Type = "combat", ActiveId = session.ActiveCombat?.Id });
 
         await db.ExecuteAsync(
-            @"UPDATE ProgressTracks SET IsComplete = 1
-              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = 0
+            @"UPDATE ProgressTracks SET IsComplete = TRUE
+              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = FALSE
                 AND (@ActiveId IS NULL OR Id != @ActiveId)",
             new { CampaignId = campaignId, Type = "journey", ActiveId = session.ActiveJourney?.Id });
     }
@@ -166,7 +166,7 @@ public class GameRepository(IConfiguration config)
     {
         using var db = Open();
         await db.ExecuteAsync(
-            "UPDATE ProgressTracks SET IsComplete = 1 WHERE Id = @Id",
+            "UPDATE ProgressTracks SET IsComplete = TRUE WHERE Id = @Id",
             new { Id = trackId });
     }
 
@@ -182,7 +182,7 @@ public class GameRepository(IConfiguration config)
         if (existing != null)
         {
             await db.ExecuteAsync(
-                @"UPDATE Npcs SET LastSeenAt = SYSUTCDATETIME(),
+                @"UPDATE Npcs SET LastSeenAt = NOW(),
                     Role = COALESCE(@Role, Role)
                   WHERE Id = @Id",
                 new { Id = existing, Role = role });
@@ -191,7 +191,7 @@ public class GameRepository(IConfiguration config)
         {
             await db.ExecuteAsync(
                 @"INSERT INTO Npcs (Id, CampaignId, Name, Role, FirstSeen, IsAlive, LastSeenAt)
-                  VALUES (@Id, @CampaignId, @Name, @Role, @FirstSeen, 1, SYSUTCDATETIME())",
+                  VALUES (@Id, @CampaignId, @Name, @Role, @FirstSeen, TRUE, NOW())",
                 new
                 {
                     Id = Guid.NewGuid(),
@@ -228,7 +228,7 @@ public class GameRepository(IConfiguration config)
             @"UPDATE Campaigns SET
                 JournalSummary = @Recap,
                 EstablishedLore = @Lore,
-                UpdatedAt = SYSUTCDATETIME()
+                UpdatedAt = NOW()
               WHERE Id = @Id",
             new { Id = campaignId, Recap = recentRecap, Lore = establishedLore });
     }
@@ -237,7 +237,7 @@ public class GameRepository(IConfiguration config)
     {
         using var db = Open();
         await db.ExecuteAsync(
-            "UPDATE Campaigns SET CurrentLocation = @Location, UpdatedAt = SYSUTCDATETIME() WHERE Id = @Id",
+            "UPDATE Campaigns SET CurrentLocation = @Location, UpdatedAt = NOW() WHERE Id = @Id",
             new { Id = campaignId, Location = location });
     }
 
@@ -245,7 +245,7 @@ public class GameRepository(IConfiguration config)
     {
         using var db = Open();
         return await db.QuerySingleOrDefaultAsync<bool>(
-            "SELECT CASE WHEN EXISTS (SELECT 1 FROM Campaigns WHERE Id = @id AND UserId = @userId AND IsActive = 1) THEN 1 ELSE 0 END",
+            "SELECT EXISTS(SELECT 1 FROM Campaigns WHERE Id = @id AND UserId = @userId AND IsActive = TRUE)",
             new { id = campaignId, userId });
     }
 
@@ -260,7 +260,7 @@ public class GameRepository(IConfiguration config)
             track.Id = Guid.NewGuid();
             await db.ExecuteAsync(
                 @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete)
-                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, 0)",
+                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, FALSE)",
                 new
                 {
                     track.Id,

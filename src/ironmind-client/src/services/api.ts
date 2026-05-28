@@ -495,10 +495,41 @@ export interface AdminUser {
   opusExchangesBalance: number;
 }
 
+export interface AdminStats {
+  totalUsers: number;
+  activeCampaigns: number;
+  totalMessages: number;
+  totalExchanges: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+}
+
 export async function fetchAllUsers(): Promise<AdminUser[]> {
   const res = await authFetch('/api/admin/users');
   if (!res.ok) throw new Error('Failed to fetch users');
   return res.json();
+}
+
+export async function fetchAdminStats(): Promise<AdminStats> {
+  const res = await authFetch('/api/admin/stats');
+  if (!res.ok) throw new Error('Failed to fetch stats');
+  return res.json();
+}
+
+export async function fetchRegistrationStatus(): Promise<boolean> {
+  const res = await authFetch('/api/admin/registration');
+  if (!res.ok) throw new Error('Failed to fetch registration status');
+  const data = await res.json();
+  return data.open;
+}
+
+export async function setRegistrationOpen(open: boolean): Promise<void> {
+  const res = await authFetch('/api/admin/registration', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ open }),
+  });
+  if (!res.ok) throw new Error('Failed to set registration status');
 }
 
 export async function setUserTier(userId: string, tier: string): Promise<void> {
@@ -517,4 +548,20 @@ export async function adjustUserOpus(userId: string, delta: number): Promise<voi
     body: JSON.stringify({ delta }),
   });
   if (!res.ok) throw new Error('Failed to adjust opus balance');
+}
+
+export async function setUserAdmin(userId: string, isAdmin: boolean): Promise<void> {
+  const res = await authFetch(`/api/admin/users/${userId}/admin`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ isAdmin }),
+  });
+  if (!res.ok) throw new Error('Failed to set admin status');
+}
+
+export async function deleteUser(userId: string): Promise<void> {
+  const res = await authFetch(`/api/admin/users/${userId}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error('Failed to delete user');
 }

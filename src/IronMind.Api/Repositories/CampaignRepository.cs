@@ -2,14 +2,14 @@ using System.Data;
 using Dapper;
 using IronMind.Api.Models.Domain;
 using IronMind.Api.Models.Dto;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace IronMind.Api.Repositories;
 
 public class CampaignRepository(IConfiguration config)
 {
     private IDbConnection Open() =>
-        new SqlConnection(config.GetConnectionString("Default"));
+        new NpgsqlConnection(config.GetConnectionString("Default"));
 
     public async Task<List<CampaignSummaryDto>> GetCampaignsAsync(Guid userId)
     {
@@ -18,7 +18,7 @@ public class CampaignRepository(IConfiguration config)
             @"SELECT c.Id, c.Name, ch.Name AS CharacterName, c.UpdatedAt
               FROM Campaigns c
               JOIN Characters ch ON ch.CampaignId = c.Id
-              WHERE c.UserId = @userId AND c.IsActive = 1
+              WHERE c.UserId = @userId AND c.IsActive = TRUE
               ORDER BY c.UpdatedAt DESC",
             new { userId });
         return rows.ToList();
@@ -28,7 +28,7 @@ public class CampaignRepository(IConfiguration config)
     {
         using var db = Open();
         await db.ExecuteAsync(
-            "UPDATE Campaigns SET IsActive = 0, UpdatedAt = SYSUTCDATETIME() WHERE Id = @id AND UserId = @userId",
+            "UPDATE Campaigns SET IsActive = FALSE, UpdatedAt = NOW() WHERE Id = @id AND UserId = @userId",
             new { id = campaignId, userId });
     }
 
@@ -43,7 +43,7 @@ public class CampaignRepository(IConfiguration config)
 
         await db.ExecuteAsync(
             @"INSERT INTO Campaigns (Id, UserId, Name, WorldTruths, IsActive, IncludeDelve, CreatedAt, UpdatedAt)
-              VALUES (@Id, @UserId, @Name, @WorldTruths, 1, @IncludeDelve, @Now, @Now)",
+              VALUES (@Id, @UserId, @Name, @WorldTruths, TRUE, @IncludeDelve, @Now, @Now)",
             new { Id = campaignId, UserId = userId, Name = req.CampaignName, req.WorldTruths, req.IncludeDelve, Now = now },
             tx);
 
@@ -61,7 +61,7 @@ public class CampaignRepository(IConfiguration config)
                  Health, Spirit, Supply, Momentum, MomentumMax, MomentumReset,
                  Assets, Conditions, ExperienceEarned, ExperienceSpent)
               VALUES
-                (NEWID(), @CampaignId, @Name, @Description, @Inventory, @Edge, @Heart, @Iron, @Shadow, @Wits,
+                (gen_random_uuid(), @CampaignId, @Name, @Description, @Inventory, @Edge, @Heart, @Iron, @Shadow, @Wits,
                  5, 5, 5, 2, 10, 2,
                  @Assets, '[]', 0, 0)",
             new
@@ -79,7 +79,7 @@ public class CampaignRepository(IConfiguration config)
         {
             await db.ExecuteAsync(
                 @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete)
-                  VALUES (NEWID(), @CampaignId, 'vow', @Name, @Rank, 0, 0)",
+                  VALUES (gen_random_uuid(), @CampaignId, 'vow', @Name, @Rank, 0, FALSE)",
                 new
                 {
                     CampaignId = campaignId,

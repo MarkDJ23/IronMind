@@ -12,9 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Run DbUp migrations on startup
 var connectionString = builder.Configuration.GetConnectionString("Default")!;
-EnsureDatabase.For.SqlDatabase(connectionString);
+EnsureDatabase.For.PostgresqlDatabase(connectionString);
 var upgrader = DeployChanges.To
-    .SqlDatabase(connectionString)
+    .PostgresqlDatabase(connectionString)
     .WithScriptsEmbeddedInAssembly(Assembly.GetExecutingAssembly())
     .WithTransaction()
     .LogToConsole()

@@ -143,6 +143,25 @@
   color: var(--bg);
 }
 
+.campaign-menu__admin-btn {
+  align-self: center;
+  padding: 0.5rem 1.5rem;
+  background: none;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: var(--text-xs);
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  letter-spacing: 0.04em;
+}
+
+.campaign-menu__admin-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
 .campaign-menu__settings {
   position: fixed;
   top: 12px;
