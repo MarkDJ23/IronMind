@@ -402,3 +402,6 @@ FodyWeavers.xsd
 
 # Rulebook PDFs
 *.pdf
+
+# Secrets / local dev config
+appsettings.Development.json
