@@ -50,7 +50,7 @@ export function OraclePanel({ includeDelve }: Props) {
       const res: OracleRollResult = await rollOracle(tableId);
       setResults(prev => [{
         id: nextResultId++,
-        type: 'roll',
+        type: 'roll' as const,
         tableName: res.tableName,
         roll: res.roll,
         result: res.result,
@@ -67,7 +67,7 @@ export function OraclePanel({ includeDelve }: Props) {
       const label = LIKELIHOODS.find(l => l.value === likelihood)?.label ?? likelihood;
       setResults(prev => [{
         id: nextResultId++,
-        type: 'ask',
+        type: 'ask' as const,
         tableName: label,
         roll: res.roll,
         result: res.answer ? 'Yes' : 'No',

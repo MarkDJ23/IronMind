@@ -10,13 +10,23 @@ namespace IronMind.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(AuthService auth, UserRepository userRepo) : ControllerBase
+public class AuthController(AuthService auth, UserRepository userRepo, IConfiguration config) : ControllerBase
 {
+    [HttpGet("config")]
+    [AllowAnonymous]
+    public IActionResult GetConfig()
+    {
+        return Ok(new { registrationOpen = config.GetValue("Registration:Open", false) });
+    }
+
     [HttpPost("register")]
     [AllowAnonymous]
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest req)
     {
+        if (!config.GetValue("Registration:Open", false))
+            return StatusCode(403, new { error = "Registration is currently closed." });
+
         if (string.IsNullOrWhiteSpace(req.Email))
             return BadRequest(new { error = "Email is required." });
         if (string.IsNullOrWhiteSpace(req.Password) || req.Password.Length < 8)

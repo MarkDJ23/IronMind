@@ -405,3 +405,6 @@ FodyWeavers.xsd
 
 # Secrets / local dev config
 appsettings.Development.json
+
+# Published SPA output
+wwwroot/

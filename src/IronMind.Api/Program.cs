@@ -42,9 +42,13 @@ builder.Services.AddScoped<StateParser>();
 builder.Services.AddScoped<ProgressEngine>();
 builder.Services.AddScoped<JournalService>();
 
+var allowedOrigins = builder.Environment.IsDevelopment()
+    ? new[] { "http://localhost:5173", "http://localhost:5174" }
+    : Array.Empty<string>();
+
 builder.Services.AddCors(opts =>
     opts.AddDefaultPolicy(p =>
-        p.WithOrigins("http://localhost:5173", "http://localhost:5174")
+        p.WithOrigins(allowedOrigins)
          .AllowAnyHeader()
          .AllowAnyMethod()));
 
@@ -87,5 +91,12 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();

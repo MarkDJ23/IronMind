@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { login } from '../services/auth';
 import type { AuthResponse } from '../services/auth';
 import './LoginPage.css';
@@ -14,6 +14,14 @@ export function LoginPage({ onLogin, onSignup }: Props) {
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/config')
+      .then(r => r.json())
+      .then(d => setRegistrationOpen(d.registrationOpen))
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -78,9 +86,11 @@ export function LoginPage({ onLogin, onSignup }: Props) {
           </button>
         </form>
 
-        <p className="auth-switch">
-          No account? <button className="auth-link" onClick={onSignup}>Create one</button>
-        </p>
+        {registrationOpen && (
+          <p className="auth-switch">
+            No account? <button className="auth-link" onClick={onSignup}>Create one</button>
+          </p>
+        )}
       </div>
     </div>
   );

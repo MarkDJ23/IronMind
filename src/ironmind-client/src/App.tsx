@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import type {
   ChatMessage, CharacterState, MoveRequiredResponse,
   ProgressTrack, CreateCampaignRequest,
-  StateDiffEvent, MapLabel,
+  StateDiffEvent,
 } from './types/game';
 import {
   fetchState, sendMessage, sendRoll,
@@ -192,7 +192,7 @@ export default function App() {
   const [gameLoading, setGameLoading] = useState(false);
   const [character, setCharacter] = useState<CharacterState>(DEFAULT_CHARACTER);
   const [activeCombat, setActiveCombat] = useState<ProgressTrack | null>(null);
-  const [activeVows, setActiveVows] = useState<ProgressTrack[]>([]);
+  const [, setActiveVows] = useState<ProgressTrack[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState('');
   const [waiting, setWaiting] = useState(false);
@@ -384,7 +384,7 @@ export default function App() {
         onModelDowngrade: () => { setToastMessage('Opus balance empty — using Sonnet'); setToastKey(k => k + 1); },
         onFollowUpMove: (m) => { followUp = m; },
         onDone: resolve,
-        onError: resolve,
+        onError: () => resolve(),
       }, model);
     });
 

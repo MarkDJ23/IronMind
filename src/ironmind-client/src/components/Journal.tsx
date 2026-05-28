@@ -125,7 +125,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const [newType, setNewType] = useState('vow');
   const [newName, setNewName] = useState('');
   const [newRank, setNewRank] = useState('dangerous');
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const xpAvailable = xpEarned - xpSpent;
 
@@ -168,12 +168,6 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     const next = Math.max(0, xpEarned + delta);
     setXpEarned(next);
     patchJournal(campaignId, { experienceEarned: next });
-  };
-
-  const handleXpSpentChange = (delta: number) => {
-    const next = Math.max(0, xpSpent + delta);
-    setXpSpent(next);
-    patchJournal(campaignId, { experienceSpent: next });
   };
 
   const handleAddAsset = (name: string) => {

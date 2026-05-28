@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import type { CampaignSummary } from '../types/game';
 import { fetchCampaigns, deleteCampaign } from '../services/api';
 import './CampaignMenu.css';
