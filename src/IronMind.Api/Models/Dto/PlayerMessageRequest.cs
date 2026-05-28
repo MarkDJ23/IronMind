@@ -50,6 +50,7 @@ public class CharacterStateDto
     public int Supply { get; set; }
     public int Momentum { get; set; }
     public int MomentumMax { get; set; }
+    public int MomentumReset { get; set; }
     public List<string> Conditions { get; set; } = [];
 }
 
@@ -58,6 +59,17 @@ public class MessageDto
     public string Role { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    public RollResultDto? RollResult { get; set; }
+}
+
+public class RollResultDto
+{
+    public int ActionDie { get; set; }
+    public int[] ChallengeDice { get; set; } = [];
+    public int StatValue { get; set; }
+    public int Bonus { get; set; }
+    public string Outcome { get; set; } = string.Empty;
+    public bool IsMatch { get; set; }
 }
 
 public class ProgressTrackDto
@@ -85,6 +97,7 @@ public class JournalResponse
 {
     public string Description { get; set; } = string.Empty;
     public string Inventory { get; set; } = string.Empty;
+    public string Notes { get; set; } = string.Empty;
     public List<CharacterAssetDto> Assets { get; set; } = [];
     public List<BondDto> Bonds { get; set; } = [];
     public int ExperienceEarned { get; set; }
@@ -96,6 +109,7 @@ public class PatchJournalRequest
 {
     public string? Description { get; set; }
     public string? Inventory { get; set; }
+    public string? Notes { get; set; }
     public List<CharacterAssetDto>? Assets { get; set; }
     public List<BondDto>? Bonds { get; set; }
     public int? ExperienceEarned { get; set; }
@@ -155,4 +169,9 @@ public class UsageInfoResponse
 public class AddOpusExchangesRequest
 {
     public int Count { get; set; }
+}
+
+public class TruncateMessagesRequest
+{
+    public int DeleteCount { get; set; }
 }

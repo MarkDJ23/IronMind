@@ -5,6 +5,8 @@
   padding: 8px 16px;
   background: var(--surface);
   border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 101;
 }
 
 .palette-stats {
@@ -53,7 +55,7 @@
   align-items: center;
   justify-content: center;
   align-self: stretch;
-  width: 30px;
+  width: 38px;
   background: var(--surface-raise);
   border: 1px solid var(--border-light);
   border-radius: 5px;
@@ -210,5 +212,10 @@
   color: var(--accent);
   border-color: var(--accent);
   background: var(--accent-bg);
+}
+
+.palette-action-btn.has-conditions {
+  color: var(--red);
+  border-color: var(--red-border);
 }
 

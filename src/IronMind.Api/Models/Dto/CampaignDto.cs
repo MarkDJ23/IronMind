@@ -2,7 +2,7 @@ namespace IronMind.Api.Models.Dto;
 
 public record CampaignSummaryDto(Guid Id, string Name, string CharacterName, DateTime UpdatedAt);
 
-public record PatchCharacterRequest(int? Health, int? Spirit, int? Supply, int? Momentum);
+public record PatchCharacterRequest(int? Health, int? Spirit, int? Supply, int? Momentum, List<string>? Conditions);
 
 public record CreateCampaignRequest(
     string CampaignName,

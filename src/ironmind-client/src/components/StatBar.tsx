@@ -101,14 +101,13 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
   return (
     <div className="statbar">
       <div className="statbar-main">
-        {campaignName && (
-          <div className="statbar-center">
-            <span className="statbar-campaign">{campaignName}</span>
-          </div>
-        )}
+        <div className="statbar-identity" title={campaignName ? `${campaignName} — ${c.name}` : c.name}>
+          {campaignName && <span className="statbar-campaign">{campaignName}</span>}
+          {campaignName && <span className="statbar-sep">—</span>}
+          <span className="statbar-name">{c.name}</span>
+        </div>
 
-        <div className="statbar-half statbar-half-left">
-          <div className="statbar-name">{c.name}</div>
+        <div className="statbar-tracks">
           <div className="statbar-meters">
             <OrbMeter label="Health" value={c.health} max={5}
               onChange={onMeterChange && (v => onMeterChange('health', v))} />
@@ -117,14 +116,11 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
             <OrbMeter label="Supply" value={c.supply} max={5}
               onChange={onMeterChange && (v => onMeterChange('supply', v))} />
           </div>
+          <MomentumTrack value={c.momentum} max={c.momentumMax}
+            onChange={onMomentumChange} />
         </div>
 
-        <div className="statbar-half statbar-half-right">
-          <div className="statbar-momentum">
-            <MomentumTrack value={c.momentum} max={c.momentumMax}
-              onChange={onMomentumChange} />
-          </div>
-          <div className="statbar-actions">
+        <div className="statbar-actions">
           {tokenUsage && (tokenUsage.input + tokenUsage.output) > 0 && (
             <span
               className="statbar-token-chip"
@@ -135,7 +131,6 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
           )}
           {onSettings    && <button className="statbar-btn" onClick={onSettings}    title="Settings"           aria-label="Settings">⚙</button>}
           {onBackToMenu  && <button className="statbar-btn" onClick={onBackToMenu}  title="Back to campaigns"              >← Campaigns</button>}
-          </div>
         </div>
       </div>
 

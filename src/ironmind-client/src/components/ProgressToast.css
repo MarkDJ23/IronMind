@@ -10,7 +10,7 @@
   color: var(--accent);
   font-size: var(--text-sm);
   font-family: monospace;
-  z-index: 200;
+  z-index: 400;
   animation: toast-in 0.2s ease, toast-out 0.3s ease 3.2s forwards;
   white-space: nowrap;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);

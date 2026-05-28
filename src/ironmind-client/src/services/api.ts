@@ -1,4 +1,5 @@
 import type {
+  CharacterState,
   GameStateResponse,
   MoveRequiredResponse,
   RollRequest,
@@ -42,6 +43,7 @@ export type StreamCallbacks = {
   onUsage?: (usage: TokenUsage) => void;
   onFollowUpMove?: (move: MoveRequiredResponse) => void;
   onModelDowngrade?: (model: string) => void;
+  onJournalUpdated?: () => void;
   onDone: () => void;
   onError: (err: string) => void;
 };
@@ -126,17 +128,26 @@ export async function sendRoll(campaignId: string, req: RollRequest, callbacks: 
 
 export async function patchCharacter(
   campaignId: string,
-  patch: { health?: number; spirit?: number; supply?: number; momentum?: number }
-): Promise<void> {
-  await authFetch(`${gameBase(campaignId)}/character`, {
+  patch: { health?: number; spirit?: number; supply?: number; momentum?: number; conditions?: string[] }
+): Promise<CharacterState> {
+  const res = await authFetch(`${gameBase(campaignId)}/character`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
   });
+  return res.json();
 }
 
 export async function resetSession(campaignId: string): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/reset`, { method: 'POST' });
+}
+
+export async function truncateMessages(campaignId: string, deleteCount: number): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/messages/truncate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deleteCount }),
+  });
 }
 
 async function consumeStream(res: Response, callbacks: StreamCallbacks): Promise<void> {
@@ -172,6 +183,8 @@ async function consumeStream(res: Response, callbacks: StreamCallbacks): Promise
         try { callbacks.onFollowUpMove?.(JSON.parse(data)); } catch { /* ignore parse errors */ }
       } else if (eventType === 'modelDowngrade') {
         callbacks.onModelDowngrade?.(data);
+      } else if (eventType === 'journalUpdated') {
+        callbacks.onJournalUpdated?.();
       } else if (eventType === 'done') {
         callbacks.onDone();
       }
@@ -207,6 +220,7 @@ export interface BondEntry {
 export interface JournalData {
   description: string;
   inventory: string;
+  notes: string;
   assets: CharacterAsset[];
   bonds: BondEntry[];
   experienceEarned: number;
@@ -225,6 +239,7 @@ export async function patchJournal(
   patch: {
     description?: string;
     inventory?: string;
+    notes?: string;
     assets?: CharacterAsset[];
     bonds?: BondEntry[];
     experienceEarned?: number;

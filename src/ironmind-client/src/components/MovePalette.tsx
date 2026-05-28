@@ -10,7 +10,7 @@ export type PaletteMove = {
 
 type Category = { id: string; label: string; moves: PaletteMove[] };
 
-const CATEGORIES: Category[] = [
+export const CATEGORIES: Category[] = [
   {
     id: 'adventure', label: 'Adventure',
     moves: [
@@ -76,7 +76,7 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-const DELVE_CATEGORIES: Category[] = [
+export const DELVE_CATEGORIES: Category[] = [
   {
     id: 'delve', label: 'Delve',
     moves: [
@@ -166,7 +166,7 @@ export function MovePalette({ character, disabled, includeDelve, onRollMove, onN
         ))}
         {onJournal && (
           <button className="palette-journal-btn" onClick={onJournal} title="Journal" aria-label="Journal">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="4" y="2" width="12" height="16" rx="1.5" />
               <line x1="4" y1="2" x2="4" y2="18" strokeWidth="2.5" />
               <line x1="8" y1="6" x2="13" y2="6" />

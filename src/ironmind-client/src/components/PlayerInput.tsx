@@ -1,14 +1,30 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './PlayerInput.css';
 
 interface Props {
   disabled: boolean;
   onSubmit: (text: string) => void;
+  editText?: string | null;
+  onEditConsumed?: () => void;
 }
 
-export function PlayerInput({ disabled, onSubmit }: Props) {
+export function PlayerInput({ disabled, onSubmit, editText, onEditConsumed }: Props) {
   const [text, setText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (editText != null) {
+      setText(editText);
+      onEditConsumed?.();
+      requestAnimationFrame(() => {
+        if (textareaRef.current) {
+          textareaRef.current.style.height = 'auto';
+          textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 120) + 'px';
+          textareaRef.current.focus();
+        }
+      });
+    }
+  }, [editText]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {

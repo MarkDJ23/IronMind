@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import type { ChatMessage } from '../types/game';
+import { CATEGORIES, DELVE_CATEGORIES, type PaletteMove } from './MovePalette';
 import './MessageBubble.css';
 
 const OUTCOME_LABELS = {
@@ -7,8 +9,100 @@ const OUTCOME_LABELS = {
   miss: 'Miss',
 };
 
-export function MessageBubble({ message }: { message: ChatMessage }) {
+const STATS = ['edge', 'heart', 'iron', 'shadow', 'wits', 'supply'] as const;
+
+const ALL_MOVES: PaletteMove[] = [...CATEGORIES, ...DELVE_CATEGORIES]
+  .flatMap(c => c.moves);
+
+const MOVE_BY_NAME = new Map<string, PaletteMove>(
+  ALL_MOVES.map(m => [m.name.toLowerCase(), m])
+);
+
+const MOVE_NAMES_SORTED = ALL_MOVES
+  .map(m => m.name)
+  .sort((a, b) => b.length - a.length);
+
+const STAT_PATTERN = `\\+\\s*(${STATS.join('|')})`;
+const MOVE_PATTERN = MOVE_NAMES_SORTED.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const INLINE_RE = new RegExp(`(${MOVE_PATTERN})(?:\\s*${STAT_PATTERN})?`, 'gi');
+const VOW_RE = /<<vow:\s*(.+?)\s*\|\s*(troublesome|dangerous|formidable|extreme|epic)\s*>>/gi;
+const JOURNEY_RE = /<<journey:\s*(.+?)\s*\|\s*(troublesome|dangerous|formidable|extreme|epic)\s*>>/gi;
+
+export type TrackSuggestion = { name: string; rank: string };
+
+type Segment =
+  | { type: 'text'; text: string }
+  | { type: 'move'; text: string; move: PaletteMove; stat: string }
+  | { type: 'vow'; text: string; vow: TrackSuggestion }
+  | { type: 'journey'; text: string; journey: TrackSuggestion };
+
+function parseSegments(line: string): Segment[] {
+  const markers: { start: number; end: number; segment: Segment }[] = [];
+
+  for (const match of line.matchAll(INLINE_RE)) {
+    const moveName = match[1];
+    const statOverride = match[2]?.toLowerCase();
+    const move = MOVE_BY_NAME.get(moveName.toLowerCase());
+    if (move && move.stat !== 'none') {
+      const stat = statOverride && STATS.includes(statOverride as typeof STATS[number])
+        ? statOverride
+        : move.stat;
+      markers.push({ start: match.index!, end: match.index! + match[0].length, segment: { type: 'move', text: match[0], move, stat } });
+    }
+  }
+
+  for (const match of line.matchAll(VOW_RE)) {
+    markers.push({
+      start: match.index!,
+      end: match.index! + match[0].length,
+      segment: { type: 'vow', text: match[0], vow: { name: match[1], rank: match[2].toLowerCase() } },
+    });
+  }
+
+  for (const match of line.matchAll(JOURNEY_RE)) {
+    markers.push({
+      start: match.index!,
+      end: match.index! + match[0].length,
+      segment: { type: 'journey', text: match[0], journey: { name: match[1], rank: match[2].toLowerCase() } },
+    });
+  }
+
+  markers.sort((a, b) => a.start - b.start);
+
+  const segments: Segment[] = [];
+  let lastIndex = 0;
+  for (const m of markers) {
+    if (m.start < lastIndex) continue;
+    if (m.start > lastIndex)
+      segments.push({ type: 'text', text: line.slice(lastIndex, m.start) });
+    segments.push(m.segment);
+    lastIndex = m.end;
+  }
+  if (lastIndex < line.length)
+    segments.push({ type: 'text', text: line.slice(lastIndex) });
+
+  return segments;
+}
+
+interface Props {
+  message: ChatMessage;
+  onMoveClick?: (move: PaletteMove, stat: string) => void;
+  onVowClick?: (suggestion: TrackSuggestion) => void;
+  onJourneyClick?: (suggestion: TrackSuggestion) => void;
+}
+
+export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick }: Props) {
   const { role, content, rollResult } = message;
+
+  const lines = useMemo(() => content.split('\n'), [content]);
+
+  const lastParaStart = useMemo(() => {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].trim() === '') return i + 1;
+    }
+    return 0;
+  }, [lines]);
+
   return (
     <div className={`bubble-wrap ${role}`}>
       {rollResult && (
@@ -20,8 +114,41 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
         </div>
       )}
       <div className={`bubble ${role}`}>
-        {content.split('\n').map((line, i) => (
-          <p key={i}>{line || ' '}</p>
+        {lines.map((line, i) => (
+          <p key={i}>
+            {role === 'assistant' && i >= lastParaStart
+              ? parseSegments(line).map((seg, j) =>
+                  seg.type === 'move' && onMoveClick ? (
+                    <button
+                      key={j}
+                      className="bubble-move-link"
+                      onClick={() => onMoveClick(seg.move, seg.stat)}
+                    >
+                      {seg.text}
+                    </button>
+                  ) : seg.type === 'vow' && onVowClick ? (
+                    <button
+                      key={j}
+                      className="bubble-vow-link"
+                      onClick={() => onVowClick(seg.vow)}
+                    >
+                      ⚔ Swear: {seg.vow.name} ({seg.vow.rank})
+                    </button>
+                  ) : seg.type === 'journey' && onJourneyClick ? (
+                    <button
+                      key={j}
+                      className="bubble-journey-link"
+                      onClick={() => onJourneyClick(seg.journey)}
+                    >
+                      🗺 Journey: {seg.journey.name} ({seg.journey.rank})
+                    </button>
+                  ) : (
+                    <span key={j}>{seg.type === 'vow' || seg.type === 'journey' ? '' : seg.text}</span>
+                  )
+                )
+              : (line || ' ')
+            }
+          </p>
         ))}
       </div>
     </div>

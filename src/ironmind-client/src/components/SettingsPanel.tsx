@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import type { TokenUsage } from '../services/api';
-import { fetchContextMemory, patchContextMemory, fetchUsage, addOpusExchanges, type UsageInfo } from '../services/api';
+import { fetchContextMemory, patchContextMemory } from '../services/api';
 import type { UserInfo } from '../services/auth';
 import { AccountSettings } from './AccountSettings';
 import './SettingsPanel.css';
@@ -38,7 +37,6 @@ interface Props {
   onSizeChange: (s: UiSize) => void;
   model: string;
   onModelChange: (m: string) => void;
-  tokenUsage: TokenUsage;
   campaignId?: string | null;
   authUser?: UserInfo | null;
   onAuthUserUpdate?: (patch: Partial<UserInfo>) => void;
@@ -59,11 +57,6 @@ const MODELS = [
   { id: 'claude-opus-4-7',           label: 'Opus 4.7',   note: 'Premium · Latest' },
 ];
 
-function fmtN(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000)     return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
 
 function ContextMemoryModal({ campaignId, onClose }: { campaignId: string; onClose: () => void }) {
   const [lore, setLore] = useState<string | null>(null);
@@ -164,37 +157,15 @@ function ContextMemoryModal({ campaignId, onClose }: { campaignId: string; onClo
   );
 }
 
-export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenUsage, campaignId, authUser, onAuthUserUpdate, onLogout, onClose }: Props) {
+export function SettingsPanel({ size, onSizeChange, model, onModelChange, campaignId, authUser, onAuthUserUpdate, onLogout, onClose }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [contextMemoryOpen, setContextMemoryOpen] = useState(false);
-  const [usage, setUsage] = useState<UsageInfo | null>(null);
-  const [addingOpus, setAddingOpus] = useState(false);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
   }, [onClose]);
-
-  useEffect(() => {
-    if (!campaignId) return;
-    fetchUsage(campaignId).then(setUsage).catch(() => {});
-  }, [campaignId]);
-
-  const handleAddOpus = useCallback(async (count: number) => {
-    if (!campaignId) return;
-    setAddingOpus(true);
-    try {
-      await addOpusExchanges(campaignId, count);
-      const updated = await fetchUsage(campaignId);
-      setUsage(updated);
-    } catch { /* ignore */ }
-    setAddingOpus(false);
-  }, [campaignId]);
-
-  const isOpusModel = model.includes('opus');
-
-  const totalTokens = tokenUsage.input + tokenUsage.output;
 
   return (
     <div className="settings-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Settings">
@@ -217,14 +188,11 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
               {authUser.displayName && (
                 <div className="settings-account-name">{authUser.displayName}</div>
               )}
-              <div className="settings-account-meta">
-                {authUser.tier === 'free' && (
+              {authUser.tier === 'free' && !authUser.isAdmin && (
+                <div className="settings-account-meta">
                   <span>{authUser.freeExchangesUsed} / 30 free exchanges used</span>
-                )}
-                {authUser.tier === 'storyteller' && (
-                  <span>{authUser.opusExchangesBalance} Opus exchanges remaining</span>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -265,70 +233,13 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
           </div>
         </div>
 
-        {campaignId && usage && (
-          <div className="settings-section">
-            <div className="settings-label">Usage & Billing</div>
-            <div className="settings-usage-grid">
-              <div className="settings-usage-stat">
-                <span className="settings-usage-val">{usage.sonnetExchangesUsed}</span>
-                <span className="settings-usage-key">Sonnet</span>
-              </div>
-              <div className="settings-usage-stat">
-                <span className="settings-usage-val">{usage.opusExchangesUsed}</span>
-                <span className="settings-usage-key">Opus used</span>
-              </div>
-              <div className={`settings-usage-stat${usage.opusBalance === 0 && isOpusModel ? ' warn' : ''}`}>
-                <span className="settings-usage-val">{usage.opusBalance}</span>
-                <span className="settings-usage-key">Opus left</span>
-              </div>
-            </div>
-            {isOpusModel && usage.opusBalance === 0 && (
-              <p className="settings-usage-warn">No Opus exchanges remaining. Requests will use Sonnet.</p>
-            )}
-            <div className="settings-pack-row">
-              <span className="settings-pack-label">Add Opus exchanges:</span>
-              {[50, 100, 200].map(n => (
-                <button
-                  key={n}
-                  className="settings-pack-btn"
-                  onClick={() => handleAddOpus(n)}
-                  disabled={addingOpus}
-                >
-                  +{n}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="settings-section">
-          <div className="settings-label">Session Tokens</div>
-          {totalTokens === 0 ? (
-            <span className="settings-token-empty">No API calls this session</span>
-          ) : (
-            <div className="settings-token-row">
-              <div className="settings-token-chip">
-                <span className="settings-token-chip-label">In</span>
-                <span className="settings-token-chip-val">{fmtN(tokenUsage.input)}</span>
-              </div>
-              <div className="settings-token-chip">
-                <span className="settings-token-chip-label">Out</span>
-                <span className="settings-token-chip-val">{fmtN(tokenUsage.output)}</span>
-              </div>
-              <div className="settings-token-chip settings-token-total">
-                <span className="settings-token-chip-label">Total</span>
-                <span className="settings-token-chip-val">{fmtN(totalTokens)}</span>
-              </div>
-            </div>
+        <div className="settings-account-actions">
+          {authUser && (
+            <button className="settings-account-btn" onClick={() => setAccountOpen(true)}>Account Settings</button>
           )}
-          <div className="settings-account-actions">
-            {authUser && (
-              <button className="settings-account-btn" onClick={() => setAccountOpen(true)}>Account Settings</button>
-            )}
-            {onLogout && (
-              <button className="settings-logout-btn" onClick={onLogout}>Sign Out</button>
-            )}
-          </div>
+          {onLogout && (
+            <button className="settings-logout-btn" onClick={onLogout}>Sign Out</button>
+          )}
         </div>
 
         {campaignId && (
@@ -341,10 +252,6 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, tokenU
             </button>
           </div>
         )}
-
-        <p className="settings-note">
-          Changes apply immediately and are saved for your next visit.
-        </p>
       </div>
 
       {accountOpen && authUser && (

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using IronMind.Api.Models.Domain;
 
 namespace IronMind.Api.Services;
@@ -23,10 +24,17 @@ public class MoveDetector
         foreach (var move in _moves)
         {
             if (move.IsDelve && !includeDelve) continue;
-            if (move.Keywords.Any(kw => lower.Contains(kw)))
+            if (move.Keywords.Any(kw => IsWordMatch(lower, kw)))
                 return move;
         }
         return null;
+    }
+
+    private static bool IsWordMatch(string text, string keyword)
+    {
+        if (keyword.Contains(' '))
+            return text.Contains(keyword);
+        return Regex.IsMatch(text, @$"\b{Regex.Escape(keyword)}\b");
     }
 
     public MoveInfo? GetById(string id) =>

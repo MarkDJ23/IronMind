@@ -1,8 +1,8 @@
 .journal-panel {
   position: fixed;
-  top: 50%;
+  top: 10vh;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   background: var(--surface);
   border: 1px solid var(--border-light);
   border-radius: 10px;

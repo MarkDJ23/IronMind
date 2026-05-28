@@ -42,6 +42,7 @@ public class CharacterState
 
     public string? Inventory { get; set; }
     public string? Description { get; set; }
+    public string? Notes { get; set; }
 
     public int GetStat(string statName) => statName.ToLower() switch
     {
@@ -67,27 +68,39 @@ public class CharacterState
         }
     }
 
+    private static readonly HashSet<string> AllDebilities = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "wounded", "shaken", "unprepared",
+        "encumbered", "maimed",
+        "cursed", "tormented", "corrupted"
+    };
+
     public void ApplyCondition(string? add, string? remove)
     {
         if (!string.IsNullOrWhiteSpace(remove))
             Conditions.Remove(remove);
         if (!string.IsNullOrWhiteSpace(add) && !Conditions.Contains(add))
-        {
             Conditions.Add(add);
-            ApplyConditionEffects(add);
-        }
+        RecalcMomentumLimits();
     }
 
-    private void ApplyConditionEffects(string condition)
+    public void SetConditions(List<string> conditions)
     {
-        switch (condition.ToLower())
+        Conditions = conditions;
+        RecalcMomentumLimits();
+    }
+
+    private void RecalcMomentumLimits()
+    {
+        var debilityCount = Conditions.Count(c => AllDebilities.Contains(c));
+        MomentumMax = 10 - debilityCount;
+        MomentumReset = debilityCount switch
         {
-            case "wounded":
-            case "unprepared":
-            case "shaken":
-                MomentumMax = Math.Max(0, MomentumMax - 1);
-                MomentumReset = Math.Max(0, MomentumReset - 1);
-                break;
-        }
+            0 => 2,
+            1 => 1,
+            _ => 0
+        };
+        if (Momentum > MomentumMax)
+            Momentum = MomentumMax;
     }
 }

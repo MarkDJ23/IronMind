@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useTextBuffer } from './hooks/useTextBuffer';
 import type {
   ChatMessage, CharacterState, MoveRequiredResponse,
   ProgressTrack, CreateCampaignRequest,
@@ -6,7 +7,7 @@ import type {
 } from './types/game';
 import {
   fetchState, sendMessage, sendRoll,
-  createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal,
+  createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
   type StreamCallbacks, type TokenUsage, type JournalTrack,
 } from './services/api';
 import { refreshTokens, logout as authLogout } from './services/auth';
@@ -25,6 +26,7 @@ import { SignupPage } from './components/SignupPage';
 import { SettingsPanel, loadUiSize, applyUiSize, loadModel, saveModel, type UiSize } from './components/SettingsPanel';
 import { Journal } from './components/Journal';
 import { OocPanel } from './components/OocPanel';
+import { StatusPanel } from './components/StatusPanel';
 import { OraclePanel } from './components/OraclePanel';
 import { IronlandsMap } from './components/IronlandsMap';
 import { AdminPanel } from './components/AdminPanel';
@@ -50,7 +52,7 @@ const DEFAULT_CHARACTER: CharacterState = {
   name: '',
   edge: 2, heart: 1, iron: 3, shadow: 1, wits: 2,
   health: 5, spirit: 5, supply: 5,
-  momentum: 2, momentumMax: 10,
+  momentum: 2, momentumMax: 10, momentumReset: 2,
   conditions: [],
 };
 
@@ -195,8 +197,10 @@ export default function App() {
   const [activeCombat, setActiveCombat] = useState<ProgressTrack | null>(null);
   const [, setActiveVows] = useState<ProgressTrack[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [streaming, setStreaming] = useState('');
+  const textBuffer = useTextBuffer();
+  const streaming = textBuffer.displayed;
   const [waiting, setWaiting] = useState(false);
+  const [editText, setEditText] = useState<string | null>(null);
   const [pendingMove, setPendingMove] = useState<MoveRequiredResponse | null>(null);
   const [rollInit, setRollInit] = useState<RollInitData | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -206,12 +210,16 @@ export default function App() {
   const [activeJourney, setActiveJourney] = useState<ProgressTrack | null>(null);
   const [currentLocation, setCurrentLocation] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
+  const [journeySuggestion, setJourneySuggestion] = useState<{ name: string; rank: string } | null>(null);
   const [progressPos, setProgressPos] = useState<{ x: number; y: number } | null>(null);
   const [oraclePos, setOraclePos] = useState<{ x: number; y: number } | null>(null);
   const [oocPos, setOocPos] = useState<{ x: number; y: number } | null>(null);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [statusPos, setStatusPos] = useState<{ x: number; y: number } | null>(null);
   const progressBtnRef = useRef<HTMLButtonElement>(null);
   const oracleBtnRef = useRef<HTMLButtonElement>(null);
   const oocBtnRef = useRef<HTMLButtonElement>(null);
+  const statusBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     refreshTokens()
@@ -247,6 +255,16 @@ export default function App() {
       setActiveVows(state.activeVows ?? []);
       setCurrentLocation(state.currentLocation);
       setIncludeDelve(state.includeDelve ?? false);
+      if (state.messages?.length) {
+        setMessages(state.messages.map(m => ({
+          id: makeId(),
+          role: m.role,
+          content: m.role === 'assistant'
+            ? m.content.replace(/\n?```json[\s\S]*?```\s*/g, '').trim()
+            : m.content,
+          rollResult: m.rollResult,
+        })));
+      }
     }).catch(() => {});
     const ids = getPinnedIds(campaignId);
     const journalPromise = ids.length > 0
@@ -261,7 +279,7 @@ export default function App() {
     setCampaignId(id);
     setCampaignName(name);
     setMessages([]);
-    setStreaming('');
+    textBuffer.reset();
     setWaiting(false);
     setPendingMove(null); setRollInit(null);
     setActiveCombat(null);
@@ -286,7 +304,8 @@ export default function App() {
   }
 
   const finalizeAssistantMessage = (content: string) => {
-    setStreaming('');
+    textBuffer.flush();
+    textBuffer.reset();
     const prose = content.replace(/\n?```json[\s\S]*?```\s*/g, '').trim();
     if (!prose) return;
     setMessages(prev => [...prev, { id: makeId(), role: 'assistant', content: prose }]);
@@ -303,7 +322,7 @@ export default function App() {
       onText: (chunk) => {
         acc += chunk;
         const jsonStart = acc.indexOf('\n```json');
-        setStreaming(jsonStart >= 0 ? acc.slice(0, jsonStart) : acc);
+        textBuffer.push(jsonStart >= 0 ? acc.slice(0, jsonStart) : acc);
       },
       onState: (state: StateDiffEvent) => {
         setCharacter(state.character);
@@ -318,6 +337,7 @@ export default function App() {
       },
       onUsage: (u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output })),
       onModelDowngrade: () => { setToastMessage('Opus balance empty — using Sonnet'); setToastKey(k => k + 1); },
+      onJournalUpdated: () => { setToastMessage('Context memory updated'); setToastKey(k => k + 1); },
       onDone: () => { finalizeAssistantMessage(acc); setWaiting(false); },
       onError: () => { finalizeAssistantMessage(acc || 'Connection error — is the API server running?'); setWaiting(false); },
     };
@@ -368,7 +388,7 @@ export default function App() {
         onText: (chunk) => {
           acc += chunk;
           const jsonStart = acc.indexOf('\n```json');
-          setStreaming(jsonStart >= 0 ? acc.slice(0, jsonStart) : acc);
+          textBuffer.push(jsonStart >= 0 ? acc.slice(0, jsonStart) : acc);
         },
         onState: (state: StateDiffEvent) => {
           setCharacter(state.character);
@@ -383,6 +403,7 @@ export default function App() {
         },
         onUsage: (u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output })),
         onModelDowngrade: () => { setToastMessage('Opus balance empty — using Sonnet'); setToastKey(k => k + 1); },
+        onJournalUpdated: () => { setToastMessage('Context memory updated'); setToastKey(k => k + 1); },
         onFollowUpMove: (m) => { followUp = m; },
         onDone: resolve,
         onError: () => resolve(),
@@ -407,6 +428,36 @@ export default function App() {
     });
   }, []);
 
+  const handleInlineMoveClick = useCallback((move: PaletteMove, stat: string) => {
+    const stats: Record<string, number> = {
+      edge: character.edge, heart: character.heart, iron: character.iron,
+      shadow: character.shadow, wits: character.wits, supply: character.supply,
+    };
+    const statValue = stat === 'any' ? 2 : (stats[stat] ?? 2);
+    handlePaletteRollMove(move, statValue);
+  }, [character, handlePaletteRollMove]);
+
+  const handleInlineVowClick = useCallback(async (suggestion: { name: string; rank: string }) => {
+    if (!campaignId) return;
+    const track = await createProgressTrack(campaignId, { type: 'vow', name: suggestion.name, rank: suggestion.rank });
+    setActiveVows(prev => [...prev, { id: track.id, name: track.name, rank: track.rank, progress: track.progress, type: 'vow' }]);
+    setToastMessage(`Vow sworn: ${suggestion.name}`);
+    setToastKey(k => k + 1);
+    setPendingMove({
+      moveId: 'swear_an_iron_vow',
+      moveName: 'Swear an Iron Vow',
+      trigger: 'When you swear upon iron to complete a quest, roll +heart.',
+      stat: 'heart',
+      statValue: character.heart,
+      pendingContent: `Swear an Iron Vow: ${suggestion.name} (${suggestion.rank})`,
+    });
+  }, [campaignId, character.heart]);
+
+  const handleInlineJourneyClick = useCallback((suggestion: { name: string; rank: string }) => {
+    setJourneySuggestion(suggestion);
+    setMapOpen(true);
+  }, []);
+
   const handleMeterChange = useCallback((meter: 'health' | 'spirit' | 'supply', value: number) => {
     if (!campaignId) return;
     setCharacter(prev => ({ ...prev, [meter]: value }));
@@ -417,6 +468,27 @@ export default function App() {
     if (!campaignId) return;
     setCharacter(prev => ({ ...prev, momentum: value }));
     patchCharacter(campaignId, { momentum: value });
+  }, [campaignId]);
+
+  const handleEditMessage = useCallback((text: string, messageIndex: number) => {
+    if (!campaignId) return;
+    const deleteCount = messages.length - messageIndex;
+    setMessages(prev => prev.slice(0, messageIndex));
+    truncateMessages(campaignId, deleteCount);
+    setEditText(text);
+  }, [campaignId, messages.length]);
+
+  const handleConditionsChange = useCallback((conditions: string[]) => {
+    if (!campaignId) return;
+    setCharacter(prev => ({ ...prev, conditions }));
+    patchCharacter(campaignId, { conditions }).then(updated => {
+      setCharacter(prev => ({
+        ...prev,
+        momentumMax: updated.momentumMax,
+        momentumReset: updated.momentumReset,
+        momentum: updated.momentum,
+      }));
+    });
   }, [campaignId]);
 
   const handlePin = useCallback((track: JournalTrack) => {
@@ -484,7 +556,7 @@ export default function App() {
           onAdmin={() => setView('admin')}
         />
         {settingsOpen && (
-          <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
+          <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
         )}
       </>
     );
@@ -508,8 +580,8 @@ export default function App() {
     return <div className="app app-loading"><p style={{ color: 'var(--text-muted)' }}>Loading campaign...</p></div>;
   }
 
-  const paletteDisabled = waiting || pendingMove != null;
-  const inputDisabled = waiting || pendingMove != null;
+  const paletteDisabled = waiting;
+  const inputDisabled = waiting;
   const characterStats: Record<string, number> = {
     edge: character.edge, heart: character.heart, iron: character.iron,
     shadow: character.shadow, wits: character.wits, supply: character.supply,
@@ -533,13 +605,17 @@ export default function App() {
           <ChatFeed
             messages={messages}
             streamingText={streaming}
+            onEditMessage={(text, index) => handleEditMessage(text, index)}
+            onMoveClick={handleInlineMoveClick}
+            onVowClick={handleInlineVowClick}
+            onJourneyClick={handleInlineJourneyClick}
             rollCard={pendingMove && rollInit && !waiting ? (
               <InlineRollCard
                 move={pendingMove}
                 init={rollInit}
                 momentum={character.momentum}
                 onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
-                onBurnMomentum={() => handleMomentumChange(2)}
+                onBurnMomentum={() => handleMomentumChange(character.momentumReset)}
                 onDismiss={() => { setPendingMove(null); setRollInit(null); }}
               />
             ) : undefined}
@@ -574,6 +650,13 @@ export default function App() {
                   Progress{pinnedTracks.length > 0 ? ` (${pinnedTracks.length})` : ''}
                 </button>
                 <button
+                  ref={statusBtnRef}
+                  className={`palette-action-btn${statusOpen ? ' active' : ''}${character.conditions.length > 0 ? ' has-conditions' : ''}`}
+                  onClick={() => { setStatusOpen(!statusOpen); setStatusPos(null); }}
+                >
+                  Status{character.conditions.length > 0 ? ` (${character.conditions.length})` : ''}
+                </button>
+                <button
                   ref={oocBtnRef}
                   className={`palette-action-btn${oocOpen ? ' active' : ''}`}
                   onClick={() => { setOocOpen(!oocOpen); setOocPos(null); }}
@@ -583,7 +666,7 @@ export default function App() {
               </>
             ) : undefined}
           />
-          <PlayerInput disabled={inputDisabled} onSubmit={handlePlayerMessage} />
+          <PlayerInput disabled={inputDisabled} onSubmit={handlePlayerMessage} editText={editText} onEditConsumed={() => setEditText(null)} />
         </div>
       </div>
 
@@ -636,7 +719,8 @@ export default function App() {
           currentLocation={currentLocation}
           activeJourney={activeJourney}
           campaignId={campaignId}
-          onClose={() => setMapOpen(false)}
+          journeySuggestion={journeySuggestion}
+          onClose={() => { setMapOpen(false); setJourneySuggestion(null); }}
           onCreateJourney={handleCreateJourney}
           onClearJourney={handleClearJourney}
         />
@@ -676,8 +760,24 @@ export default function App() {
         </DraggablePanel>
       )}
 
+      {statusOpen && campaignId && (
+        <DraggablePanel
+          title="Status"
+          width={300}
+          pos={statusPos}
+          anchorRef={statusBtnRef}
+          onMove={setStatusPos}
+          onClose={() => setStatusOpen(false)}
+        >
+          <StatusPanel
+            character={character}
+            onConditionsChange={handleConditionsChange}
+          />
+        </DraggablePanel>
+      )}
+
       {settingsOpen && (
-        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} tokenUsage={tokenUsage} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
+        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
       )}
     </div>
   );

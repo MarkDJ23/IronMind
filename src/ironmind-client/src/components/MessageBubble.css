@@ -49,3 +49,48 @@
 
 .roll-outcome { font-weight: 700; font-size: var(--text-sm); }
 .roll-dice    { font-family: monospace; color: inherit; opacity: 0.85; }
+
+
+/* ── Inline move links ─────────────────────────────────────── */
+.bubble-move-link {
+  all: unset;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-dim);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s;
+}
+
+.bubble-move-link:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* ── Inline vow/journey suggestion links ──────────────────── */
+.bubble-vow-link,
+.bubble-journey-link {
+  all: unset;
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.bubble-vow-link {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-dim);
+  color: var(--accent);
+}
+
+.bubble-journey-link {
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  color: var(--green);
+}
+
+.bubble-vow-link:hover,
+.bubble-journey-link:hover { opacity: 0.8; }

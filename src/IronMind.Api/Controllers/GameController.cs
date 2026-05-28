@@ -54,21 +54,6 @@ public class GameController(
             return StatusCode(402, new { error = eval.DenialReason });
 
         var session = await repo.LoadSessionAsync(campaignId);
-        var detected = moveDetector.Detect(req.Content, session.IncludeDelve);
-
-        if (detected != null)
-        {
-            var statValue = detected.Stat == "any" ? 2 : session.Character.GetStat(detected.Stat);
-            return Ok(new MoveRequiredResponse
-            {
-                MoveId = detected.Id,
-                MoveName = detected.Name,
-                Trigger = detected.Trigger,
-                Stat = detected.Stat,
-                StatValue = statValue,
-                PendingContent = req.Content
-            });
-        }
 
         return await StreamClaudeResponse(campaignId, userId, session, req.Content, null, eval, ct);
     }
@@ -110,6 +95,7 @@ public class GameController(
         if (req.Health.HasValue)   c.Health   = Math.Clamp(req.Health.Value,   0, 5);
         if (req.Spirit.HasValue)   c.Spirit   = Math.Clamp(req.Spirit.Value,   0, 5);
         if (req.Supply.HasValue)   c.Supply   = Math.Clamp(req.Supply.Value,   0, 5);
+        if (req.Conditions != null) c.SetConditions(req.Conditions);
         if (req.Momentum.HasValue) c.Momentum = Math.Clamp(req.Momentum.Value, -6, c.MomentumMax);
         await repo.SaveCharacterAsync(campaignId, c);
         return Ok(ToCharacterDto(c));
@@ -134,6 +120,7 @@ public class GameController(
         {
             Description = session.Character.Description ?? "",
             Inventory = session.Character.Inventory ?? "",
+            Notes = session.Character.Notes ?? "",
             Assets = session.Character.Assets.Select(a => new CharacterAssetDto
             {
                 Name = a.Name,
@@ -157,6 +144,7 @@ public class GameController(
         var session = await repo.LoadSessionAsync(campaignId);
         if (req.Description != null) session.Character.Description = req.Description;
         if (req.Inventory != null) session.Character.Inventory = req.Inventory;
+        if (req.Notes != null) session.Character.Notes = req.Notes;
         if (req.Assets != null)
             session.Character.Assets = req.Assets.Select(a => new CharacterAsset
             {
@@ -402,6 +390,15 @@ public class GameController(
         return Ok();
     }
 
+    [HttpPost("messages/truncate")]
+    public async Task<IActionResult> TruncateMessages(Guid campaignId, [FromBody] TruncateMessagesRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        if (req.DeleteCount <= 0) return BadRequest("deleteCount must be positive");
+        await repo.DeleteNewestMessagesAsync(campaignId, req.DeleteCount);
+        return Ok();
+    }
+
     private async Task<IActionResult> StreamClaudeResponse(
         Guid campaignId, Guid userId, GameSession session, string playerContent, RollResult? rollResult, ExchangeEvaluation eval, CancellationToken ct)
     {
@@ -515,10 +512,13 @@ public class GameController(
             }
         }
 
-        await WriteEvent("done", "", ct);
-
         if (stateBlock?.NarrativeFlags?.SceneEnd == true)
+        {
+            await WriteEvent("journalUpdated", "", ct);
             FireJournalUpdate(campaignId, session);
+        }
+
+        await WriteEvent("done", "", ct);
 
         return new EmptyResult();
     }
@@ -579,7 +579,16 @@ public class GameController(
         {
             Role = m.Role,
             Content = m.Content,
-            CreatedAt = m.CreatedAt
+            CreatedAt = m.CreatedAt,
+            RollResult = m.RollResult != null ? new RollResultDto
+            {
+                ActionDie = m.RollResult.ActionDie,
+                ChallengeDice = m.RollResult.ChallengeDice,
+                StatValue = m.RollResult.StatValue,
+                Bonus = m.RollResult.Bonus,
+                Outcome = m.RollResult.Outcome,
+                IsMatch = m.RollResult.IsMatch
+            } : null
         }).ToList(),
         ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
         ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
@@ -593,7 +602,7 @@ public class GameController(
         Name = c.Name,
         Edge = c.Edge, Heart = c.Heart, Iron = c.Iron, Shadow = c.Shadow, Wits = c.Wits,
         Health = c.Health, Spirit = c.Spirit, Supply = c.Supply,
-        Momentum = c.Momentum, MomentumMax = c.MomentumMax,
+        Momentum = c.Momentum, MomentumMax = c.MomentumMax, MomentumReset = c.MomentumReset,
         Conditions = c.Conditions
     };
 

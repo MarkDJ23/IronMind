@@ -32,3 +32,30 @@
   font-size: var(--text-sm);
   vertical-align: middle;
 }
+
+/* ── Edit action row below bubbles ─────────────────────────── */
+.bubble-action-row {
+  display: flex;
+  margin-top: -14px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+
+.bubble-action-row.user { justify-content: flex-end; }
+
+.bubble-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: color 0.15s;
+}
+
+.bubble-action-btn:hover { color: var(--text); }

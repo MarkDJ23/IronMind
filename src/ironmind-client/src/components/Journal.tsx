@@ -294,6 +294,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   }, [pos]);
   const [description, setDescription] = useState('');
   const [inventory, setInventory] = useState('');
+  const [notes, setNotes] = useState('');
   const [assets, setAssets] = useState<CharacterAsset[]>([]);
   const [xpEarned, setXpEarned] = useState(0);
   const [xpSpent, setXpSpent] = useState(0);
@@ -313,6 +314,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
       setData(d);
       setDescription(d.description);
       setInventory(d.inventory);
+      setNotes(d.notes);
       setAssets(d.assets);
       setBonds(d.bonds);
       setXpEarned(d.experienceEarned);
@@ -341,6 +343,11 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const handleInvChange = (val: string) => {
     setInventory(val);
     debounceSave({ inventory: val });
+  };
+
+  const handleNotesChange = (val: string) => {
+    setNotes(val);
+    debounceSave({ notes: val });
   };
 
   const handleXpEarnedChange = (delta: number) => {
@@ -501,6 +508,14 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 value={inventory}
                 onChange={e => handleInvChange(e.target.value)}
                 placeholder="Track your gear, supplies, and notable items..."
+                rows={4}
+              />
+              <label className="journal-field-label">Notes</label>
+              <textarea
+                className="journal-textarea journal-textarea--short"
+                value={notes}
+                onChange={e => handleNotesChange(e.target.value)}
+                placeholder="Personal notes, session reminders..."
                 rows={4}
               />
             </div>

@@ -10,52 +10,39 @@
 
 /* ── Main row ───────────────────────────────────────────────── */
 .statbar-main {
-  position: relative;
   display: flex;
   align-items: center;
+  gap: 20px;
 }
 
-.statbar-half {
-  flex: 1;
-  display: grid;
+.statbar-identity {
+  display: flex;
   align-items: center;
+  gap: 6px;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 220px;
+  overflow: hidden;
 }
 
-.statbar-half-left {
-  grid-template-columns: auto 1fr;
-}
-
-.statbar-half-right {
-  grid-template-columns: 1fr auto;
+.statbar-tracks {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
 }
 
 .statbar-meters {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 16px;
-  padding-right: 60px;
-}
-
-.statbar-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.statbar-momentum {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 60px;
 }
 
 .statbar-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .statbar-name {
@@ -63,7 +50,8 @@
   font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
-  padding-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .statbar-campaign {
@@ -71,6 +59,13 @@
   font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statbar-sep {
+  color: var(--text-dim);
+  font-size: var(--text-base);
 }
 
 /* ── Inline action buttons ──────────────────────────────────── */
@@ -116,6 +111,8 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   white-space: nowrap;
+  position: relative;
+  top: 2px;
 }
 
 .orb-zero-btn {

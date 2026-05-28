@@ -92,12 +92,13 @@ interface Props {
   currentLocation: string | null;
   activeJourney: ProgressTrack | null;
   campaignId: string;
+  journeySuggestion?: { name: string; rank: string } | null;
   onClose: () => void;
   onCreateJourney?: (track: JournalTrack, route: JourneyRoute) => void;
   onClearJourney?: () => void;
 }
 
-export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClose, onCreateJourney, onClearJourney }: Props) {
+export function IronlandsMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney }: Props) {
   const [showLabels, setShowLabels] = useState(true);
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
@@ -105,7 +106,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
   const [panning, setPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
 
-  const [tool, setTool] = useState<Tool>('none');
+  const [tool, setTool] = useState<Tool>(() => journeySuggestion ? 'add' : 'none');
   const [labels, setLabels] = useState<MapLabel[]>(() => loadLabels(campaignId));
   const [addingAt, setAddingAt] = useState<{ x: number; y: number } | null>(null);
   const [addText, setAddText] = useState('');
@@ -116,6 +117,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
   const [journeyRoute, setJourneyRoute] = useState<JourneyRoute | null>(() => loadRoute(campaignId));
   const [playerLabelId, setPlayerLabelId] = useState<string | null>(() => loadPlayerLabel(campaignId));
 
+  const [pendingRemove, setPendingRemove] = useState<string | null>(null);
   const [pendingRoute, setPendingRoute] = useState<{ fromId: string; toId: string } | null>(null);
   const [journeyRank, setJourneyRank] = useState<string>('dangerous');
   const [journeyName, setJourneyName] = useState('');
@@ -226,13 +228,13 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
       const pos = clientToPercent(e.clientX, e.clientY);
       if (pos) {
         setAddingAt(pos);
-        setAddText('');
+        setAddText(journeySuggestion ? journeySuggestion.name : '');
       }
     }
     if (tool === 'none') {
       setSelectedLabel(null);
     }
-  }, [tool, clientToPercent]);
+  }, [tool, clientToPercent, journeySuggestion]);
 
   const handleAddConfirm = useCallback(() => {
     if (!addingAt || !addText.trim()) return;
@@ -242,37 +244,38 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
       x: addingAt.x,
       y: addingAt.y,
     };
-    updateLabels([...labels, newLabel]);
+    const updated = [...labels, newLabel];
+    updateLabels(updated);
     setAddingAt(null);
     setAddText('');
-  }, [addingAt, addText, labels, updateLabels]);
+
+    if (journeySuggestion && playerLabelId) {
+      const from = updated.find(l => l.id === playerLabelId);
+      if (from) {
+        setPendingRoute({ fromId: playerLabelId, toId: newLabel.id });
+        setJourneyName(`Journey to ${newLabel.text}`);
+        setJourneyRank(journeySuggestion.rank);
+        setTool('none');
+      }
+    }
+  }, [addingAt, addText, labels, updateLabels, journeySuggestion, playerLabelId]);
 
   const handleLabelClick = useCallback((labelId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (tool === 'remove') {
-      const removing = labelId;
-      updateLabels(labels.filter(l => l.id !== removing));
-      if (journeyRoute && (journeyRoute.fromId === removing || journeyRoute.toId === removing)) {
-        setJourneyRoute(null);
-        saveRoute(campaignId, null);
-      }
-      return;
-    }
     if (tool === 'none') {
       if (!selectedLabel) {
         setSelectedLabel(labelId);
       } else if (selectedLabel === labelId) {
         setSelectedLabel(null);
       } else {
-        const from = labels.find(l => l.id === selectedLabel);
         const to = labels.find(l => l.id === labelId);
         setPendingRoute({ fromId: selectedLabel, toId: labelId });
-        setJourneyName(from && to ? `Journey to ${to.text}` : '');
+        setJourneyName(to ? `Journey to ${to.text}` : '');
         setJourneyRank('dangerous');
         setSelectedLabel(null);
       }
     }
-  }, [tool, labels, updateLabels, selectedLabel, journeyRoute, campaignId]);
+  }, [tool, labels, selectedLabel]);
 
   const handleLabelPointerDown = useCallback((labelId: string, e: React.PointerEvent) => {
     e.stopPropagation();
@@ -334,6 +337,21 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
     setPendingRoute(null);
   }, []);
 
+  const handleRemoveConfirm = useCallback(() => {
+    if (!pendingRemove) return;
+    updateLabels(labels.filter(l => l.id !== pendingRemove));
+    if (journeyRoute && (journeyRoute.fromId === pendingRemove || journeyRoute.toId === pendingRemove)) {
+      setJourneyRoute(null);
+      saveRoute(campaignId, null);
+    }
+    if (playerLabelId === pendingRemove) {
+      setPlayerLabelId(null);
+      savePlayerLabel(campaignId, null);
+    }
+    setSelectedLabel(null);
+    setPendingRemove(null);
+  }, [pendingRemove, labels, updateLabels, journeyRoute, campaignId, playerLabelId]);
+
   const handleZoomIn = () => {
     const container = containerRef.current;
     if (!container) return;
@@ -372,7 +390,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
   const pendingFrom = pendingRoute ? labels.find(l => l.id === pendingRoute.fromId) : null;
   const pendingTo = pendingRoute ? labels.find(l => l.id === pendingRoute.toId) : null;
 
-  const toolCursor = tool === 'add' ? 'crosshair' : tool === 'remove' ? 'pointer' : tool === 'move' ? 'grab' : panning ? 'grabbing' : 'grab';
+  const toolCursor = tool === 'add' ? 'crosshair' : tool === 'move' ? 'grab' : panning ? 'grabbing' : 'grab';
 
   return (
     <div className="map-overlay" role="dialog" aria-modal="true" aria-label="Ironlands Map" onClick={onClose}>
@@ -407,15 +425,16 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
               </div>
               <div className="map-tool-wrap">
                 <button
-                  className={`map-tool-btn${tool === 'remove' ? ' active' : ''}`}
-                  onClick={() => setTool(t => t === 'remove' ? 'none' : 'remove')}
+                  className="map-tool-btn"
+                  disabled={!selectedLabel}
+                  onClick={() => { if (selectedLabel) setPendingRemove(selectedLabel); }}
                 >
                   <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                     <line x1="4" y1="4" x2="12" y2="12" />
                     <line x1="12" y1="4" x2="4" y2="12" />
                   </svg>
                 </button>
-                <span className="map-tool-tooltip">Remove Label</span>
+                <span className="map-tool-tooltip">Remove</span>
               </div>
             </div>
             <div className="map-divider" />
@@ -502,7 +521,6 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
                   key={label.id}
                   className={
                     `map-label`
-                    + (tool === 'remove' ? ' removable' : '')
                     + (tool === 'move' ? ' movable' : '')
                     + (isSelected ? ' selected' : '')
                     + (isFrom ? ' journey-from' : '')
@@ -533,6 +551,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
                 style={{
                   left: `${addingAt.x}%`,
                   top: `${addingAt.y}%`,
+                  transform: `translate(-50%, -50%) scale(${Math.max(1, 1 / scale)})`,
                 }}
                 onClick={e => e.stopPropagation()}
               >
@@ -591,6 +610,33 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, onClo
             <button className="map-journey-clear" onClick={handleClearRoute} title="Clear journey route">Clear</button>
           </div>
         )}
+
+        {pendingRemove && (() => {
+          const removeLabel = labels.find(l => l.id === pendingRemove);
+          return (
+            <div className="journey-modal-backdrop" onClick={() => setPendingRemove(null)}>
+              <div className="journey-modal" onClick={e => e.stopPropagation()} style={{ width: 340 }}>
+                <div className="journey-modal-header">
+                  <div className="journey-modal-title">Remove Location</div>
+                  <div className="journey-modal-route">
+                    Delete '{removeLabel?.text}'?
+                  </div>
+                </div>
+                <div className="journey-modal-divider" />
+                <div className="journey-modal-actions">
+                  <button className="journey-modal-cancel" onClick={() => setPendingRemove(null)}>Cancel</button>
+                  <button
+                    className="journey-modal-confirm"
+                    onClick={handleRemoveConfirm}
+                    style={{ background: 'var(--red)', borderColor: 'var(--red)' }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {pendingRoute && pendingFrom && pendingTo && (
           <div className="journey-modal-backdrop" onClick={handleJourneyCancel}>

@@ -103,6 +103,19 @@ public class GameRepository(IConfiguration config)
             });
     }
 
+    public async Task DeleteNewestMessagesAsync(Guid campaignId, int count)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            @"DELETE FROM Messages WHERE Id IN (
+                SELECT Id FROM Messages
+                WHERE CampaignId = @id AND IsOoc = FALSE
+                ORDER BY CreatedAt DESC
+                LIMIT @count
+              )",
+            new { id = campaignId, count });
+    }
+
     public async Task<List<Message>> LoadOocMessagesAsync(Guid campaignId)
     {
         using var db = Open();
@@ -122,7 +135,7 @@ public class GameRepository(IConfiguration config)
                 Momentum = @Momentum, MomentumMax = @MomentumMax, MomentumReset = @MomentumReset,
                 Conditions = @Conditions, Assets = @Assets, Bonds = @Bonds,
                 ExperienceEarned = @ExperienceEarned, ExperienceSpent = @ExperienceSpent,
-                Inventory = @Inventory, Description = @Description
+                Inventory = @Inventory, Description = @Description, Notes = @Notes
               WHERE CampaignId = @CampaignId",
             new
             {
@@ -131,7 +144,7 @@ public class GameRepository(IConfiguration config)
                 Assets = JsonSerializer.Serialize(c.Assets),
                 Bonds = JsonSerializer.Serialize(c.Bonds),
                 c.ExperienceEarned, c.ExperienceSpent,
-                c.Inventory, c.Description,
+                c.Inventory, c.Description, c.Notes,
                 CampaignId = campaignId
             });
     }
@@ -295,7 +308,8 @@ public class GameRepository(IConfiguration config)
         ExperienceEarned = r.ExperienceEarned,
         ExperienceSpent = r.ExperienceSpent,
         Inventory = r.Inventory,
-        Description = r.Description
+        Description = r.Description,
+        Notes = r.Notes
     };
 
     private static List<CharacterAsset> DeserializeAssets(string? json)
@@ -343,7 +357,7 @@ public class GameRepository(IConfiguration config)
         int Health, int Spirit, int Supply, int Momentum, int MomentumMax, int MomentumReset,
         string? Assets, string? Conditions,
         int ExperienceEarned, int ExperienceSpent,
-        string? Inventory, string? Description, string? Bonds);
+        string? Inventory, string? Description, string? Bonds, string? Notes);
 
     private record MessageRow(
         Guid Id, string Role, string Content,

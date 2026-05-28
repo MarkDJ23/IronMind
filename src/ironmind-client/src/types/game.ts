@@ -10,6 +10,7 @@ export interface CharacterState {
   supply: number;
   momentum: number;
   momentumMax: number;
+  momentumReset: number;
   conditions: string[];
 }
 
@@ -35,6 +36,7 @@ export interface MessageDto {
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
+  rollResult?: RollResult;
 }
 
 export interface MoveRequiredResponse {
