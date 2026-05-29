@@ -11,7 +11,7 @@ public class UserRepository(IConfiguration config)
         new NpgsqlConnection(config.GetConnectionString("Default"));
 
     private const string SafeColumns =
-        "Id, Email, DisplayName, Tier, IsAdmin, FreeExchangesUsed, OpusExchangesBalance, MonthlyResetAt, CreatedAt";
+        "Id, Email, DisplayName, Tier, IsAdmin, FreeExchangesUsed, FreeExchangeResetAt, FreeEditsUsed, FreeEditResetAt, OpusExchangesBalance, MonthlyResetAt, CreatedAt";
 
     private const string AuthColumns =
         SafeColumns + ", PasswordHash, RefreshToken, RefreshTokenExpiry";
@@ -71,11 +71,37 @@ public class UserRepository(IConfiguration config)
             new { userId });
     }
 
+    public async Task ResetDailyExchangesIfNeededAsync(Guid userId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            @"UPDATE Users SET FreeExchangesUsed = 0, FreeExchangeResetAt = NOW()
+              WHERE Id = @userId AND (FreeExchangeResetAt IS NULL OR FreeExchangeResetAt < NOW() - INTERVAL '1 day')",
+            new { userId });
+    }
+
+    public async Task ResetDailyEditsIfNeededAsync(Guid userId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            @"UPDATE Users SET FreeEditsUsed = 0, FreeEditResetAt = NOW()
+              WHERE Id = @userId AND (FreeEditResetAt IS NULL OR FreeEditResetAt < NOW() - INTERVAL '1 day')",
+            new { userId });
+    }
+
     public async Task IncrementFreeExchangesAsync(Guid userId)
     {
         using var db = Open();
         await db.ExecuteAsync(
             "UPDATE Users SET FreeExchangesUsed = FreeExchangesUsed + 1 WHERE Id = @userId",
+            new { userId });
+    }
+
+    public async Task IncrementFreeEditsAsync(Guid userId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE Users SET FreeEditsUsed = FreeEditsUsed + 1 WHERE Id = @userId",
             new { userId });
     }
 

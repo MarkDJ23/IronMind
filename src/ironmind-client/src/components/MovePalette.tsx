@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { MOVE_OUTCOMES } from '../data/moveOutcomes';
 import './MovePalette.css';
 
 export type StatOption = { stat: string; when: string };
@@ -201,6 +202,7 @@ interface Props {
 
 export function MovePalette({ character, disabled, includeDelve, onRollMove, onNarrateMove, onJournal, rightButtons }: Props) {
   const [open, setOpen] = useState<string | null>(null);
+  const [infoMove, setInfoMove] = useState<PaletteMove | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -274,6 +276,7 @@ export function MovePalette({ character, disabled, includeDelve, onRollMove, onN
                     key={move.id}
                     className="palette-move-btn"
                     onClick={() => handleMove(move)}
+                    onContextMenu={(e) => { e.preventDefault(); setInfoMove(move); setOpen(null); }}
                     role="menuitem"
                   >
                     <span className="palette-move-name">{move.name}</span>
@@ -292,6 +295,48 @@ export function MovePalette({ character, disabled, includeDelve, onRollMove, onN
       {rightButtons ? (
         <div className="palette-right">{rightButtons}</div>
       ) : <div />}
+
+      {infoMove && (
+        <div className="move-info-overlay" onClick={() => setInfoMove(null)}>
+          <div className="move-info-modal" onClick={e => e.stopPropagation()}>
+            <div className="move-info-header">
+              <h3 className="move-info-name">{infoMove.name}</h3>
+              <button className="move-info-close" onClick={() => setInfoMove(null)}>✕</button>
+            </div>
+            <p className="move-info-trigger">{infoMove.trigger}</p>
+            {infoMove.validStats && infoMove.validStats.length > 0 && (
+              <div className="move-info-stats">
+                {infoMove.validStats.map(vs => (
+                  <div key={vs.stat} className="move-info-stat">
+                    <span className="move-info-stat__name">+{vs.stat}</span>
+                    <span className="move-info-stat__when">{vs.when}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {(() => {
+              const outcomes = MOVE_OUTCOMES.get(infoMove.name.toLowerCase());
+              if (!outcomes) return null;
+              return (
+                <div className="move-info-outcomes">
+                  <div className="move-info-outcome move-info-outcome--strong">
+                    <span className="move-info-outcome__label">Strong Hit</span>
+                    <span className="move-info-outcome__text">{outcomes.strong_hit}</span>
+                  </div>
+                  <div className="move-info-outcome move-info-outcome--weak">
+                    <span className="move-info-outcome__label">Weak Hit</span>
+                    <span className="move-info-outcome__text">{outcomes.weak_hit}</span>
+                  </div>
+                  <div className="move-info-outcome move-info-outcome--miss">
+                    <span className="move-info-outcome__label">Miss</span>
+                    <span className="move-info-outcome__text">{outcomes.miss}</span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

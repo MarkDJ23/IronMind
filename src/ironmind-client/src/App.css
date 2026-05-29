@@ -204,6 +204,11 @@
   padding: 0;
 }
 
+.combat-draggable .draggable-panel-body {
+  max-height: none;
+  overflow-y: visible;
+}
+
 .pinned-empty {
   background: var(--surface-raise);
   border: 1px solid var(--border);

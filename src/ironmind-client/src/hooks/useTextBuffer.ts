@@ -1,76 +1,73 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
-const INITIAL_DELAY_MS = 800;
-const MIN_CHARS = 1;
-const MAX_CHARS = 8;
-const TARGET_LEAD = 60;
+const INITIAL_DELAY_MS = 1000;
+const MS_PER_CHAR = 20;
 
 export function useTextBuffer() {
   const bufferRef = useRef('');
   const displayedRef = useRef('');
   const rafRef = useRef<number>(0);
   const delayRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const lastFrameRef = useRef(0);
-  const drainingRef = useRef(false);
+  const startTimeRef = useRef(0);
+  const startLenRef = useRef(0);
+  const activeRef = useRef(false);
+  const doneRef = useRef(false);
   const [displayed, setDisplayed] = useState('');
 
-  const tick = useCallback((now: number) => {
-    const elapsed = now - lastFrameRef.current;
-    if (elapsed < 16) {
-      rafRef.current = requestAnimationFrame(tick);
-      return;
-    }
-    lastFrameRef.current = now;
-
+  const tick = useCallback(() => {
+    const elapsed = performance.now() - startTimeRef.current;
+    const targetLen = startLenRef.current + Math.floor(elapsed / MS_PER_CHAR);
     const bufLen = bufferRef.current.length;
-    const dispLen = displayedRef.current.length;
+    const nextLen = Math.min(targetLen, bufLen);
 
-    if (dispLen >= bufLen) {
-      drainingRef.current = false;
-      rafRef.current = 0;
+    if (nextLen > displayedRef.current.length) {
+      displayedRef.current = bufferRef.current.slice(0, nextLen);
+      setDisplayed(displayedRef.current);
+    }
+
+    if (nextLen >= bufLen && doneRef.current) {
+      activeRef.current = false;
       return;
     }
 
-    const lead = bufLen - dispLen;
-    const t = Math.min(lead / TARGET_LEAD, 1);
-    const chars = Math.round(MIN_CHARS + t * (MAX_CHARS - MIN_CHARS));
-
-    const next = bufferRef.current.slice(0, dispLen + chars);
-    displayedRef.current = next;
-    setDisplayed(next);
+    if (targetLen >= bufLen && !doneRef.current) {
+      startTimeRef.current = performance.now();
+      startLenRef.current = displayedRef.current.length;
+    }
 
     rafRef.current = requestAnimationFrame(tick);
   }, []);
 
-  const startDrain = useCallback(() => {
-    if (!drainingRef.current) {
-      drainingRef.current = true;
-      lastFrameRef.current = performance.now();
+  const ensureRunning = useCallback(() => {
+    if (!activeRef.current) {
+      activeRef.current = true;
+      startTimeRef.current = performance.now();
+      startLenRef.current = displayedRef.current.length;
       rafRef.current = requestAnimationFrame(tick);
     }
   }, [tick]);
 
   const push = useCallback((text: string) => {
     bufferRef.current = text;
-    if (!drainingRef.current && !delayRef.current) {
+    doneRef.current = false;
+    if (!activeRef.current && !delayRef.current) {
       delayRef.current = setTimeout(() => {
         delayRef.current = undefined;
-        startDrain();
+        ensureRunning();
       }, INITIAL_DELAY_MS);
-    } else if (drainingRef.current && !rafRef.current) {
+    } else if (activeRef.current && !rafRef.current) {
       rafRef.current = requestAnimationFrame(tick);
     }
-  }, [startDrain, tick]);
+  }, [ensureRunning, tick]);
 
   const flush = useCallback(() => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
+    doneRef.current = true;
+    if (delayRef.current) {
+      clearTimeout(delayRef.current);
+      delayRef.current = undefined;
+      ensureRunning();
     }
-    drainingRef.current = false;
-    displayedRef.current = bufferRef.current;
-    setDisplayed(bufferRef.current);
-  }, []);
+  }, [ensureRunning]);
 
   const reset = useCallback(() => {
     if (rafRef.current) {
@@ -81,7 +78,8 @@ export function useTextBuffer() {
       clearTimeout(delayRef.current);
       delayRef.current = undefined;
     }
-    drainingRef.current = false;
+    activeRef.current = false;
+    doneRef.current = false;
     bufferRef.current = '';
     displayedRef.current = '';
     setDisplayed('');

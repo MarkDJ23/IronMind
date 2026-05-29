@@ -34,6 +34,8 @@ builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UsageService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ExchangeGuard>();
+builder.Services.AddSingleton<CampaignLock>();
+builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<MoveDetector>();
 builder.Services.AddSingleton<OracleService>();
 builder.Services.AddSingleton<DiceService>();

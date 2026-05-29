@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { MoveRequiredResponse, RollResult } from '../types/game';
 import type { RollInitData } from './RollSetupModal';
 import { MOVE_OUTCOMES } from '../data/moveOutcomes';
@@ -14,9 +14,13 @@ interface Props {
   move: MoveRequiredResponse;
   init: RollInitData;
   momentum: number;
+  activeCombatCount?: number;
   onSubmit: (submission: RollSubmission) => void;
   onSubmitOnly?: (submission: RollSubmission) => void;
   onBurnMomentum?: () => void;
+  onMomentumAdd?: (delta: number) => void;
+  onFollowUp?: (moveId: string, moveName: string, stat: string, statValue: number) => void;
+  onOpenCombat?: () => void;
   onDismiss: () => void;
 }
 
@@ -31,7 +35,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, onSubmit, onSubmitOnly, onBurnMomentum, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
@@ -39,6 +43,16 @@ export function InlineRollCard({ move, init, momentum, onSubmit, onSubmitOnly, o
   const [commentary, setCommentary] = useState('');
   const [ptpResult, setPtpResult] = useState<string | null>(null);
   const [ptpRolling, setPtpRolling] = useState(false);
+  const [etfChoice, setEtfChoice] = useState<string | null>(null);
+  const etfStrongApplied = useRef(false);
+
+  useEffect(() => {
+    if (move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && !etfStrongApplied.current) {
+      etfStrongApplied.current = true;
+      onMomentumAdd?.(2);
+      setCommentary('Strong hit: +2 momentum, initiative gained');
+    }
+  }, [currentOutcome]);
 
   const statValue = move.statValue;
   const bonus = adds;
@@ -67,6 +81,8 @@ export function InlineRollCard({ move, init, momentum, onSubmit, onSubmitOnly, o
     setChallenge1(Math.ceil(Math.random() * 10));
     setChallenge2(Math.ceil(Math.random() * 10));
     setPtpResult(null);
+    setEtfChoice(null);
+    etfStrongApplied.current = false;
   };
 
   const handleSubmit = () => {
@@ -135,35 +151,104 @@ export function InlineRollCard({ move, init, momentum, onSubmit, onSubmitOnly, o
             {OUTCOME_LABELS[currentOutcome]}
             {isMatch && <span className="irc-match">Match!</span>}
           </div>
-          {MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome] && (
-            <p className="irc-outcome-desc">{MOVE_OUTCOMES.get(move.moveName.toLowerCase())![currentOutcome]}</p>
-          )}
-          {(MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome] ?? '').includes('Pay the Price') && (
-            <div className="irc-ptp">
-              {ptpResult ? (
-                <div className="irc-ptp-result">{ptpResult}</div>
-              ) : (
-                <button
-                  className="irc-ptp-btn"
-                  disabled={ptpRolling}
-                  onClick={async () => {
-                    setPtpRolling(true);
-                    try {
-                      const r = await rollOracle('pay_the_price');
-                      setPtpResult(`(${r.roll}) ${r.result}`);
-                    } catch {
-                      setPtpResult('Failed to roll');
-                    } finally {
-                      setPtpRolling(false);
-                    }
-                  }}
-                >
-                  {ptpRolling ? 'Rolling...' : 'Roll Pay the Price'}
-                </button>
-              )}
-            </div>
-          )}
+          {(() => {
+            const desc = MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome];
+            if (!desc) return null;
+            if (!desc.includes('Pay the Price')) return <p className="irc-outcome-desc">{desc}</p>;
+            const parts = desc.split('Pay the Price');
+            return (
+              <>
+                <p className="irc-outcome-desc">
+                  {parts[0]}
+                  <button
+                    className="irc-ptp-link"
+                    disabled={ptpRolling || !!ptpResult}
+                    onClick={async (e) => {
+                      e.stopPropagation();
+                      setPtpRolling(true);
+                      try {
+                        const r = await rollOracle('pay_the_price');
+                        const result = `(${r.roll}) ${r.result}`;
+                        setPtpResult(result);
+                        setCommentary(prev => prev ? `${prev}\nPay the Price: ${result}` : `Pay the Price: ${result}`);
+                      } catch {
+                        setPtpResult('Failed to roll');
+                      } finally {
+                        setPtpRolling(false);
+                      }
+                    }}
+                  >
+                    Pay the Price
+                  </button>
+                  {parts[1]}
+                </p>
+                {ptpResult && (
+                  <div className="irc-ptp-result">
+                    {ptpResult}
+                    {onFollowUp && /\bharmful\b/i.test(ptpResult) && (
+                      <button className="irc-ptp-link irc-ptp-followup" onClick={(e) => {
+                        e.stopPropagation();
+                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary });
+                        onFollowUp('endure_harm', 'Endure Harm', 'iron', move.statValue);
+                      }}>Endure Harm</button>
+                    )}
+                    {onFollowUp && /\bstressful\b/i.test(ptpResult) && (
+                      <button className="irc-ptp-link irc-ptp-followup" onClick={(e) => {
+                        e.stopPropagation();
+                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary });
+                        onFollowUp('endure_stress', 'Endure Stress', 'heart', move.statValue);
+                      }}>Endure Stress</button>
+                    )}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
+
+        {move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && (
+          <div className="irc-etf-info">
+            Strong hit: +2 momentum and initiative gained.
+            {activeCombatCount === 0 && onOpenCombat && (
+              <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+            )}
+          </div>
+        )}
+
+        {move.moveId === 'enter_the_fray' && currentOutcome === 'weak_hit' && !etfChoice && (
+          <div className="irc-etf-choice">
+            <span className="irc-etf-label">Weak hit — choose one:</span>
+            <div className="irc-etf-buttons">
+              <button className="irc-etf-btn" onClick={() => {
+                setEtfChoice('momentum');
+                onMomentumAdd?.(2);
+                setCommentary(prev => prev ? `${prev}\nChose: +2 momentum` : 'Chose: +2 momentum');
+              }}>+2 Momentum</button>
+              <button className="irc-etf-btn" onClick={() => {
+                setEtfChoice('initiative');
+                setCommentary(prev => prev ? `${prev}\nChose: Take initiative` : 'Chose: Take initiative');
+              }}>Take Initiative</button>
+            </div>
+            {activeCombatCount === 0 && onOpenCombat && (
+              <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+            )}
+          </div>
+        )}
+
+        {move.moveId === 'enter_the_fray' && currentOutcome === 'weak_hit' && etfChoice && (
+          <div className="irc-etf-info">
+            {etfChoice === 'momentum' ? 'Chose: +2 momentum' : 'Chose: Take initiative'}
+            {activeCombatCount === 0 && onOpenCombat && (
+              <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+            )}
+          </div>
+        )}
+
+        {move.moveId === 'enter_the_fray' && currentOutcome === 'miss' && activeCombatCount === 0 && onOpenCombat && (
+          <div className="irc-etf-info">
+            <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+          </div>
+        )}
 
         <textarea
           className="irc-commentary"

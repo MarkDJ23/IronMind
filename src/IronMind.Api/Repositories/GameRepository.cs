@@ -70,7 +70,7 @@ public class GameRepository(IConfiguration config)
             };
             switch (row.Type)
             {
-                case "combat":  session.ActiveCombat = track; break;
+                case "combat":  session.ActiveCombat.Add(track); break;
                 case "journey": session.ActiveJourney = track; break;
                 case "vow":        session.ActiveVows.Add(track); break;
                 case "connection": session.ActiveConnections.Add(track); break;
@@ -78,6 +78,37 @@ public class GameRepository(IConfiguration config)
         }
 
         session.Npcs = npcRows.Select(MapNpc).ToList();
+
+        if (session.ActiveCombat.Count > 0)
+        {
+            var lastCombatMove = session.Messages
+                .Where(m => m.MoveTriggered != null)
+                .Select(m => m.MoveTriggered!.ToLower().Replace(" ", "_"))
+                .LastOrDefault(id => id is "enter_the_fray" or "strike" or "clash"
+                    or "secure_an_advantage" or "face_danger");
+
+            if (lastCombatMove != null)
+            {
+                var lastOutcome = session.Messages
+                    .Where(m => m.MoveTriggered?.ToLower().Replace(" ", "_") == lastCombatMove && m.RollResult != null)
+                    .Select(m => m.RollResult!.Outcome)
+                    .LastOrDefault();
+
+                if (lastOutcome != null)
+                {
+                    session.PlayerHasInitiative = lastCombatMove switch
+                    {
+                        "strike" => lastOutcome is "strong_hit" or "weak_hit",
+                        "clash" => lastOutcome == "strong_hit",
+                        "enter_the_fray" => lastOutcome == "strong_hit",
+                        "secure_an_advantage" => lastOutcome == "strong_hit",
+                        "face_danger" => lastOutcome == "strong_hit",
+                        _ => null
+                    };
+                    if (lastOutcome == "miss") session.PlayerHasInitiative = false;
+                }
+            }
+        }
 
         return session;
     }
@@ -153,7 +184,9 @@ public class GameRepository(IConfiguration config)
     {
         using var db = Open();
 
-        await SyncTrack(db, campaignId, session.ActiveCombat, "combat");
+        foreach (var combat in session.ActiveCombat)
+            await SyncTrack(db, campaignId, combat, "combat");
+
         await SyncTrack(db, campaignId, session.ActiveJourney, "journey");
 
         foreach (var vow in session.ActiveVows)
@@ -162,11 +195,22 @@ public class GameRepository(IConfiguration config)
         foreach (var conn in session.ActiveConnections)
             await SyncTrack(db, campaignId, conn, "connection");
 
-        await db.ExecuteAsync(
-            @"UPDATE ProgressTracks SET IsComplete = TRUE
-              WHERE CampaignId = @CampaignId AND Type = @Type AND IsComplete = FALSE
-                AND (@ActiveId IS NULL OR Id != @ActiveId)",
-            new { CampaignId = campaignId, Type = "combat", ActiveId = session.ActiveCombat?.Id });
+        var activeCombatIds = session.ActiveCombat.Where(c => c.Id.HasValue).Select(c => c.Id!.Value).ToList();
+        if (activeCombatIds.Count > 0)
+        {
+            await db.ExecuteAsync(
+                @"UPDATE ProgressTracks SET IsComplete = TRUE
+                  WHERE CampaignId = @CampaignId AND Type = 'combat' AND IsComplete = FALSE
+                    AND Id != ALL(@ActiveIds)",
+                new { CampaignId = campaignId, ActiveIds = activeCombatIds });
+        }
+        else
+        {
+            await db.ExecuteAsync(
+                @"UPDATE ProgressTracks SET IsComplete = TRUE
+                  WHERE CampaignId = @CampaignId AND Type = 'combat' AND IsComplete = FALSE",
+                new { CampaignId = campaignId });
+        }
 
         await db.ExecuteAsync(
             @"UPDATE ProgressTracks SET IsComplete = TRUE
@@ -181,6 +225,14 @@ public class GameRepository(IConfiguration config)
         await db.ExecuteAsync(
             "UPDATE ProgressTracks SET IsComplete = TRUE WHERE Id = @Id",
             new { Id = trackId });
+    }
+
+    public async Task DeleteProgressTrackAsync(Guid campaignId, Guid trackId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "DELETE FROM ProgressTracks WHERE Id = @Id AND CampaignId = @CampaignId",
+            new { Id = trackId, CampaignId = campaignId });
     }
 
     // ── NPC methods ──────────────────────────────────────────

@@ -8,6 +8,7 @@ import type {
 import {
   fetchState, sendMessage, sendRoll,
   createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
+  deleteProgressTrack, rollOracle, askOracle,
   type StreamCallbacks, type TokenUsage, type JournalTrack,
 } from './services/api';
 import { refreshTokens, logout as authLogout } from './services/auth';
@@ -35,6 +36,8 @@ import { OraclePanel } from './components/OraclePanel';
 import { IronlandsMap } from './components/IronlandsMap';
 import { AdminPanel } from './components/AdminPanel';
 import { PublishModal } from './components/PublishModal';
+import { CombatPanel } from './components/CombatPanel';
+import { parseSlashCommand } from './services/slashCommands';
 import { PopoutWindow } from './components/PopoutWindow';
 import './App.css';
 
@@ -181,6 +184,7 @@ export default function App() {
   const [campaignName, setCampaignName] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [combatOpen, setCombatOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
   const [oocPopped, setOocPopped] = useState(false);
   const [oocFontSize, setOocFontSize] = useState(13);
@@ -209,7 +213,7 @@ export default function App() {
 
   const [gameLoading, setGameLoading] = useState(false);
   const [character, setCharacter] = useState<CharacterState>(DEFAULT_CHARACTER);
-  const [activeCombat, setActiveCombat] = useState<ProgressTrack | null>(null);
+  const [activeCombat, setActiveCombat] = useState<ProgressTrack[]>([]);
   const [, setActiveVows] = useState<ProgressTrack[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const textBuffer = useTextBuffer();
@@ -226,11 +230,13 @@ export default function App() {
   const [currentLocation, setCurrentLocation] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [journeySuggestion, setJourneySuggestion] = useState<{ name: string; rank: string } | null>(null);
+  const [combatPos, setCombatPos] = useState<{ x: number; y: number } | null>(null);
   const [progressPos, setProgressPos] = useState<{ x: number; y: number } | null>(null);
   const [oraclePos, setOraclePos] = useState<{ x: number; y: number } | null>(null);
   const [oocPos, setOocPos] = useState<{ x: number; y: number } | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
   const [statusPos, setStatusPos] = useState<{ x: number; y: number } | null>(null);
+  const combatBtnRef = useRef<HTMLButtonElement>(null);
   const progressBtnRef = useRef<HTMLButtonElement>(null);
   const oracleBtnRef = useRef<HTMLButtonElement>(null);
   const oocBtnRef = useRef<HTMLButtonElement>(null);
@@ -265,7 +271,7 @@ export default function App() {
     setGameLoading(true);
     const statePromise = fetchState(campaignId).then(state => {
       setCharacter(state.character);
-      setActiveCombat(state.activeCombat);
+      setActiveCombat(state.activeCombat ?? []);
       setActiveJourney(state.activeJourney);
       setActiveVows(state.activeVows ?? []);
       setCurrentLocation(state.currentLocation);
@@ -326,8 +332,57 @@ export default function App() {
     setMessages(prev => [...prev, { id: makeId(), role: 'assistant', content: prose }]);
   };
 
+  const addSystemMessage = useCallback((content: string) => {
+    setMessages(prev => [...prev, { id: makeId(), role: 'system' as const, content }]);
+  }, []);
+
+  const handleSlashCommand = useCallback(async (text: string) => {
+    if (!campaignId) return;
+    const action = parseSlashCommand(text);
+    if (!action) return;
+
+    if (action.type === 'combat_add') {
+      for (const foe of action.foes) {
+        await createProgressTrack(campaignId, { type: 'combat', name: foe.name, rank: foe.rank });
+      }
+      const label = action.foes.length === 1
+        ? `${action.foes[0].name} (${action.foes[0].rank})`
+        : action.foes.map(f => f.name).join(', ') + ` (${action.foes[0].rank})`;
+      addSystemMessage(`Combat started: ${label}`);
+      fetchState(campaignId).then(s => setActiveCombat(s.activeCombat));
+    } else if (action.type === 'combat_end') {
+      for (const foe of activeCombat) {
+        if (foe.id) await deleteProgressTrack(campaignId, foe.id);
+      }
+      setActiveCombat([]);
+      addSystemMessage('Combat ended.');
+    } else if (action.type === 'oracle') {
+      try {
+        const result = await rollOracle(action.tableId);
+        addSystemMessage(`${result.tableName} (${result.roll}): ${result.result}`);
+      } catch {
+        addSystemMessage(`Unknown oracle table: ${action.tableId}`);
+      }
+    } else if (action.type === 'ask') {
+      try {
+        const result = await askOracle(action.likelihood);
+        addSystemMessage(`Ask the Oracle (${result.likelihood}, ${result.roll}): ${result.answer ? 'Yes' : 'No'}`);
+      } catch {
+        addSystemMessage('Failed to ask the oracle.');
+      }
+    } else {
+      addSystemMessage(`Unknown command: ${action.raw}`);
+    }
+  }, [campaignId, activeCombat, addSystemMessage]);
+
   const handlePlayerMessage = useCallback(async (text: string) => {
     if (!campaignId) return;
+
+    if (text.startsWith('/')) {
+      await handleSlashCommand(text);
+      return;
+    }
+
     setPendingMove(null); setRollInit(null);
     setWaiting(true);
     setMessages(prev => [...prev, { id: makeId(), role: 'user', content: text }]);
@@ -341,7 +396,7 @@ export default function App() {
       },
       onState: (state: StateDiffEvent) => {
         setCharacter(state.character);
-        setActiveCombat(state.activeCombat);
+        setActiveCombat(state.activeCombat ?? []);
         setActiveJourney(state.activeJourney);
         setActiveVows(state.activeVows ?? []);
         if (state.currentLocation) setCurrentLocation(state.currentLocation);
@@ -438,7 +493,7 @@ export default function App() {
         },
         onState: (state: StateDiffEvent) => {
           setCharacter(state.character);
-          setActiveCombat(state.activeCombat);
+          setActiveCombat(state.activeCombat ?? []);
           setActiveJourney(state.activeJourney);
           setActiveVows(state.activeVows ?? []);
           if (state.currentLocation) setCurrentLocation(state.currentLocation);
@@ -516,11 +571,16 @@ export default function App() {
     patchCharacter(campaignId, { momentum: value });
   }, [campaignId]);
 
-  const handleEditMessage = useCallback((text: string, messageIndex: number) => {
+  const handleEditMessage = useCallback(async (text: string, messageIndex: number) => {
     if (!campaignId) return;
     const deleteCount = messages.length - messageIndex;
+    const result = await truncateMessages(campaignId, deleteCount);
+    if (!result.ok) {
+      setToastMessage(result.error ?? 'Edit failed.');
+      setToastKey(k => k + 1);
+      return;
+    }
     setMessages(prev => prev.slice(0, messageIndex));
-    truncateMessages(campaignId, deleteCount);
     setEditText(text);
   }, [campaignId, messages.length]);
 
@@ -660,9 +720,31 @@ export default function App() {
                 move={pendingMove}
                 init={rollInit}
                 momentum={character.momentum}
+                activeCombatCount={activeCombat?.length ?? 0}
                 onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
                 onSubmitOnly={(submission) => handleRollSubmitOnly(pendingMove, submission)}
                 onBurnMomentum={() => handleMomentumChange(character.momentumReset)}
+                onMomentumAdd={(delta) => {
+                  const newMom = Math.min(character.momentumMax, character.momentum + delta);
+                  setCharacter(prev => ({ ...prev, momentum: newMom }));
+                  if (campaignId) patchCharacter(campaignId, { momentum: newMom });
+                }}
+                onOpenCombat={() => setCombatOpen(true)}
+                onFollowUp={(moveId, moveName, stat, _statValue) => {
+                  const statMap: Record<string, number> = {
+                    edge: character.edge, heart: character.heart, iron: character.iron,
+                    shadow: character.shadow, wits: character.wits,
+                    health: character.health, spirit: character.spirit, supply: character.supply,
+                  };
+                  setPendingMove({
+                    moveId, moveName,
+                    trigger: '',
+                    stat,
+                    statValue: statMap[stat] ?? 2,
+                    pendingContent: moveName,
+                  });
+                  setRollInit(null);
+                }}
                 onDismiss={() => { setPendingMove(null); setRollInit(null); }}
               />
             ) : undefined}
@@ -683,18 +765,18 @@ export default function App() {
                   Map
                 </button>
                 <button
-                  ref={oracleBtnRef}
-                  className={`palette-action-btn${oracleOpen ? ' active' : ''}`}
-                  onClick={() => { setOracleOpen(!oracleOpen); setOraclePos(null); }}
-                >
-                  Oracle
-                </button>
-                <button
                   ref={progressBtnRef}
                   className={`palette-action-btn${progressOpen ? ' active' : ''}`}
                   onClick={() => { setProgressOpen(!progressOpen); setProgressPos(null); }}
                 >
                   Progress{pinnedTracks.length > 0 ? ` (${pinnedTracks.length})` : ''}
+                </button>
+                <button
+                  ref={combatBtnRef}
+                  className={`palette-action-btn${combatOpen ? ' active' : ''}${activeCombat?.length > 0 ? ' has-conditions' : ''}`}
+                  onClick={() => setCombatOpen(!combatOpen)}
+                >
+                  Combat{activeCombat?.length > 0 ? ` (${activeCombat.length})` : ''}
                 </button>
                 <button
                   ref={statusBtnRef}
@@ -704,17 +786,18 @@ export default function App() {
                   Status{character.conditions.length > 0 ? ` (${character.conditions.length})` : ''}
                 </button>
                 <button
+                  ref={oracleBtnRef}
+                  className={`palette-action-btn${oracleOpen ? ' active' : ''}`}
+                  onClick={() => { setOracleOpen(!oracleOpen); setOraclePos(null); }}
+                >
+                  Oracle
+                </button>
+                <button
                   ref={oocBtnRef}
                   className={`palette-action-btn${oocOpen ? ' active' : ''}`}
                   onClick={() => { setOocOpen(!oocOpen); setOocPos(null); }}
                 >
                   OOC
-                </button>
-                <button
-                  className={`palette-action-btn${publishOpen ? ' active' : ''}`}
-                  onClick={() => setPublishOpen(!publishOpen)}
-                >
-                  Share
                 </button>
               </>
             ) : undefined}
@@ -768,6 +851,28 @@ export default function App() {
             />
           </div>
         </PopoutWindow>
+      )}
+
+      {combatOpen && campaignId && (
+        <DraggablePanel
+          title="Combat"
+          width={360}
+          pos={combatPos}
+          anchorRef={combatBtnRef}
+          onMove={setCombatPos}
+          onClose={() => setCombatOpen(false)}
+          className="combat-draggable"
+        >
+          <CombatPanel
+            campaignId={campaignId}
+            combatants={activeCombat}
+            onUpdate={() => {
+              fetchState(campaignId).then(state => {
+                setActiveCombat(state.activeCombat ?? []);
+              });
+            }}
+          />
+        </DraggablePanel>
       )}
 
       {oracleOpen && campaignId && (
@@ -880,7 +985,7 @@ export default function App() {
       )}
 
       {settingsOpen && (
-        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
+        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onPublish={campaignId ? () => setPublishOpen(true) : undefined} onClose={() => setSettingsOpen(false)} />
       )}
 
       {publishOpen && campaignId && (

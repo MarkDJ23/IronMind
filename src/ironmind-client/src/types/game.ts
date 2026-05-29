@@ -25,7 +25,7 @@ export interface ProgressTrack {
 export interface GameStateResponse {
   character: CharacterState;
   messages: MessageDto[];
-  activeCombat: ProgressTrack | null;
+  activeCombat: ProgressTrack[];
   activeJourney: ProgressTrack | null;
   activeVows: ProgressTrack[];
   currentLocation: string | null;
@@ -69,7 +69,7 @@ export interface RollResult {
 
 export interface StateDiffEvent {
   character: CharacterState;
-  activeCombat: ProgressTrack | null;
+  activeCombat: ProgressTrack[];
   activeJourney: ProgressTrack | null;
   activeVows: ProgressTrack[];
   currentLocation: string | null;
@@ -78,7 +78,7 @@ export interface StateDiffEvent {
 
 export type ChatMessage = {
   id: string;
-  role: 'user' | 'assistant';
+  role: 'user' | 'assistant' | 'system';
   content: string;
   rollResult?: RollResult;
 };

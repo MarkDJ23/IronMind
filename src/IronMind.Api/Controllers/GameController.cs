@@ -25,6 +25,7 @@ public class GameController(
     UsageService usageService,
     UsageRepository usageRepo,
     ExchangeGuard exchangeGuard,
+    CampaignLock campaignLock,
     IServiceScopeFactory scopeFactory,
     ILogger<GameController> logger) : ControllerBase
 {
@@ -48,14 +49,22 @@ public class GameController(
             return BadRequest("Content is required");
         if (!await VerifyOwnership(campaignId)) return Forbid();
 
-        var userId = User.GetUserId();
-        var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
-        if (!eval.Allowed)
-            return StatusCode(402, new { error = eval.DenialReason });
+        var sem = campaignLock.GetLock(campaignId);
+        if (!await sem.WaitAsync(0))
+            return StatusCode(429, new { error = "A response is already in progress." });
 
-        var session = await repo.LoadSessionAsync(campaignId);
+        try
+        {
+            var userId = User.GetUserId();
+            var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
+            if (!eval.Allowed)
+                return StatusCode(402, new { error = eval.DenialReason });
 
-        return await StreamClaudeResponse(campaignId, userId, session, req.Content, null, eval, ct);
+            var session = await repo.LoadSessionAsync(campaignId);
+
+            return await StreamClaudeResponse(campaignId, userId, session, req.Content, null, eval, ct);
+        }
+        finally { sem.Release(); }
     }
 
     [HttpPost("roll")]
@@ -66,18 +75,26 @@ public class GameController(
             return BadRequest("Must supply exactly 2 challenge dice");
         if (!await VerifyOwnership(campaignId)) return Forbid();
 
-        var userId = User.GetUserId();
-        var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
-        if (!eval.Allowed)
-            return StatusCode(402, new { error = eval.DenialReason });
+        var sem = campaignLock.GetLock(campaignId);
+        if (!await sem.WaitAsync(0))
+            return StatusCode(429, new { error = "A response is already in progress." });
 
-        var session = await repo.LoadSessionAsync(campaignId);
-        var rollResult = diceService.Resolve(
-            req.StatUsed, req.StatValue, req.Bonus,
-            req.ActionDie, req.ChallengeDice);
-        rollResult.MoveName = moveDetector.GetById(req.MoveId)?.Name ?? req.MoveId;
+        try
+        {
+            var userId = User.GetUserId();
+            var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
+            if (!eval.Allowed)
+                return StatusCode(402, new { error = eval.DenialReason });
 
-        return await StreamClaudeResponse(campaignId, userId, session, req.PendingContent, rollResult, eval, ct);
+            var session = await repo.LoadSessionAsync(campaignId);
+            var rollResult = diceService.Resolve(
+                req.StatUsed, req.StatValue, req.Bonus,
+                req.ActionDie, req.ChallengeDice);
+            rollResult.MoveName = moveDetector.GetById(req.MoveId)?.Name ?? req.MoveId;
+
+            return await StreamClaudeResponse(campaignId, userId, session, req.PendingContent, rollResult, eval, ct);
+        }
+        finally { sem.Release(); }
     }
 
     private string GetValidModel()
@@ -109,8 +126,8 @@ public class GameController(
         var tracks = new List<ProgressTrackDto>();
         foreach (var v in session.ActiveVows)
             tracks.Add(ToTrackDto(v, "vow"));
-        if (session.ActiveCombat != null)
-            tracks.Add(ToTrackDto(session.ActiveCombat, "combat"));
+        foreach (var c in session.ActiveCombat)
+            tracks.Add(ToTrackDto(c, "combat"));
         if (session.ActiveJourney != null)
             tracks.Add(ToTrackDto(session.ActiveJourney, "journey"));
         foreach (var conn in session.ActiveConnections)
@@ -167,9 +184,9 @@ public class GameController(
     public async Task<IActionResult> CreateProgressTrack(Guid campaignId, [FromBody] CreateProgressTrackRequest req)
     {
         if (!await VerifyOwnership(campaignId)) return Forbid();
-        var validTypes = new HashSet<string> { "vow", "journey", "connection" };
+        var validTypes = new HashSet<string> { "vow", "journey", "connection", "combat" };
         if (!validTypes.Contains(req.Type))
-            return BadRequest("Type must be vow, journey, or connection");
+            return BadRequest("Type must be vow, journey, connection, or combat");
 
         var track = new ProgressTrack
         {
@@ -181,6 +198,8 @@ public class GameController(
         var session = await repo.LoadSessionAsync(campaignId);
         if (req.Type == "vow")
             session.ActiveVows.Add(track);
+        else if (req.Type == "combat")
+            session.ActiveCombat.Add(track);
         else if (req.Type == "journey")
             session.ActiveJourney = track;
         else if (req.Type == "connection")
@@ -227,11 +246,19 @@ public class GameController(
         return Ok();
     }
 
+    [HttpDelete("progress/{trackId}")]
+    public async Task<IActionResult> DeleteProgressTrack(Guid campaignId, Guid trackId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        await repo.DeleteProgressTrackAsync(campaignId, trackId);
+        return Ok();
+    }
+
     private static ProgressTrack? FindTrack(GameSession session, Guid trackId)
     {
-        if (session.ActiveCombat?.Id == trackId) return session.ActiveCombat;
-        if (session.ActiveJourney?.Id == trackId) return session.ActiveJourney;
-        return session.ActiveVows.FirstOrDefault(v => v.Id == trackId)
+        return session.ActiveCombat.FirstOrDefault(c => c.Id == trackId)
+            ?? (session.ActiveJourney?.Id == trackId ? session.ActiveJourney : null)
+            ?? session.ActiveVows.FirstOrDefault(v => v.Id == trackId)
             ?? session.ActiveConnections.FirstOrDefault(c => c.Id == trackId);
     }
 
@@ -261,6 +288,12 @@ public class GameController(
             return BadRequest("Content is required");
         if (!await VerifyOwnership(campaignId)) return Forbid();
 
+        var sem = campaignLock.GetLock(campaignId);
+        if (!await sem.WaitAsync(0))
+            return StatusCode(429, new { error = "A response is already in progress." });
+
+        try
+        {
         var userId = User.GetUserId();
         var eval = await exchangeGuard.EvaluateAsync(userId, GetValidModel());
         if (!eval.Allowed)
@@ -283,8 +316,9 @@ public class GameController(
             ctx.AppendLine($"Active Vows: {string.Join(", ", session.ActiveVows.Select(v => $"{v.Name} ({v.Rank})"))}");
         if (session.ActiveJourney != null)
             ctx.AppendLine($"Active Journey: {session.ActiveJourney.Name} ({session.ActiveJourney.Rank})");
-        if (session.ActiveCombat != null)
-            ctx.AppendLine($"Active Combat: {session.ActiveCombat.Name} ({session.ActiveCombat.Rank})");
+        if (session.ActiveCombat.Count > 0)
+            ctx.AppendLine($"Active Combat: {string.Join(", ", session.ActiveCombat.Select(c => $"{c.Name} ({c.Rank})"))}");
+
         if (session.Npcs.Count > 0)
             ctx.AppendLine($"NPCs: {string.Join(", ", session.Npcs.Where(n => n.IsAlive).Select(n => n.Name + (string.IsNullOrWhiteSpace(n.Role) ? "" : $" ({n.Role})")))}");
         if (!string.IsNullOrWhiteSpace(session.JournalSummary))
@@ -354,6 +388,8 @@ public class GameController(
 
         await WriteEvent("done", "", ct);
         return new EmptyResult();
+        }
+        finally { sem.Release(); }
     }
 
     [HttpGet("usage")]
@@ -419,7 +455,7 @@ public class GameController(
         session.Character.Supply = 5;
         session.Character.Momentum = 2;
         session.Character.Conditions = [];
-        session.ActiveCombat = null;
+        session.ActiveCombat.Clear();
         session.ActiveJourney = null;
         await repo.SaveCharacterAsync(campaignId, session.Character);
         await repo.SaveProgressTracksAsync(campaignId, session);
@@ -431,7 +467,14 @@ public class GameController(
     {
         if (!await VerifyOwnership(campaignId)) return Forbid();
         if (req.DeleteCount <= 0) return BadRequest("deleteCount must be positive");
+
+        var userId = User.GetUserId();
+        var editEval = await exchangeGuard.EvaluateEditAsync(userId);
+        if (!editEval.Allowed)
+            return StatusCode(402, new { error = editEval.DenialReason });
+
         await repo.DeleteNewestMessagesAsync(campaignId, req.DeleteCount);
+        await exchangeGuard.RecordEditAsync(userId, User.GetTier(), User.IsAdmin());
         return Ok();
     }
 
@@ -519,7 +562,7 @@ public class GameController(
         var stateDiff = new StateDiffEvent
         {
             Character = ToCharacterDto(session.Character),
-            ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
+            ActiveCombat = session.ActiveCombat.Select(c => ToTrackDto(c, "combat")).ToList(),
             ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
             ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
             CurrentLocation = session.CurrentLocation,
@@ -626,7 +669,7 @@ public class GameController(
                 IsMatch = m.RollResult.IsMatch
             } : null
         }).ToList(),
-        ActiveCombat = session.ActiveCombat != null ? ToTrackDto(session.ActiveCombat, "combat") : null,
+        ActiveCombat = session.ActiveCombat.Select(c => ToTrackDto(c, "combat")).ToList(),
         ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
         ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
         CurrentLocation = session.CurrentLocation,

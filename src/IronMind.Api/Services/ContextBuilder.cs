@@ -132,12 +132,21 @@ public class ContextBuilder(IWebHostEnvironment env)
 
         sb.AppendLine($"Experience: {c.ExperienceEarned} earned, {c.ExperienceSpent} spent, {c.ExperienceAvailable} available");
 
-        if (session.ActiveCombat != null)
+        if (session.ActiveCombat.Count > 0)
         {
-            var boxes = session.ActiveCombat.Progress / 4;
             sb.AppendLine();
             sb.AppendLine("[COMBAT]");
-            sb.AppendLine($"Foe: {session.ActiveCombat.Name}  Rank: {session.ActiveCombat.Rank}  Progress: {boxes}/10 boxes");
+            foreach (var foe in session.ActiveCombat)
+            {
+                var boxes = foe.Progress / 4;
+                sb.AppendLine($"- {foe.Name}  Rank: {foe.Rank}  Progress: {boxes}/10 boxes");
+            }
+            if (session.PlayerHasInitiative.HasValue)
+            {
+                sb.AppendLine(session.PlayerHasInitiative.Value
+                    ? "Initiative: PLAYER (can Strike)"
+                    : "Initiative: FOE (player must Clash, Face Danger, or Secure an Advantage)");
+            }
         }
 
         if (session.ActiveVows is { Count: > 0 })

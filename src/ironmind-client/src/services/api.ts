@@ -143,12 +143,21 @@ export async function resetSession(campaignId: string): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/reset`, { method: 'POST' });
 }
 
-export async function truncateMessages(campaignId: string, deleteCount: number): Promise<void> {
-  await authFetch(`${gameBase(campaignId)}/messages/truncate`, {
+export async function truncateMessages(campaignId: string, deleteCount: number): Promise<{ ok: boolean; error?: string }> {
+  const res = await authFetch(`${gameBase(campaignId)}/messages/truncate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ deleteCount }),
   });
+  if (!res.ok) {
+    try {
+      const body = await res.json();
+      return { ok: false, error: body.error ?? 'Edit failed.' };
+    } catch {
+      return { ok: false, error: 'Edit failed.' };
+    }
+  }
+  return { ok: true };
 }
 
 async function consumeStream(res: Response, callbacks: StreamCallbacks): Promise<void> {
@@ -294,6 +303,13 @@ export async function setProgress(
   });
   if (!res.ok) throw new Error('Failed to set progress');
   return res.json();
+}
+
+export async function deleteProgressTrack(
+  campaignId: string,
+  trackId: string
+): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/progress/${trackId}`, { method: 'DELETE' });
 }
 
 export async function completeProgress(

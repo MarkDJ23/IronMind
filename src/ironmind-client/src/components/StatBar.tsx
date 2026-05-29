@@ -4,7 +4,7 @@ import './StatBar.css';
 
 interface Props {
   character: CharacterState;
-  activeCombat: ProgressTrack | null;
+  activeCombat: ProgressTrack[];
   campaignName?: string | null;
   onMeterChange?: (meter: 'health' | 'spirit' | 'supply', value: number) => void;
   onMomentumChange?: (value: number) => void;
@@ -96,7 +96,8 @@ function MomentumTrack({
 }
 
 export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onSettings, onBackToMenu, tokenUsage }: Props) {
-  const combatBoxes = activeCombat ? Math.floor(activeCombat.progress / 4) : 0;
+  const primaryFoe = activeCombat?.[0] ?? null;
+  const combatBoxes = primaryFoe ? Math.floor(primaryFoe.progress / 4) : 0;
 
   return (
     <div className="statbar">
@@ -134,12 +135,12 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
         </div>
       </div>
 
-      {(activeCombat || c.conditions.length > 0) && (
+      {((activeCombat?.length ?? 0) > 0 || c.conditions.length > 0) && (
         <div className="statbar-extra">
-          {activeCombat && (
+          {primaryFoe && (
             <div className="combat-track">
               <span className="combat-label">
-                ⚔ {activeCombat.name} <em>({activeCombat.rank})</em>
+                {primaryFoe.name} <em>({primaryFoe.rank})</em>{activeCombat.length > 1 ? ` +${activeCombat.length - 1} more` : ''}
               </span>
               <div className="progress-boxes">
                 {Array.from({ length: 10 }, (_, i) => (

@@ -6,13 +6,16 @@ public class GameSession
     public List<Message> Messages { get; set; } = [];
 
     // Progress tracks
-    public ProgressTrack? ActiveCombat { get; set; }
+    public List<ProgressTrack> ActiveCombat { get; set; } = [];
     public ProgressTrack? ActiveJourney { get; set; }
     public List<ProgressTrack> ActiveVows { get; set; } = [];
     public List<ProgressTrack> ActiveConnections { get; set; } = [];
 
     // +1 forward from Secure an Advantage
     public int ForwardBonus { get; set; } = 0;
+
+    // Combat initiative — derived from last combat move outcome, not persisted
+    public bool? PlayerHasInitiative { get; set; }
 
     // World truths JSON from campaign setup
     public string? WorldTruths { get; set; }

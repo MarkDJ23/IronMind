@@ -6,6 +6,7 @@
 
 .bubble-wrap.user      { align-items: flex-end; }
 .bubble-wrap.assistant { align-items: flex-start; }
+.bubble-wrap.system    { align-items: center; }
 
 .bubble {
   max-width: 82%;
@@ -30,6 +31,16 @@
   border: 1px solid var(--border);
   color: var(--text);
   border-bottom-left-radius: 2px;
+}
+
+.bubble.system {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+  max-width: 90%;
+  text-align: center;
 }
 
 .roll-result {

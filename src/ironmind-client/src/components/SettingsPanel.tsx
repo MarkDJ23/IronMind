@@ -41,6 +41,7 @@ interface Props {
   authUser?: UserInfo | null;
   onAuthUserUpdate?: (patch: Partial<UserInfo>) => void;
   onLogout?: () => void;
+  onPublish?: () => void;
   onClose: () => void;
 }
 
@@ -157,7 +158,7 @@ function ContextMemoryModal({ campaignId, onClose }: { campaignId: string; onClo
   );
 }
 
-export function SettingsPanel({ size, onSizeChange, model, onModelChange, campaignId, authUser, onAuthUserUpdate, onLogout, onClose }: Props) {
+export function SettingsPanel({ size, onSizeChange, model, onModelChange, campaignId, authUser, onAuthUserUpdate, onLogout, onPublish, onClose }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [contextMemoryOpen, setContextMemoryOpen] = useState(false);
 
@@ -250,6 +251,14 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
             >
               Context Memory
             </button>
+            {onPublish && (
+              <button
+                className="settings-account-btn settings-context-btn"
+                onClick={() => { onPublish(); onClose(); }}
+              >
+                Share Campaign
+              </button>
+            )}
           </div>
         )}
       </div>

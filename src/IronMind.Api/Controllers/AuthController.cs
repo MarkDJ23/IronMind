@@ -10,7 +10,7 @@ namespace IronMind.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(AuthService auth, UserRepository userRepo, IConfiguration config) : ControllerBase
+public class AuthController(AuthService auth, UserRepository userRepo, LoginThrottle loginThrottle, IConfiguration config) : ControllerBase
 {
     [HttpGet("config")]
     [AllowAnonymous]
@@ -44,10 +44,24 @@ public class AuthController(AuthService auth, UserRepository userRepo, IConfigur
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
+        if (string.IsNullOrWhiteSpace(req.Email))
+            return BadRequest(new { error = "Email is required." });
+
+        if (loginThrottle.IsLockedOut(req.Email))
+        {
+            var remaining = loginThrottle.GetRemainingLockout(req.Email);
+            var mins = remaining.HasValue ? (int)Math.Ceiling(remaining.Value.TotalMinutes) : 15;
+            return StatusCode(429, new { error = $"Too many failed attempts. Try again in {mins} minute{(mins != 1 ? "s" : "")}." });
+        }
+
         var result = await auth.LoginAsync(req);
         if (result == null)
+        {
+            loginThrottle.RecordFailure(req.Email);
             return Unauthorized(new { error = "Invalid email or password." });
+        }
 
+        loginThrottle.RecordSuccess(req.Email);
         return Ok(result);
     }
 

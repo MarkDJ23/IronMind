@@ -7,6 +7,9 @@ public class ProgressEngine
 {
     private static readonly HashSet<string> CombatProgressMoves = ["strike", "clash"];
     private static readonly HashSet<string> JourneyProgressMoves = ["undertake_a_journey"];
+    private static readonly HashSet<string> InitiativeMoves = [
+        "enter_the_fray", "strike", "clash", "secure_an_advantage", "face_danger"
+    ];
 
     public string? Apply(GameSession session, StateChangeBlock block)
     {
@@ -17,27 +20,27 @@ public class ProgressEngine
         string? toast = null;
 
         // Handle combat start
-        if (block.NarrativeFlags.CombatStarted && session.ActiveCombat == null)
+        if (block.NarrativeFlags.CombatStarted)
         {
-            session.ActiveCombat = new ProgressTrack
+            session.ActiveCombat.Add(new ProgressTrack
             {
                 Name = block.NarrativeFlags.FoeName ?? "Unknown Foe",
                 Rank = (block.NarrativeFlags.FoeRank ?? "formidable").ToLower(),
                 Progress = 0
-            };
+            });
         }
 
-        // Auto-mark combat progress on Strike and Clash
-        // Assumes deadly weapon: 2 harm on weak hit, 3 harm on Strike strong hit, 2 on Clash strong hit.
-        if (CombatProgressMoves.Contains(moveId) && session.ActiveCombat != null)
+        // Auto-mark combat progress on Strike and Clash — applies to first incomplete combat track
+        var targetFoe = session.ActiveCombat.FirstOrDefault(t => t.Progress < 40);
+        if (CombatProgressMoves.Contains(moveId) && targetFoe != null)
         {
             if (block.MoveOutcome is "strong_hit" or "weak_hit")
             {
-                var ticksPerHarm = ProgressTrack.TicksPerHit(session.ActiveCombat.Rank);
+                var ticksPerHarm = ProgressTrack.TicksPerHit(targetFoe.Rank);
                 var harm = (moveId == "strike" && block.MoveOutcome == "strong_hit") ? 3 : 2;
                 var actualTicks = harm * ticksPerHarm;
-                session.ActiveCombat.Progress = Math.Min(40, session.ActiveCombat.Progress + actualTicks);
-                toast = BuildCombatToast(session.ActiveCombat);
+                targetFoe.Progress = Math.Min(40, targetFoe.Progress + actualTicks);
+                toast = BuildCombatToast(targetFoe);
             }
         }
 
@@ -55,10 +58,26 @@ public class ProgressEngine
             }
         }
 
-        // Handle combat end
+        // Track initiative during combat
+        if (session.ActiveCombat.Count > 0 && InitiativeMoves.Contains(moveId))
+        {
+            session.PlayerHasInitiative = moveId switch
+            {
+                "enter_the_fray" => block.MoveOutcome == "strong_hit",
+                "strike" => block.MoveOutcome is "strong_hit" or "weak_hit",
+                "clash" => block.MoveOutcome == "strong_hit",
+                "secure_an_advantage" => block.MoveOutcome == "strong_hit",
+                "face_danger" => block.MoveOutcome == "strong_hit",
+                _ => session.PlayerHasInitiative
+            };
+            if (block.MoveOutcome == "miss") session.PlayerHasInitiative = false;
+        }
+
+        // Handle combat end — clear all combat tracks
         if (block.NarrativeFlags.CombatEnded)
         {
-            session.ActiveCombat = null;
+            session.ActiveCombat.Clear();
+            session.PlayerHasInitiative = null;
         }
 
         return toast;
