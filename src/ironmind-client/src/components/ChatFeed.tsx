@@ -16,11 +16,50 @@ interface Props {
 
 export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onMoveClick, onVowClick, onJourneyClick }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
-  const [editConfirm, setEditConfirm] = useState<{ text: string; index: number } | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
+  const [editWidth, setEditWidth] = useState<number | null>(null);
+  const [confirmPending, setConfirmPending] = useState(false);
+  const editRef = useRef<HTMLTextAreaElement>(null);
+  const bubbleRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streamingText, rollCard]);
+
+  useEffect(() => {
+    if (editingIndex !== null && editRef.current) {
+      editRef.current.focus();
+      editRef.current.style.height = 'auto';
+      editRef.current.style.height = editRef.current.scrollHeight + 'px';
+    }
+  }, [editingIndex]);
+
+  const startEdit = (index: number, text: string) => {
+    const wrapper = bubbleRefs.current.get(index);
+    const el = wrapper?.querySelector('.bubble') as HTMLElement | null;
+    setEditWidth(el ? el.offsetWidth : null);
+    setEditingIndex(index);
+    setEditText(text);
+    setConfirmPending(false);
+  };
+
+  const cancelEdit = () => {
+    setEditingIndex(null);
+    setEditText('');
+    setConfirmPending(false);
+  };
+
+  const requestSubmit = () => {
+    setConfirmPending(true);
+  };
+
+  const confirmSubmit = () => {
+    if (editingIndex !== null) {
+      onEditMessage!(editText.trim(), editingIndex);
+    }
+    cancelEdit();
+  };
 
   return (
     <div className="chat-feed">
@@ -31,35 +70,67 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onM
       )}
       {messages.map((msg, i) => {
         let canEdit = false;
-        if (msg.role === 'user' && onEditMessage && !streamingText) {
+        if (msg.role === 'user' && onEditMessage && !streamingText && editingIndex === null) {
           const userIndices = messages
             .map((m, idx) => m.role === 'user' ? idx : -1)
             .filter(idx => idx >= 0);
           const lastThree = userIndices.slice(-3);
           canEdit = lastThree.includes(i);
         }
+
+        const isEditing = editingIndex === i;
+
         return (
           <div key={msg.id}>
-            <MessageBubble
-              message={msg}
-              onMoveClick={onMoveClick}
-              onVowClick={onVowClick}
-              onJourneyClick={onJourneyClick}
-            />
-            {canEdit && (
-              <div className="bubble-action-row user">
-                <button
-                  className="bubble-action-btn"
-                  onClick={() => setEditConfirm({ text: msg.content, index: i })}
-                  title="Edit and resend"
-                >
-                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11.5 1.5l3 3-9 9H2.5v-3z" />
-                    <path d="M9.5 3.5l3 3" />
-                  </svg>
-                  Edit
-                </button>
+            {isEditing ? (
+              <div className="bubble-wrap user">
+                <div className="bubble user edit-bubble" style={editWidth ? { width: editWidth } : undefined}>
+                  <textarea
+                    ref={editRef}
+                    className="edit-inline-textarea"
+                    value={editText}
+                    onChange={e => {
+                      setEditText(e.target.value);
+                      e.target.style.height = 'auto';
+                      e.target.style.height = e.target.scrollHeight + 'px';
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); requestSubmit(); }
+                      if (e.key === 'Escape') cancelEdit();
+                    }}
+                  />
+                  <div className="edit-inline-actions">
+                    <button className="edit-inline-cancel" onClick={cancelEdit}>Cancel</button>
+                    <button className="edit-inline-save" onClick={requestSubmit} disabled={!editText.trim()}>Save</button>
+                  </div>
+                </div>
               </div>
+            ) : (
+              <>
+                <div ref={msg.role === 'user' ? (el: HTMLDivElement | null) => { if (el) bubbleRefs.current.set(i, el); } : undefined}>
+                  <MessageBubble
+                    message={msg}
+                    onMoveClick={onMoveClick}
+                    onVowClick={onVowClick}
+                    onJourneyClick={onJourneyClick}
+                  />
+                </div>
+                {canEdit && (
+                  <div className="bubble-action-row user">
+                    <button
+                      className="bubble-action-btn"
+                      onClick={() => startEdit(i, msg.content)}
+                      title="Edit and resend"
+                    >
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M11.5 1.5l3 3-9 9H2.5v-3z" />
+                        <path d="M9.5 3.5l3 3" />
+                      </svg>
+                      Edit
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         );
@@ -81,19 +152,16 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onM
       {rollCard}
       <div ref={bottomRef} />
 
-      {editConfirm && (
-        <div className="edit-confirm-overlay" onClick={() => setEditConfirm(null)}>
+      {confirmPending && (
+        <div className="edit-confirm-overlay" onClick={cancelEdit}>
           <div className="edit-confirm-modal" onClick={e => e.stopPropagation()}>
             <div className="edit-confirm__title">Edit Message</div>
             <p className="edit-confirm__text">
               All messages after this point will be cleared. This cannot be undone.
             </p>
             <div className="edit-confirm__actions">
-              <button className="edit-confirm__cancel" onClick={() => setEditConfirm(null)}>Cancel</button>
-              <button className="edit-confirm__proceed" onClick={() => {
-                onEditMessage!(editConfirm.text, editConfirm.index);
-                setEditConfirm(null);
-              }}>Edit</button>
+              <button className="edit-confirm__cancel" onClick={cancelEdit}>Cancel</button>
+              <button className="edit-confirm__proceed" onClick={confirmSubmit}>Confirm</button>
             </div>
           </div>
         </div>

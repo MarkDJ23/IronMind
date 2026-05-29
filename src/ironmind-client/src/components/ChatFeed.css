@@ -48,18 +48,74 @@
   align-items: center;
   gap: 4px;
   background: none;
-  border: none;
-  color: var(--text-dim);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: var(--text-xs);
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 3px;
-  transition: color 0.15s;
+  padding: 3px 8px;
+  border-radius: 4px;
+  transition: color 0.15s, border-color 0.15s;
   user-select: none;
 }
 
-.bubble-action-btn:hover { color: var(--text); }
+.bubble-action-btn:hover { color: var(--text); border-color: var(--border-light); }
+
+/* ── Inline edit ─────────────────────────────────────────── */
+.edit-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-inline-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  resize: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+.edit-inline-textarea:focus { outline: none; }
+
+.edit-inline-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.edit-inline-cancel,
+.edit-inline-save {
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.edit-inline-cancel {
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+}
+
+.edit-inline-cancel:hover { border-color: var(--border-light); }
+
+.edit-inline-save {
+  color: var(--bg);
+  background: var(--green);
+  border: none;
+}
+
+.edit-inline-save:hover { opacity: 0.85; }
+.edit-inline-save:disabled { opacity: 0.4; cursor: default; }
 
 /* ── Edit confirmation modal ─────────────────────────────── */
 .edit-confirm-overlay {

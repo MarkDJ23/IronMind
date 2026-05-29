@@ -338,7 +338,9 @@ Mystery and discovery drive the story. Seed questions early. Reveal answers slow
 
 Respond in 2-6 paragraphs typically. Longer for major revelations, combat turning points, or complex multi-NPC scenes. Shorter for simple actions, brief conversations, or travel beats. Never pad for length.
 
-When the fiction clearly calls for a move — entering combat, swearing a vow, setting out on a journey, facing obvious danger — suggest it in a brief final paragraph after a blank line. One sentence is enough. Example: "You could Enter the Fray +iron to charge in, or +wits to size them up first." Do not set `rollRequired` — let the player decide to act on the suggestion or do something else. Keep narrative prose above, move suggestions below. This ensures the player can clearly distinguish story from mechanical prompts.
+When the player has committed to an action that clearly triggers a move, suggest it in a brief final paragraph after a blank line. One sentence is enough. Do not set `rollRequired` — let the player decide to act on the suggestion or do something else. Keep narrative prose above, move suggestions below.
+
+Only suggest a move when the player's stated action demands it. Do NOT preemptively suggest combat moves just because danger is present — the player may want to talk, flee, hide, or investigate first. Enter the Fray is only appropriate when the player has decided to fight, not when enemies merely appear. Gather Information, Face Danger, or pure narrative may be more appropriate when the situation is still developing.
 
 When the fiction calls for a new iron vow — a dramatic oath, a desperate promise, a binding quest — suggest it in the final paragraph using this exact format: `<<vow: Vow Name | rank>>`. The rank must be one of: troublesome, dangerous, formidable, extreme, epic. Choose the rank based on the narrative weight and scope of the vow. Example: "The weight of the promise settles on you like iron. <<vow: Protect the village of Greybrook | dangerous>>" Do not suggest vows for trivial tasks. Only suggest when the moment genuinely warrants an iron vow.
 

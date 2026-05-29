@@ -43,16 +43,9 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
   const [commentary, setCommentary] = useState('');
   const [ptpResult, setPtpResult] = useState<string | null>(null);
   const [ptpRolling, setPtpRolling] = useState(false);
+  const [ptpExtra, setPtpExtra] = useState<string | null>(null);
   const [etfChoice, setEtfChoice] = useState<string | null>(null);
   const etfStrongApplied = useRef(false);
-
-  useEffect(() => {
-    if (move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && !etfStrongApplied.current) {
-      etfStrongApplied.current = true;
-      onMomentumAdd?.(2);
-      setCommentary('Strong hit: +2 momentum, initiative gained');
-    }
-  }, [currentOutcome]);
 
   const statValue = move.statValue;
   const bonus = adds;
@@ -66,6 +59,14 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
 
   const currentOutcome = resolveOutcome(actionScore, challenge1, challenge2);
   const isMatch = challenge1 === challenge2;
+
+  useEffect(() => {
+    if (move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && !etfStrongApplied.current) {
+      etfStrongApplied.current = true;
+      onMomentumAdd?.(2);
+      setCommentary('Strong hit: +2 momentum, initiative gained');
+    }
+  }, [currentOutcome]);
 
   const makeResult = (outcome: 'strong_hit' | 'weak_hit' | 'miss') => ({
     actionDie,
@@ -81,7 +82,10 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     setChallenge1(Math.ceil(Math.random() * 10));
     setChallenge2(Math.ceil(Math.random() * 10));
     setPtpResult(null);
+    setPtpExtra(null);
     setEtfChoice(null);
+    setCommentary('');
+    setBurned(false);
     etfStrongApplied.current = false;
   };
 
@@ -89,7 +93,8 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     onSubmit({ result: makeResult(currentOutcome), commentary });
   };
 
-  const canBurn = momentum > 0
+  const canBurn = !burned
+    && momentum > 0
     && currentOutcome !== 'strong_hit'
     && (momentum > challenge1 || momentum > challenge2);
 
@@ -97,10 +102,18 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     ? (momentum > challenge1 && momentum > challenge2 ? 'strong_hit' : 'weak_hit')
     : null;
 
+  const [burned, setBurned] = useState(false);
+
   const handleBurn = () => {
-    if (!canBurn || !burnedOutcome) return;
+    if (!canBurn || burned) return;
     onBurnMomentum?.();
-    onSubmit({ result: makeResult(burnedOutcome), commentary });
+    if (momentum > challenge1) setChallenge1(0);
+    if (momentum > challenge2) setChallenge2(0);
+    setBurned(true);
+    setPtpResult(null);
+    setPtpExtra(null);
+    setEtfChoice(null);
+    setCommentary(prev => prev ? `${prev}\nBurned momentum (${momentum})` : `Burned momentum (${momentum})`);
   };
 
   return (
@@ -199,6 +212,23 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
                         onFollowUp('endure_stress', 'Endure Stress', 'heart', move.statValue);
                       }}>Endure Stress</button>
                     )}
+                    {/action and theme/i.test(ptpResult) && !ptpExtra && (
+                      <button className="irc-ptp-link irc-ptp-followup" onClick={async (e) => {
+                        e.stopPropagation();
+                        try {
+                          const [action, theme] = await Promise.all([
+                            rollOracle('action_and_theme_action'),
+                            rollOracle('action_and_theme_theme'),
+                          ]);
+                          const result = `Action: ${action.result} / Theme: ${theme.result}`;
+                          setPtpExtra(result);
+                          setCommentary(prev => prev ? `${prev}\n${result}` : result);
+                        } catch {
+                          setPtpExtra('Failed to roll');
+                        }
+                      }}>Roll Action + Theme</button>
+                    )}
+                    {ptpExtra && <div className="irc-ptp-extra">{ptpExtra}</div>}
                   </div>
                 )}
               </>

@@ -71,8 +71,15 @@ public partial class CampaignsController(CampaignRepository repo, ShowcaseReposi
             slug = null;
         }
 
-        await showcaseRepo.UpdatePublishSettingsAsync(id, User.GetUserId(),
-            req.Visibility, slug, req.Summary, req.Excerpt);
+        if (req.Visibility == "private")
+        {
+            await showcaseRepo.UnpublishChronicleAsync(id);
+        }
+        else
+        {
+            await showcaseRepo.PublishChronicleAsync(id, User.GetUserId(),
+                req.Visibility, slug!, req.Summary, req.Excerpt);
+        }
 
         var updated = await showcaseRepo.GetPublishSettingsAsync(id);
         return Ok(updated);

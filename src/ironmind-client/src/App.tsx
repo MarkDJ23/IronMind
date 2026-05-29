@@ -471,7 +471,7 @@ export default function App() {
     }]);
 
     const pendingContent = commentary
-      ? `${move.pendingContent}\n\nPlayer commentary: ${commentary}`
+      ? `${move.pendingContent}\n\n${commentary}`
       : move.pendingContent;
 
     let acc = '';
@@ -581,8 +581,8 @@ export default function App() {
       return;
     }
     setMessages(prev => prev.slice(0, messageIndex));
-    setEditText(text);
-  }, [campaignId, messages.length]);
+    handlePlayerMessage(text);
+  }, [campaignId, messages.length, handlePlayerMessage]);
 
   const handleConditionsChange = useCallback((conditions: string[]) => {
     if (!campaignId) return;
