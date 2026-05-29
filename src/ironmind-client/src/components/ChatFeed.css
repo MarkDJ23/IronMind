@@ -60,3 +60,77 @@
 }
 
 .bubble-action-btn:hover { color: var(--text); }
+
+/* ── Edit confirmation modal ─────────────────────────────── */
+.edit-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.edit-confirm-modal {
+  background: var(--surface-raise);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 24px 28px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edit-confirm__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.edit-confirm__text {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.edit-confirm__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.edit-confirm__cancel {
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.edit-confirm__cancel:hover { border-color: var(--border-light); }
+
+.edit-confirm__proceed {
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--amber);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.edit-confirm__proceed:hover { opacity: 0.85; }

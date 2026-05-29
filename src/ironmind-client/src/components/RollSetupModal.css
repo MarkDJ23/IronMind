@@ -51,20 +51,21 @@
 .rsm-stat-picker {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
 }
 
 .rsm-stat-option {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
   background: var(--surface-raise);
   border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
   font-family: inherit;
   color: inherit;
   transition: border-color 0.15s, background 0.15s;
@@ -79,7 +80,7 @@
 }
 
 .rsm-stat-option__name {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--text);
 }
@@ -87,8 +88,8 @@
 .rsm-stat-option.active .rsm-stat-option__name { color: var(--accent); }
 
 .rsm-stat-option__when {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+  font-size: var(--text-sm);
+  color: var(--text);
 }
 
 .rsm-adds {

@@ -41,13 +41,10 @@ function parseSegments(line: string): Segment[] {
 
   for (const match of line.matchAll(INLINE_RE)) {
     const moveName = match[1];
-    const statOverride = match[2]?.toLowerCase();
     const move = MOVE_BY_NAME.get(moveName.toLowerCase());
     if (move && move.stat !== 'none') {
-      const stat = statOverride && STATS.includes(statOverride as typeof STATS[number])
-        ? statOverride
-        : move.stat;
-      markers.push({ start: match.index!, end: match.index! + match[0].length, segment: { type: 'move', text: match[0], move, stat } });
+      const nameEnd = match.index! + moveName.length;
+      markers.push({ start: match.index!, end: nameEnd, segment: { type: 'move', text: moveName, move, stat: move.stat } });
     }
   }
 
@@ -122,9 +119,9 @@ export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick
                     <button
                       key={j}
                       className="bubble-move-link"
-                      onClick={() => onMoveClick(seg.move, seg.stat)}
+                      onClick={() => onMoveClick(seg.move, seg.move.stat)}
                     >
-                      {seg.text}
+                      {seg.move.name}
                     </button>
                   ) : seg.type === 'vow' && onVowClick ? (
                     <button

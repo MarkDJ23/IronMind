@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types/game';
 import type { PaletteMove } from './MovePalette';
 import { MessageBubble, type TrackSuggestion } from './MessageBubble';
@@ -16,6 +16,7 @@ interface Props {
 
 export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onMoveClick, onVowClick, onJourneyClick }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [editConfirm, setEditConfirm] = useState<{ text: string; index: number } | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -49,7 +50,7 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onM
               <div className="bubble-action-row user">
                 <button
                   className="bubble-action-btn"
-                  onClick={() => onEditMessage!(msg.content, i)}
+                  onClick={() => setEditConfirm({ text: msg.content, index: i })}
                   title="Edit and resend"
                 >
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -79,6 +80,24 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onM
       )}
       {rollCard}
       <div ref={bottomRef} />
+
+      {editConfirm && (
+        <div className="edit-confirm-overlay" onClick={() => setEditConfirm(null)}>
+          <div className="edit-confirm-modal" onClick={e => e.stopPropagation()}>
+            <div className="edit-confirm__title">Edit Message</div>
+            <p className="edit-confirm__text">
+              All messages after this point will be cleared. This cannot be undone.
+            </p>
+            <div className="edit-confirm__actions">
+              <button className="edit-confirm__cancel" onClick={() => setEditConfirm(null)}>Cancel</button>
+              <button className="edit-confirm__proceed" onClick={() => {
+                onEditMessage!(editConfirm.text, editConfirm.index);
+                setEditConfirm(null);
+              }}>Edit</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
