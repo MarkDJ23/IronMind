@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using IronMind.Api.Extensions;
 using IronMind.Api.Models.Dto;
 using IronMind.Api.Repositories;
@@ -9,7 +10,7 @@ namespace IronMind.Api.Controllers;
 [ApiController]
 [Route("api/campaigns")]
 [Authorize]
-public class CampaignsController(CampaignRepository repo) : ControllerBase
+public partial class CampaignsController(CampaignRepository repo, ShowcaseRepository showcaseRepo) : ControllerBase
 {
     [HttpGet]
     public async Task<List<CampaignSummaryDto>> GetCampaigns() =>
@@ -33,4 +34,63 @@ public class CampaignsController(CampaignRepository repo) : ControllerBase
         var id = await repo.CreateAsync(req, User.GetUserId());
         return Ok(new { id });
     }
+
+    [HttpGet("{id}/publish")]
+    public async Task<IActionResult> GetPublishSettings(Guid id)
+    {
+        var settings = await showcaseRepo.GetPublishSettingsAsync(id);
+        if (settings is null) return NotFound();
+        return Ok(settings);
+    }
+
+    [HttpPut("{id}/publish")]
+    public async Task<IActionResult> UpdatePublishSettings(Guid id, [FromBody] PublishRequest req)
+    {
+        if (req.Visibility is not ("private" or "unlisted" or "public"))
+            return BadRequest("Visibility must be private, unlisted, or public");
+
+        string? slug = req.Slug;
+        if (req.Visibility != "private")
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+            {
+                var campaigns = await repo.GetCampaignsAsync(User.GetUserId());
+                var campaign = campaigns.FirstOrDefault(c => c.Id == id);
+                slug = GenerateSlug(campaign?.Name ?? "chronicle");
+            }
+            else
+            {
+                slug = GenerateSlug(slug);
+            }
+
+            if (!await showcaseRepo.IsSlugAvailableAsync(slug, id))
+                slug += "-" + Guid.NewGuid().ToString()[..4];
+        }
+        else
+        {
+            slug = null;
+        }
+
+        await showcaseRepo.UpdatePublishSettingsAsync(id, User.GetUserId(),
+            req.Visibility, slug, req.Summary, req.Excerpt);
+
+        var updated = await showcaseRepo.GetPublishSettingsAsync(id);
+        return Ok(updated);
+    }
+
+    private static string GenerateSlug(string input)
+    {
+        var slug = input.ToLowerInvariant().Trim();
+        slug = SlugRegex().Replace(slug, "-");
+        slug = MultiDashRegex().Replace(slug, "-");
+        slug = slug.Trim('-');
+        if (slug.Length > 120) slug = slug[..120].TrimEnd('-');
+        return slug;
+    }
+
+    [GeneratedRegex(@"[^a-z0-9\-]")]
+    private static partial Regex SlugRegex();
+
+    [GeneratedRegex(@"-{2,}")]
+    private static partial Regex MultiDashRegex();
 }

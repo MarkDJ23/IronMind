@@ -236,14 +236,22 @@ public class GameController(
     }
 
     private const string OocSystemPrompt = """
-        You are an out-of-character assistant for an Ironsworn solo RPG campaign.
-        Help the player with rules questions, world-building, creating enemies/NPCs,
-        brainstorming vow ideas, discussing strategy, or any meta-game concerns.
-        Be concise and helpful. You are NOT narrating the game — that happens in the
-        main IC chat. Do not write narrative prose or move the story forward here.
-        When suggesting enemies, include a name and rank (troublesome/dangerous/formidable/extreme/epic).
-        When suggesting vows, include a clear objective and recommended rank.
+        You are a concise out-of-character helper for an Ironsworn solo RPG session.
+        You have full context of the campaign state and recent story events below.
+        Answer in 1-3 short paragraphs max. Use bullet points for lists. No narrative prose.
+        Help with: rules, strategy, vow/NPC/enemy ideas, move advice, world-building questions.
+        When suggesting vows, give a clear objective + recommended rank.
+        When suggesting enemies, give a name + rank (troublesome/dangerous/formidable/extreme/epic).
+        Do NOT narrate or advance the story — that happens in the main IC chat.
         """;
+
+    [HttpGet("ooc")]
+    public async Task<IActionResult> GetOocMessages(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var messages = await repo.LoadOocMessagesAsync(campaignId);
+        return Ok(messages.Select(m => new { m.Role, m.Content }));
+    }
 
     [HttpPost("ooc")]
     [EnableRateLimiting("claude")]
@@ -265,9 +273,37 @@ public class GameController(
         Response.Headers["Cache-Control"] = "no-cache";
         Response.Headers["Connection"] = "keep-alive";
 
-        var stateContext = $"[CAMPAIGN CONTEXT]\nCharacter: {session.Character.Name}\n" +
-            $"Health: {session.Character.Health}/5  Spirit: {session.Character.Spirit}/5  Supply: {session.Character.Supply}/5\n" +
-            $"Momentum: {session.Character.Momentum}";
+        var ctx = new StringBuilder();
+        ctx.AppendLine("[CAMPAIGN CONTEXT]");
+        ctx.AppendLine($"Character: {session.Character.Name}");
+        ctx.AppendLine($"Health: {session.Character.Health}/5  Spirit: {session.Character.Spirit}/5  Supply: {session.Character.Supply}/5  Momentum: {session.Character.Momentum}");
+        if (!string.IsNullOrWhiteSpace(session.CurrentLocation))
+            ctx.AppendLine($"Location: {session.CurrentLocation}");
+        if (session.ActiveVows.Count > 0)
+            ctx.AppendLine($"Active Vows: {string.Join(", ", session.ActiveVows.Select(v => $"{v.Name} ({v.Rank})"))}");
+        if (session.ActiveJourney != null)
+            ctx.AppendLine($"Active Journey: {session.ActiveJourney.Name} ({session.ActiveJourney.Rank})");
+        if (session.ActiveCombat != null)
+            ctx.AppendLine($"Active Combat: {session.ActiveCombat.Name} ({session.ActiveCombat.Rank})");
+        if (session.Npcs.Count > 0)
+            ctx.AppendLine($"NPCs: {string.Join(", ", session.Npcs.Where(n => n.IsAlive).Select(n => n.Name + (string.IsNullOrWhiteSpace(n.Role) ? "" : $" ({n.Role})")))}");
+        if (!string.IsNullOrWhiteSpace(session.JournalSummary))
+            ctx.AppendLine($"Story so far: {session.JournalSummary}");
+        if (!string.IsNullOrWhiteSpace(session.EstablishedLore))
+            ctx.AppendLine($"Established lore: {session.EstablishedLore}");
+
+        var recentIc = session.Messages
+            .Where(m => !m.IsOoc)
+            .TakeLast(6)
+            .ToList();
+        if (recentIc.Count > 0)
+        {
+            ctx.AppendLine("\n[RECENT STORY]");
+            foreach (var m in recentIc)
+                ctx.AppendLine($"{(m.Role == "user" ? "Player" : "GM")}: {(m.Content.Length > 300 ? m.Content[..300] + "..." : m.Content)}");
+        }
+
+        var stateContext = ctx.ToString();
 
         var messages = new List<object>();
         messages.Add(new { role = "user", content = stateContext });

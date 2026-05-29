@@ -50,6 +50,12 @@
   border-bottom-color: var(--accent);
 }
 
+.journal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .journal-close {
   background: none;
   border: none;

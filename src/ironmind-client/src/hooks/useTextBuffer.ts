@@ -1,12 +1,14 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
-const CHARS_PER_TICK = 3;
-const TICK_MS = 12;
+const CHARS_PER_TICK = 2;
+const TICK_MS = 16;
+const BUFFER_DELAY_MS = 150;
 
 export function useTextBuffer() {
   const bufferRef = useRef('');
   const displayedRef = useRef('');
   const timerRef = useRef<ReturnType<typeof setInterval>>(undefined);
+  const delayRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [displayed, setDisplayed] = useState('');
 
   const drain = useCallback(() => {
@@ -17,17 +19,30 @@ export function useTextBuffer() {
       }
       return;
     }
-    const next = bufferRef.current.slice(0, displayedRef.current.length + CHARS_PER_TICK);
+    const remaining = bufferRef.current.length - displayedRef.current.length;
+    const speed = remaining > 80 ? 6 : remaining > 30 ? 4 : CHARS_PER_TICK;
+    const next = bufferRef.current.slice(0, displayedRef.current.length + speed);
     displayedRef.current = next;
     setDisplayed(next);
   }, []);
 
-  const push = useCallback((text: string) => {
-    bufferRef.current = text;
+  const startDrain = useCallback(() => {
     if (!timerRef.current) {
       timerRef.current = setInterval(drain, TICK_MS);
     }
   }, [drain]);
+
+  const push = useCallback((text: string) => {
+    bufferRef.current = text;
+    if (!timerRef.current && !delayRef.current) {
+      delayRef.current = setTimeout(() => {
+        delayRef.current = undefined;
+        startDrain();
+      }, BUFFER_DELAY_MS);
+    } else if (timerRef.current) {
+      // already draining
+    }
+  }, [startDrain]);
 
   const flush = useCallback(() => {
     if (timerRef.current) {
@@ -43,6 +58,10 @@ export function useTextBuffer() {
       clearInterval(timerRef.current);
       timerRef.current = undefined;
     }
+    if (delayRef.current) {
+      clearTimeout(delayRef.current);
+      delayRef.current = undefined;
+    }
     bufferRef.current = '';
     displayedRef.current = '';
     setDisplayed('');
@@ -51,6 +70,7 @@ export function useTextBuffer() {
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (delayRef.current) clearTimeout(delayRef.current);
     };
   }, []);
 

@@ -18,7 +18,11 @@ import { PlayerInput } from './components/PlayerInput';
 import { InlineRollCard, type RollSubmission } from './components/InlineRollCard';
 import { RollSetupModal, type RollInitData } from './components/RollSetupModal';
 import { ProgressToast } from './components/ProgressToast';
-import { MovePalette, type PaletteMove } from './components/MovePalette';
+import { MovePalette, type PaletteMove, CATEGORIES, DELVE_CATEGORIES } from './components/MovePalette';
+
+const ALL_MOVES_BY_NAME = new Map<string, PaletteMove>(
+  [...CATEGORIES, ...DELVE_CATEGORIES].flatMap(c => c.moves).map(m => [m.name.toLowerCase(), m])
+);
 import { CampaignMenu } from './components/CampaignMenu';
 import { CreateWizard, type WizardMapData } from './components/CreateWizard';
 import { LoginPage } from './components/LoginPage';
@@ -30,6 +34,8 @@ import { StatusPanel } from './components/StatusPanel';
 import { OraclePanel } from './components/OraclePanel';
 import { IronlandsMap } from './components/IronlandsMap';
 import { AdminPanel } from './components/AdminPanel';
+import { PublishModal } from './components/PublishModal';
+import { PopoutWindow } from './components/PopoutWindow';
 import './App.css';
 
 type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing' | 'admin';
@@ -106,7 +112,7 @@ function PinnedTrackCard({
   );
 }
 
-function DraggablePanel({ title, width = 280, pos, anchorRef, onMove, onClose, className, children }: {
+function DraggablePanel({ title, width = 280, pos, anchorRef, onMove, onClose, className, headerButtons, children }: {
   title: string;
   width?: number;
   pos: { x: number; y: number } | null;
@@ -114,6 +120,7 @@ function DraggablePanel({ title, width = 280, pos, anchorRef, onMove, onClose, c
   onMove: (p: { x: number; y: number }) => void;
   onClose: () => void;
   className?: string;
+  headerButtons?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
@@ -154,7 +161,10 @@ function DraggablePanel({ title, width = 280, pos, anchorRef, onMove, onClose, c
         }}
       >
         <span className="draggable-panel-title">{title}</span>
-        <button className="draggable-panel-close" onClick={onClose}>✕</button>
+        <div className="draggable-panel-actions">
+          {headerButtons}
+          <button className="draggable-panel-close" onClick={onClose}>✕</button>
+        </div>
       </div>
       <div className="draggable-panel-body">
         {children}
@@ -172,8 +182,13 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
+  const [oocPopped, setOocPopped] = useState(false);
+  const [oocFontSize, setOocFontSize] = useState(13);
+  const [oocClearKey, setOocClearKey] = useState(0);
+  const [journalPopped, setJournalPopped] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
   const [oracleOpen, setOracleOpen] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
   const [uiSize, setUiSize] = useState<UiSize>(() => {
     const saved = loadUiSize();
     applyUiSize(saved);
@@ -344,10 +359,41 @@ export default function App() {
 
     const moveResponse = await sendMessage(campaignId, text, streamCallbacks, model);
     if (moveResponse) {
+      const moveDef = ALL_MOVES_BY_NAME.get(moveResponse.moveName.toLowerCase());
+      if (moveDef?.validStats && moveDef.validStats.length > 0) {
+        const validStatNames = moveDef.validStats.map(vs => vs.stat);
+        if (!validStatNames.includes(moveResponse.stat)) {
+          moveResponse.stat = moveDef.stat;
+          const statMap: Record<string, number> = {
+            edge: character.edge, heart: character.heart, iron: character.iron,
+            shadow: character.shadow, wits: character.wits,
+            health: character.health, spirit: character.spirit, supply: character.supply,
+          };
+          moveResponse.statValue = statMap[moveDef.stat] ?? moveResponse.statValue;
+        }
+      }
       setPendingMove(moveResponse);
       setWaiting(false);
     }
   }, [campaignId, model]);
+
+  const handleRollSubmitOnly = useCallback((
+    move: MoveRequiredResponse,
+    submission: RollSubmission
+  ) => {
+    setPendingMove(null); setRollInit(null);
+    const { result: rollResult, commentary } = submission;
+    const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue})${rollResult.bonus > 0 ? ` + ${rollResult.bonus} fwd` : ''}`;
+    const userContent = commentary
+      ? `[${rollLabel}]\n${commentary}`
+      : `[${rollLabel}]`;
+    setMessages(prev => [...prev, {
+      id: makeId(),
+      role: 'user',
+      content: userContent,
+      rollResult,
+    }]);
+  }, []);
 
   const handleRollSubmit = useCallback(async (
     move: MoveRequiredResponse,
@@ -358,7 +404,7 @@ export default function App() {
     setWaiting(true);
 
     const { result: rollResult, commentary } = submission;
-    const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue}) + ${rollResult.bonus} fwd`;
+    const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue})${rollResult.bonus > 0 ? ` + ${rollResult.bonus} fwd` : ''}`;
     const userContent = commentary
       ? `[${rollLabel}]\n${commentary}`
       : `[${rollLabel}]`;
@@ -615,6 +661,7 @@ export default function App() {
                 init={rollInit}
                 momentum={character.momentum}
                 onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
+                onSubmitOnly={(submission) => handleRollSubmitOnly(pendingMove, submission)}
                 onBurnMomentum={() => handleMomentumChange(character.momentumReset)}
                 onDismiss={() => { setPendingMove(null); setRollInit(null); }}
               />
@@ -663,6 +710,12 @@ export default function App() {
                 >
                   OOC
                 </button>
+                <button
+                  className={`palette-action-btn${publishOpen ? ' active' : ''}`}
+                  onClick={() => setPublishOpen(!publishOpen)}
+                >
+                  Share
+                </button>
               </>
             ) : undefined}
           />
@@ -670,7 +723,7 @@ export default function App() {
         </div>
       </div>
 
-      {oocOpen && campaignId && (
+      {oocOpen && campaignId && !oocPopped && (
         <DraggablePanel
           title="OOC"
           width={340}
@@ -679,13 +732,42 @@ export default function App() {
           onMove={setOocPos}
           onClose={() => setOocOpen(false)}
           className="ooc-draggable"
+          headerButtons={
+            <>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.max(10, s - 1))} title="Decrease text size">−</button>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.min(20, s + 1))} title="Increase text size">+</button>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocClearKey(k => k + 1)} title="Clear chat">⌫</button>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocPopped(true)} title="Pop out to window">⧉</button>
+            </>
+          }
         >
           <OocPanel
             campaignId={campaignId}
             model={model}
+            fontSize={oocFontSize}
+            clearKey={oocClearKey}
             onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
           />
         </DraggablePanel>
+      )}
+      {oocOpen && campaignId && oocPopped && (
+        <PopoutWindow title="OOC" width={400} height={500} onClose={() => { setOocPopped(false); setOocOpen(false); }}>
+          <div className="popout-ooc">
+            <div className="popout-toolbar">
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.max(10, s - 1))} title="Decrease text size">−</button>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.min(20, s + 1))} title="Increase text size">+</button>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocClearKey(k => k + 1)} title="Clear chat">⌫</button>
+              <button className="draggable-panel-hdr-btn" onClick={() => setOocPopped(false)} title="Pop back in">⧉</button>
+            </div>
+            <OocPanel
+              campaignId={campaignId}
+              model={model}
+              fontSize={oocFontSize}
+              clearKey={oocClearKey}
+              onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
+            />
+          </div>
+        </PopoutWindow>
       )}
 
       {oracleOpen && campaignId && (
@@ -707,7 +789,14 @@ export default function App() {
       {pendingMove && !rollInit && (
         <RollSetupModal
           move={pendingMove}
-          onRoll={(data) => setRollInit(data)}
+          character={character}
+          validStats={ALL_MOVES_BY_NAME.get(pendingMove.moveName.toLowerCase())?.validStats}
+          onRoll={(data) => {
+            if (data.overrideStat && data.overrideStatValue !== undefined) {
+              setPendingMove(prev => prev ? { ...prev, stat: data.overrideStat!, statValue: data.overrideStatValue! } : prev);
+            }
+            setRollInit(data);
+          }}
           onCancel={() => { setPendingMove(null); setRollInit(null); }}
         />
       )}
@@ -726,14 +815,28 @@ export default function App() {
         />
       )}
 
-      {journalOpen && campaignId && (
+      {journalOpen && campaignId && !journalPopped && (
         <Journal
           campaignId={campaignId}
           pinnedIds={pinnedTracks.map(t => t.id)}
           onPin={handlePin}
           onUnpin={handleUnpin}
           onClose={() => setJournalOpen(false)}
+          onPopout={() => setJournalPopped(true)}
         />
+      )}
+      {journalOpen && campaignId && journalPopped && (
+        <PopoutWindow title="Journal" width={520} height={650} onClose={() => { setJournalPopped(false); setJournalOpen(false); }}>
+          <div className="popout-journal">
+            <Journal
+              campaignId={campaignId}
+              pinnedIds={pinnedTracks.map(t => t.id)}
+              onPin={handlePin}
+              onUnpin={handleUnpin}
+              onClose={() => { setJournalPopped(false); setJournalOpen(false); }}
+            />
+          </div>
+        </PopoutWindow>
       )}
 
       {progressOpen && campaignId && (
@@ -778,6 +881,10 @@ export default function App() {
 
       {settingsOpen && (
         <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onClose={() => setSettingsOpen(false)} />
+      )}
+
+      {publishOpen && campaignId && (
+        <PublishModal campaignId={campaignId} onClose={() => setPublishOpen(false)} />
       )}
     </div>
   );

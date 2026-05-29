@@ -228,7 +228,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
       const pos = clientToPercent(e.clientX, e.clientY);
       if (pos) {
         setAddingAt(pos);
-        setAddText(journeySuggestion ? journeySuggestion.name : '');
+        setAddText(journeySuggestion ? journeySuggestion.name.replace(/^Journey to /i, '') : '');
       }
     }
     if (tool === 'none') {

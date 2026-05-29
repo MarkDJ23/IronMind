@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import './MovePalette.css';
 
+export type StatOption = { stat: string; when: string };
+
 export type PaletteMove = {
   id: string;
   name: string;
-  stat: string;   // 'edge'|'heart'|'iron'|'shadow'|'wits'|'supply'|'any'|'progress'|'none'
+  stat: string;   // default stat: 'edge'|'heart'|'iron'|'shadow'|'wits'|'supply'|'any'|'progress'|'none'
+  validStats?: StatOption[];
   trigger: string;
 };
 
@@ -14,57 +17,120 @@ export const CATEGORIES: Category[] = [
   {
     id: 'adventure', label: 'Adventure',
     moves: [
-      { id: 'face_danger',           name: 'Face Danger',           stat: 'any',      trigger: 'When you attempt something risky or react to an imminent threat, envision your action and roll.' },
-      { id: 'secure_an_advantage',   name: 'Secure an Advantage',   stat: 'any',      trigger: 'When you assess a situation, make preparations, or attempt to gain leverage, envision your action and roll.' },
-      { id: 'gather_information',    name: 'Gather Information',    stat: 'wits',     trigger: 'When you search an area, ask questions, conduct an investigation, or follow a track, roll +wits.' },
-      { id: 'heal',                  name: 'Heal',                  stat: 'wits',     trigger: 'When you treat an injury or ailment, roll +wits.' },
-      { id: 'resupply',              name: 'Resupply',              stat: 'wits',     trigger: 'When you hunt, forage, or scavenge, roll +wits.' },
-      { id: 'make_camp',             name: 'Make Camp',             stat: 'supply',   trigger: 'When you rest and recover for several hours in the wild, roll +supply.' },
-      { id: 'undertake_a_journey',   name: 'Undertake a Journey',   stat: 'wits',     trigger: 'When you travel across hazardous or unfamiliar lands, roll +wits.' },
+      { id: 'face_danger', name: 'Face Danger', stat: 'any', trigger: 'When you attempt something risky or react to an imminent threat, envision your action and roll.', validStats: [
+        { stat: 'edge', when: 'Speed, agility, or precision' },
+        { stat: 'heart', when: 'Courage, loyalty, or charm' },
+        { stat: 'iron', when: 'Aggressive action, strength, or endurance' },
+        { stat: 'shadow', when: 'Deception, stealth, or trickery' },
+        { stat: 'wits', when: 'Expertise, insight, or observation' },
+      ]},
+      { id: 'secure_an_advantage', name: 'Secure an Advantage', stat: 'any', trigger: 'When you assess a situation, make preparations, or attempt to gain leverage, envision your action and roll.', validStats: [
+        { stat: 'edge', when: 'Speed, agility, or precision' },
+        { stat: 'heart', when: 'Courage, loyalty, or charm' },
+        { stat: 'iron', when: 'Aggressive action, strength, or endurance' },
+        { stat: 'shadow', when: 'Deception, stealth, or trickery' },
+        { stat: 'wits', when: 'Expertise, insight, or observation' },
+      ]},
+      { id: 'gather_information', name: 'Gather Information', stat: 'wits', trigger: 'When you search an area, ask questions, conduct an investigation, or follow a track, roll +wits.', validStats: [
+        { stat: 'wits', when: 'Search, investigate, or follow a track' },
+      ]},
+      { id: 'heal', name: 'Heal', stat: 'wits', trigger: 'When you treat an injury or ailment, roll +wits. If healing self, roll lower of +wits or +iron.', validStats: [
+        { stat: 'wits', when: 'Treating others' },
+        { stat: 'iron', when: 'Healing yourself (use lower of wits or iron)' },
+      ]},
+      { id: 'resupply', name: 'Resupply', stat: 'wits', trigger: 'When you hunt, forage, or scavenge, roll +wits.', validStats: [
+        { stat: 'wits', when: 'Hunt, forage, or scavenge' },
+      ]},
+      { id: 'make_camp', name: 'Make Camp', stat: 'supply', trigger: 'When you rest and recover for several hours in the wild, roll +supply.', validStats: [
+        { stat: 'supply', when: 'Rest in the wild' },
+      ]},
+      { id: 'undertake_a_journey', name: 'Undertake a Journey', stat: 'wits', trigger: 'When you travel across hazardous or unfamiliar lands, roll +wits.', validStats: [
+        { stat: 'wits', when: 'Travel across hazardous or unfamiliar lands' },
+      ]},
       { id: 'reach_your_destination', name: 'Reach Your Destination', stat: 'progress', trigger: 'When your journey comes to an end, roll the challenge dice and compare to your progress.' },
     ],
   },
   {
     id: 'relationship', label: 'Relationship',
     moves: [
-      { id: 'compel',             name: 'Compel',             stat: 'heart',    trigger: 'When you attempt to persuade someone to do something, roll +heart (or +iron or +shadow).' },
-      { id: 'sojourn',            name: 'Sojourn',            stat: 'heart',    trigger: 'When you spend time in a community seeking rest, recuperation, or support, roll +heart.' },
-      { id: 'draw_the_circle',    name: 'Draw the Circle',    stat: 'heart',    trigger: 'When you challenge someone to a formal duel, or accept a challenge, roll +heart.' },
-      { id: 'forge_a_bond',       name: 'Forge a Bond',       stat: 'heart',    trigger: 'When you spend significant time with a person or community, roll +heart.' },
-      { id: 'test_your_bond',     name: 'Test Your Bond',     stat: 'heart',    trigger: 'When your bond is tested through conflict, betrayal, or circumstance, roll +heart.' },
+      { id: 'compel', name: 'Compel', stat: 'heart', trigger: 'When you attempt to persuade someone to do something, envision your approach and roll.', validStats: [
+        { stat: 'heart', when: 'Charm, pacify, barter, or convince (+1 if bonded)' },
+        { stat: 'iron', when: 'Threaten or incite' },
+        { stat: 'shadow', when: 'Lie or swindle' },
+      ]},
+      { id: 'sojourn', name: 'Sojourn', stat: 'heart', trigger: 'When you spend time in a community seeking rest, recuperation, or support, roll +heart.', validStats: [
+        { stat: 'heart', when: 'Seek assistance in a community (+1 if bonded)' },
+      ]},
+      { id: 'draw_the_circle', name: 'Draw the Circle', stat: 'heart', trigger: 'When you challenge someone to a formal duel, or accept a challenge, roll +heart.', validStats: [
+        { stat: 'heart', when: 'Challenge or accept a duel (+1 if bonded community)' },
+      ]},
+      { id: 'forge_a_bond', name: 'Forge a Bond', stat: 'heart', trigger: 'When you spend significant time with a person or community, roll +heart.', validStats: [
+        { stat: 'heart', when: 'Stand together or make sacrifices for their cause' },
+      ]},
+      { id: 'test_your_bond', name: 'Test Your Bond', stat: 'heart', trigger: 'When your bond is tested through conflict, betrayal, or circumstance, roll +heart.', validStats: [
+        { stat: 'heart', when: 'Bond tested by conflict or betrayal' },
+      ]},
       { id: 'write_your_epilogue', name: 'Write Your Epilogue', stat: 'progress', trigger: 'When you retire from your life as Ironsworn, roll the challenge dice and compare to your bonds progress.' },
     ],
   },
   {
     id: 'combat', label: 'Combat',
     moves: [
-      { id: 'enter_the_fray',  name: 'Enter the Fray',  stat: 'heart',    trigger: 'When you enter into combat, roll +heart (wary) or +edge (facing a distant foe) or +shadow (ambushing).' },
-      { id: 'strike',          name: 'Strike',          stat: 'iron',     trigger: 'When you attack in close quarters, roll +iron. When you attack at range, roll +edge.' },
-      { id: 'clash',           name: 'Clash',           stat: 'iron',     trigger: 'When your foe attacks and you stand and fight, roll +iron. Against a ranged attack, roll +edge.' },
-      { id: 'turn_the_tide',   name: 'Turn the Tide',   stat: 'any',      trigger: 'Once per fight, when you risk it all, you may make another move and add +1.' },
-      { id: 'end_the_fight',   name: 'End the Fight',   stat: 'progress', trigger: 'When you make a progress roll to defeat your foe, roll the challenge dice and compare to your progress.' },
-      { id: 'battle',          name: 'Battle',          stat: 'edge',     trigger: 'When you fight a battle and the outcome is uncertain, envision your approach and roll.' },
+      { id: 'enter_the_fray', name: 'Enter the Fray', stat: 'heart', trigger: 'When you enter into combat, set the rank of your foe(s), then roll to determine who is in control.', validStats: [
+        { stat: 'heart', when: 'Facing off against your foe' },
+        { stat: 'shadow', when: 'Ambushing or moving into position against an unaware foe' },
+        { stat: 'wits', when: 'Ambushed' },
+      ]},
+      { id: 'strike', name: 'Strike', stat: 'iron', trigger: 'When you have initiative and attack, roll +iron (close quarters) or +edge (ranged).', validStats: [
+        { stat: 'iron', when: 'Close quarters attack' },
+        { stat: 'edge', when: 'Ranged attack' },
+      ]},
+      { id: 'clash', name: 'Clash', stat: 'iron', trigger: 'When your foe has initiative and you fight back, roll +iron (close quarters) or +edge (ranged).', validStats: [
+        { stat: 'iron', when: 'Close quarters fight' },
+        { stat: 'edge', when: 'Ranged exchange or shooting at an advancing foe' },
+      ]},
+      { id: 'turn_the_tide', name: 'Turn the Tide', stat: 'any', trigger: 'Once per fight, when you risk it all, you may make another move and add +1.' },
+      { id: 'end_the_fight', name: 'End the Fight', stat: 'progress', trigger: 'When you make a progress roll to defeat your foe, roll the challenge dice and compare to your progress.' },
+      { id: 'battle', name: 'Battle', stat: 'any', trigger: 'When you fight a battle and it happens in a blur, envision your objective and roll.', validStats: [
+        { stat: 'edge', when: 'Fight at range or using speed and terrain' },
+        { stat: 'heart', when: 'Fight depending on courage, allies, or companions' },
+        { stat: 'iron', when: 'Fight in close to overpower opponents' },
+        { stat: 'shadow', when: 'Fight using trickery to befuddle opponents' },
+        { stat: 'wits', when: 'Fight using careful tactics to outsmart opponents' },
+      ]},
     ],
   },
   {
     id: 'suffer', label: 'Suffer',
     moves: [
-      { id: 'endure_harm',    name: 'Endure Harm',    stat: 'iron',  trigger: 'When you face physical damage, suffer -health equal to the harm and roll +iron or +heart.' },
-      { id: 'face_death',     name: 'Face Death',     stat: 'heart', trigger: 'When you are brought to the brink of death, roll +heart.' },
-      { id: 'endure_stress',  name: 'Endure Stress',  stat: 'heart', trigger: 'When you face mental shock or despair, suffer -spirit equal to the stress and roll +heart or +iron.' },
-      { id: 'face_desolation', name: 'Face Desolation', stat: 'heart', trigger: 'When you are brought to the brink of desolation, roll +heart.' },
-      { id: 'out_of_supply',  name: 'Out of Supply',  stat: 'none',  trigger: 'When your supply falls to 0, suffer -1 to health, spirit, and momentum.' },
-      { id: 'face_a_setback', name: 'Face a Setback', stat: 'none',  trigger: 'When your momentum is at its minimum and you suffer additional -momentum, choose one: lose 1 health, spirit, or supply.' },
+      { id: 'endure_harm', name: 'Endure Harm', stat: 'iron', trigger: 'When you face physical damage, suffer -health equal to the harm, then roll +health or +iron (whichever is higher).', validStats: [
+        { stat: 'iron', when: 'Use iron (if higher than current health)' },
+        { stat: 'health', when: 'Use health (if higher than iron)' },
+      ]},
+      { id: 'face_death', name: 'Face Death', stat: 'heart', trigger: 'When you are brought to the brink of death, roll +heart.', validStats: [
+        { stat: 'heart', when: 'Glimpse the world beyond' },
+      ]},
+      { id: 'endure_stress', name: 'Endure Stress', stat: 'heart', trigger: 'When you face mental shock or despair, suffer -spirit, then roll +heart or +spirit (whichever is higher).', validStats: [
+        { stat: 'heart', when: 'Use heart (if higher than current spirit)' },
+        { stat: 'spirit', when: 'Use spirit (if higher than heart)' },
+      ]},
+      { id: 'face_desolation', name: 'Face Desolation', stat: 'heart', trigger: 'When you are brought to the brink of desolation, roll +heart.', validStats: [
+        { stat: 'heart', when: 'Brink of desolation' },
+      ]},
+      { id: 'out_of_supply', name: 'Out of Supply', stat: 'none', trigger: 'When your supply falls to 0, suffer -1 to health, spirit, and momentum.' },
+      { id: 'face_a_setback', name: 'Face a Setback', stat: 'none', trigger: 'When your momentum is at its minimum and you suffer additional -momentum, choose one: lose 1 health, spirit, or supply.' },
     ],
   },
   {
     id: 'quest', label: 'Quest',
     moves: [
-      { id: 'swear_an_iron_vow',  name: 'Swear an Iron Vow',  stat: 'heart',    trigger: 'When you swear upon iron to complete a quest, roll +heart.' },
-      { id: 'reach_a_milestone',  name: 'Reach a Milestone',  stat: 'none',     trigger: 'When you make significant progress in your quest, mark progress per the rank of the vow.' },
-      { id: 'fulfill_your_vow',   name: 'Fulfill Your Vow',   stat: 'progress', trigger: 'When you achieve what you swore to do, roll the challenge dice and compare to your progress.' },
-      { id: 'forsake_your_vow',   name: 'Forsake Your Vow',   stat: 'none',     trigger: 'When you renounce your quest, or when you choose to abandon it, clear the progress and suffer the cost.' },
-      { id: 'advance',            name: 'Advance',            stat: 'none',     trigger: 'When you focus on your skills or spend time in reflection, you may spend 3 experience to add a new asset, or 2 to upgrade one.' },
+      { id: 'swear_an_iron_vow', name: 'Swear an Iron Vow', stat: 'heart', trigger: 'When you swear upon iron to complete a quest, roll +heart (+1 if bonded).', validStats: [
+        { stat: 'heart', when: 'Swear an oath (+1 if bonded to person or community)' },
+      ]},
+      { id: 'reach_a_milestone', name: 'Reach a Milestone', stat: 'none', trigger: 'When you make significant progress in your quest, mark progress per the rank of the vow.' },
+      { id: 'fulfill_your_vow', name: 'Fulfill Your Vow', stat: 'progress', trigger: 'When you achieve what you swore to do, roll the challenge dice and compare to your progress.' },
+      { id: 'forsake_your_vow', name: 'Forsake Your Vow', stat: 'none', trigger: 'When you renounce your quest, or when you choose to abandon it, clear the progress and suffer the cost.' },
+      { id: 'advance', name: 'Advance', stat: 'none', trigger: 'When you focus on your skills or spend time in reflection, you may spend 3 experience to add a new asset, or 2 to upgrade one.' },
     ],
   },
   {
@@ -80,13 +146,25 @@ export const DELVE_CATEGORIES: Category[] = [
   {
     id: 'delve', label: 'Delve',
     moves: [
-      { id: 'discover_a_site',      name: 'Discover a Site',      stat: 'none',     trigger: 'When you resolve to enter a perilous site in pursuit of an objective, choose the theme and domain and give it a rank.' },
-      { id: 'delve_the_depths',     name: 'Delve the Depths',     stat: 'any',      trigger: 'When you traverse an area within a perilous site, envision your surroundings. Roll +edge (haste), +shadow (stealth/trickery), or +wits (observation/expertise).' },
-      { id: 'find_an_opportunity',  name: 'Find an Opportunity',  stat: 'none',     trigger: 'When you encounter a helpful situation or feature within a site, roll on the opportunity table.' },
-      { id: 'reveal_a_danger',      name: 'Reveal a Danger',      stat: 'none',     trigger: 'When you encounter a risky situation within a site, envision the danger or roll on the danger table.' },
-      { id: 'check_your_gear',      name: 'Check Your Gear',      stat: 'supply',   trigger: 'When you check to see if you have a specific helpful item, and you have at least +1 supply, roll +supply.' },
+      { id: 'discover_a_site', name: 'Discover a Site', stat: 'none', trigger: 'When you resolve to enter a perilous site in pursuit of an objective, choose the theme and domain and give it a rank.' },
+      { id: 'delve_the_depths', name: 'Delve the Depths', stat: 'any', trigger: 'When you traverse an area within a perilous site, envision your approach and roll.', validStats: [
+        { stat: 'edge', when: 'Navigate with haste' },
+        { stat: 'shadow', when: 'Move with stealth or trickery' },
+        { stat: 'wits', when: 'Scout ahead or observe carefully' },
+      ]},
+      { id: 'find_an_opportunity', name: 'Find an Opportunity', stat: 'none', trigger: 'When you encounter a helpful situation or feature within a site, roll on the opportunity table.' },
+      { id: 'reveal_a_danger', name: 'Reveal a Danger', stat: 'none', trigger: 'When you encounter a risky situation within a site, envision the danger or roll on the danger table.' },
+      { id: 'check_your_gear', name: 'Check Your Gear', stat: 'supply', trigger: 'When you check to see if you have a specific helpful item, and you have at least +1 supply, roll +supply.', validStats: [
+        { stat: 'supply', when: 'Check if you have a specific item' },
+      ]},
       { id: 'locate_your_objective', name: 'Locate Your Objective', stat: 'progress', trigger: 'When your exploration of a site comes to an end, roll the challenge dice and compare to your progress. Momentum is ignored.' },
-      { id: 'escape_the_depths',    name: 'Escape the Depths',    stat: 'any',      trigger: 'When you flee or withdraw from a site. Roll +edge (speed), +heart (steel yourself), +iron (fight), +wits (retrace/navigate), or +shadow (stealth).' },
+      { id: 'escape_the_depths', name: 'Escape the Depths', stat: 'any', trigger: 'When you flee or withdraw from a site, envision how you find your way out and roll.', validStats: [
+        { stat: 'edge', when: 'Flee with speed' },
+        { stat: 'heart', when: 'Steel yourself and push through' },
+        { stat: 'iron', when: 'Fight your way out' },
+        { stat: 'wits', when: 'Retrace your steps or navigate' },
+        { stat: 'shadow', when: 'Sneak out with stealth' },
+      ]},
     ],
   },
   {

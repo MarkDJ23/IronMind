@@ -97,6 +97,36 @@ export interface CampaignSummary {
   updatedAt: string;
 }
 
+export interface ShowcaseCampaign {
+  slug: string;
+  title: string;
+  characterName: string;
+  summary: string | null;
+  updatedAt: string;
+  excerptPreview: string | null;
+}
+
+export interface ChronicleDetail {
+  slug: string;
+  title: string;
+  summary: string | null;
+  excerpt: string | null;
+  characterName: string;
+  worldTruths: string | null;
+  notableNpcs: { name: string; role: string | null }[];
+  activeVows: { name: string; rank: string; progress: number }[];
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+export interface PublishSettings {
+  visibility: 'private' | 'unlisted' | 'public';
+  slug: string | null;
+  summary: string | null;
+  excerpt: string | null;
+  publishedAt: string | null;
+}
+
 export interface CreateCampaignRequest {
   campaignName: string;
   characterName: string;

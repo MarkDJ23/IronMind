@@ -109,7 +109,7 @@ export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick
         <div className={`roll-result ${rollResult.outcome}`}>
           <span className="roll-outcome">{OUTCOME_LABELS[rollResult.outcome]}{rollResult.isMatch ? ' (Match!)' : ''}</span>
           <span className="roll-dice">
-            [{rollResult.actionDie} + {rollResult.statValue} + {rollResult.bonus}] vs [{rollResult.challengeDice[0]}, {rollResult.challengeDice[1]}]
+            [{rollResult.actionDie} + {rollResult.statValue}{rollResult.bonus > 0 ? ` + ${rollResult.bonus}` : ''} = {rollResult.actionDie + rollResult.statValue + rollResult.bonus}] vs [{rollResult.challengeDice[0]}, {rollResult.challengeDice[1]}]
           </span>
         </div>
       )}

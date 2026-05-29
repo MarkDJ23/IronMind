@@ -70,6 +70,7 @@ export function CampaignMenu({ onSelect, onCreate, onSettings, isAdmin, onAdmin 
   return (
     <div className="campaign-menu">
       <div className="campaign-menu__top-bar">
+        <a href="/showcase" className="campaign-menu__admin-btn">Chronicles</a>
         {isAdmin && onAdmin && (
           <button className="campaign-menu__admin-btn" onClick={onAdmin}>Admin</button>
         )}

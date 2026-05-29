@@ -1,0 +1,282 @@
+.chronicle-page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  padding: 2rem;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.chronicle-loading,
+.chronicle-not-found {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 4rem 0;
+}
+
+.chronicle-not-found h2 {
+  color: var(--text);
+  margin: 0 0 0.5rem;
+}
+
+.chronicle-not-found p {
+  margin: 0 0 1.5rem;
+}
+
+.chronicle-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.chronicle-back,
+.chronicle-signin {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  padding: 7px 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  background: var(--surface-raise);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.chronicle-back:hover,
+.chronicle-signin:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.chronicle-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.chronicle-title {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.chronicle-character {
+  font-size: var(--text-md);
+  color: var(--text);
+  margin: 0.5rem 0 0;
+}
+
+.chronicle-date {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  margin: 0.4rem 0 0;
+}
+
+.chronicle-section {
+  margin-bottom: 2rem;
+}
+
+.chronicle-section-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.8rem;
+}
+
+.chronicle-summary {
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0;
+}
+
+.chronicle-text {
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* ── World Truths accordion ── */
+.chronicle-truths {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chronicle-truth {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  transition: border-color 0.15s, background 0.15s;
+  width: 100%;
+}
+
+.chronicle-truth:hover {
+  border-color: var(--border-light);
+}
+
+.chronicle-truth.open {
+  border-color: var(--accent-dim);
+  background: var(--surface-raise);
+}
+
+.chronicle-truth__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chronicle-truth__category {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chronicle-truth__chevron {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+.chronicle-truth__label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 0.2rem 0 0;
+}
+
+.chronicle-truth__desc {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0.5rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Vows ── */
+.chronicle-vows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.chronicle-vow {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+}
+
+.chronicle-vow__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.chronicle-vow__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chronicle-vow__rank {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.chronicle-progress {
+  display: flex;
+  gap: 3px;
+}
+
+.chronicle-progress__box {
+  width: 100%;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-raise);
+}
+
+.chronicle-progress__box--full {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chronicle-progress__box--partial {
+  background: var(--accent-dim);
+  border-color: var(--accent-dim);
+}
+
+/* ── NPCs ── */
+.chronicle-npcs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.chronicle-npc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+}
+
+.chronicle-npc__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chronicle-npc__role {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+/* ── Excerpt ── */
+.chronicle-excerpt {
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 0;
+  padding: 1rem 1.4rem;
+  border-left: 3px solid var(--accent-dim);
+  background: var(--surface);
+  border-radius: 0 6px 6px 0;
+  white-space: pre-line;
+}
+
+/* ── Footer ── */
+.chronicle-footer {
+  text-align: center;
+  padding: 2rem 0;
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+}
+
+.chronicle-footer p { margin: 0; }
+
+.chronicle-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.chronicle-link:hover { text-decoration: underline; }

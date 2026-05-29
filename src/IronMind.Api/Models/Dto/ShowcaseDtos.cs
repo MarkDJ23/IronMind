@@ -1,0 +1,20 @@
+namespace IronMind.Api.Models.Dto;
+
+public record ShowcaseCampaignDto(
+    string Slug, string Title, string CharacterName,
+    string? Summary, DateTime UpdatedAt, string? ExcerptPreview);
+
+public record ChronicleDetailDto(
+    string Slug, string Title, string? Summary, string? Excerpt,
+    string CharacterName, string? WorldTruths,
+    List<ChronicleNpcDto> NotableNpcs,
+    List<ChronicleVowDto> ActiveVows,
+    DateTime? PublishedAt, DateTime UpdatedAt);
+
+public record ChronicleNpcDto(string Name, string? Role);
+
+public record ChronicleVowDto(string Name, string Rank, int Progress);
+
+public record PublishRequest(string Visibility, string? Slug, string? Summary, string? Excerpt);
+
+public record PublishSettingsDto(string Visibility, string? Slug, string? Summary, string? Excerpt, DateTime? PublishedAt);

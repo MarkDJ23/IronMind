@@ -6,6 +6,7 @@ import type {
   StateDiffEvent,
   CampaignSummary,
   CreateCampaignRequest,
+  PublishSettings,
 } from '../types/game';
 import { getAccessToken, refreshTokens } from './auth';
 
@@ -396,6 +397,33 @@ export async function sendOoc(
     onDone: callbacks.onDone,
     onError: callbacks.onError,
   });
+}
+
+// Publish endpoints
+export async function getPublishSettings(campaignId: string): Promise<PublishSettings> {
+  const res = await authFetch(`/api/campaigns/${campaignId}/publish`);
+  if (!res.ok) throw new Error('Failed to fetch publish settings');
+  return res.json();
+}
+
+export async function updatePublishSettings(
+  campaignId: string,
+  settings: { visibility: string; slug?: string | null; summary?: string | null; excerpt?: string | null }
+): Promise<PublishSettings> {
+  const res = await authFetch(`/api/campaigns/${campaignId}/publish`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(settings),
+  });
+  if (!res.ok) throw new Error('Failed to update publish settings');
+  return res.json();
+}
+
+// OOC history
+export async function fetchOocMessages(campaignId: string): Promise<{ role: 'user' | 'assistant'; content: string }[]> {
+  const res = await authFetch(`${gameBase(campaignId)}/ooc`);
+  if (!res.ok) return [];
+  return res.json();
 }
 
 // Campaign endpoints

@@ -1,5 +1,48 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ── Popout window overrides ─────────────────────────────── */
+.popout-ooc {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+}
+
+.popout-ooc .ooc-panel {
+  flex: 1;
+  max-height: none;
+  height: auto;
+}
+
+.popout-ooc .ooc-feed {
+  flex: 1;
+}
+
+.popout-toolbar {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.popout-journal {
+  height: 100vh;
+  background: var(--bg);
+}
+
+.popout-journal .journal-panel {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
 .app {
   display: flex;
   flex-direction: column;
@@ -112,6 +155,25 @@
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
+
+.draggable-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.draggable-panel-hdr-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  padding: 0 5px;
+  border-radius: 3px;
+  transition: color 0.15s;
+  line-height: 1;
+}
+.draggable-panel-hdr-btn:hover { color: var(--text); }
 
 .draggable-panel-close {
   background: none;

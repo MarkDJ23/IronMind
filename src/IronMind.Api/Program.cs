@@ -28,6 +28,7 @@ builder.Services.AddHttpClient("anthropic");
 
 builder.Services.AddScoped<GameRepository>();
 builder.Services.AddScoped<CampaignRepository>();
+builder.Services.AddScoped<ShowcaseRepository>();
 builder.Services.AddScoped<UsageRepository>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UsageService>();
@@ -87,6 +88,12 @@ builder.Services.AddRateLimiter(opts =>
         o.PermitLimit = 20;
         o.Window = TimeSpan.FromMinutes(1);
         o.SegmentsPerWindow = 4;
+        o.QueueLimit = 0;
+    });
+    opts.AddFixedWindowLimiter("showcase", o =>
+    {
+        o.PermitLimit = 60;
+        o.Window = TimeSpan.FromMinutes(1);
         o.QueueLimit = 0;
     });
 });

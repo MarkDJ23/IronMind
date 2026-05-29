@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { MoveRequiredResponse, RollResult } from '../types/game';
 import type { RollInitData } from './RollSetupModal';
+import { MOVE_OUTCOMES } from '../data/moveOutcomes';
+import { rollOracle } from '../services/api';
 import './InlineRollCard.css';
 
 export type RollSubmission = {
@@ -13,6 +15,7 @@ interface Props {
   init: RollInitData;
   momentum: number;
   onSubmit: (submission: RollSubmission) => void;
+  onSubmitOnly?: (submission: RollSubmission) => void;
   onBurnMomentum?: () => void;
   onDismiss: () => void;
 }
@@ -28,12 +31,14 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, onSubmit, onBurnMomentum, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, onSubmit, onSubmitOnly, onBurnMomentum, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
   const [adds] = useState(init.adds);
   const [commentary, setCommentary] = useState('');
+  const [ptpResult, setPtpResult] = useState<string | null>(null);
+  const [ptpRolling, setPtpRolling] = useState(false);
 
   const statValue = move.statValue;
   const bonus = adds;
@@ -61,6 +66,7 @@ export function InlineRollCard({ move, init, momentum, onSubmit, onBurnMomentum,
     setActionDie(Math.ceil(Math.random() * 6));
     setChallenge1(Math.ceil(Math.random() * 10));
     setChallenge2(Math.ceil(Math.random() * 10));
+    setPtpResult(null);
   };
 
   const handleSubmit = () => {
@@ -125,8 +131,38 @@ export function InlineRollCard({ move, init, momentum, onSubmit, onBurnMomentum,
         </div>
 
         <div className={`irc-outcome irc-outcome--${currentOutcome}`}>
-          {OUTCOME_LABELS[currentOutcome]}
-          {isMatch && <span className="irc-match">Match!</span>}
+          <div className="irc-outcome__label">
+            {OUTCOME_LABELS[currentOutcome]}
+            {isMatch && <span className="irc-match">Match!</span>}
+          </div>
+          {MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome] && (
+            <p className="irc-outcome-desc">{MOVE_OUTCOMES.get(move.moveName.toLowerCase())![currentOutcome]}</p>
+          )}
+          {(MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome] ?? '').includes('Pay the Price') && (
+            <div className="irc-ptp">
+              {ptpResult ? (
+                <div className="irc-ptp-result">{ptpResult}</div>
+              ) : (
+                <button
+                  className="irc-ptp-btn"
+                  disabled={ptpRolling}
+                  onClick={async () => {
+                    setPtpRolling(true);
+                    try {
+                      const r = await rollOracle('pay_the_price');
+                      setPtpResult(`(${r.roll}) ${r.result}`);
+                    } catch {
+                      setPtpResult('Failed to roll');
+                    } finally {
+                      setPtpRolling(false);
+                    }
+                  }}
+                >
+                  {ptpRolling ? 'Rolling...' : 'Roll Pay the Price'}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <textarea
@@ -139,7 +175,10 @@ export function InlineRollCard({ move, init, momentum, onSubmit, onBurnMomentum,
 
         <div className="irc-actions">
           <button className="irc-btn irc-btn--reroll" onClick={handleReroll}>Re-Roll</button>
-          <button className="irc-btn irc-btn--submit" onClick={handleSubmit}>Submit</button>
+          {onSubmitOnly && (
+            <button className="irc-btn irc-btn--submit-only" onClick={() => onSubmitOnly({ result: makeResult(currentOutcome), commentary })}>Submit</button>
+          )}
+          <button className="irc-btn irc-btn--submit" onClick={handleSubmit}>{onSubmitOnly ? 'Submit & Continue' : 'Submit'}</button>
           {canBurn && (
             <button className="irc-btn irc-btn--burn" onClick={handleBurn}>
               Burn ({momentum})

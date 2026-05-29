@@ -13,6 +13,7 @@ interface Props {
   onPin: (track: JournalTrack) => void;
   onUnpin: (trackId: string) => void;
   onClose: () => void;
+  onPopout?: () => void;
 }
 
 type Tab = 'character' | 'assets' | 'vows' | 'journeys' | 'bonds';
@@ -264,7 +265,7 @@ function TrackCard({
   );
 }
 
-export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Props) {
+export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopout }: Props) {
   const [tab, setTab] = useState<Tab>('character');
   const [data, setData] = useState<JournalData | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -486,7 +487,10 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
               </button>
             ))}
           </div>
-          <button className="journal-close" onClick={onClose} aria-label="Close journal">✕</button>
+          <div className="journal-header-actions">
+            {onPopout && <button className="journal-close" onClick={onPopout} aria-label="Pop out journal" title="Pop out to window">⧉</button>}
+            <button className="journal-close" onClick={onClose} aria-label="Close journal">✕</button>
+          </div>
         </div>
 
         <div className="journal-body">

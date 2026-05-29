@@ -48,7 +48,7 @@
 .roll-result.miss       { background: var(--red-bg);    border-color: var(--red-border);   color: var(--red); }
 
 .roll-outcome { font-weight: 700; font-size: var(--text-sm); }
-.roll-dice    { font-family: monospace; color: inherit; opacity: 0.85; }
+.roll-dice    { font-size: var(--text-xs); color: inherit; }
 
 
 /* ── Inline move links ─────────────────────────────────────── */

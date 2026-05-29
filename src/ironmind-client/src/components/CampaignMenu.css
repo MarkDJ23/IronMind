@@ -164,6 +164,7 @@
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
   letter-spacing: 0.04em;
+  text-decoration: none;
 }
 
 .campaign-menu__admin-btn:hover {
