@@ -8,6 +8,7 @@ import './InlineRollCard.css';
 export type RollSubmission = {
   result: RollResult & { actionDie: number; challengeDice: [number, number] };
   commentary: string;
+  notes: string[];
 };
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
   init: RollInitData;
   momentum: number;
   activeCombatCount?: number;
+  activeCombatNames?: { name: string; rank: string }[];
   onSubmit: (submission: RollSubmission) => void;
   onSubmitOnly?: (submission: RollSubmission) => void;
   onBurnMomentum?: () => void;
@@ -35,17 +37,20 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
   const [adds] = useState(init.adds);
   const [commentary, setCommentary] = useState('');
+  const [notes, setNotes] = useState<string[]>([]);
   const [ptpResult, setPtpResult] = useState<string | null>(null);
   const [ptpRolling, setPtpRolling] = useState(false);
   const [ptpExtra, setPtpExtra] = useState<string | null>(null);
   const [etfChoice, setEtfChoice] = useState<string | null>(null);
+  const [clashChoice, setClashChoice] = useState<string | null>(null);
   const etfStrongApplied = useRef(false);
+  const prevCombatCount = useRef(activeCombatCount);
 
   const statValue = move.statValue;
   const bonus = adds;
@@ -64,9 +69,21 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     if (move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && !etfStrongApplied.current) {
       etfStrongApplied.current = true;
       onMomentumAdd?.(2);
-      setCommentary('Strong hit: +2 momentum, initiative gained');
     }
   }, [currentOutcome]);
+
+  const [addedFoes, setAddedFoes] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeCombatCount > prevCombatCount.current && activeCombatNames.length > 0) {
+      const newFoes = activeCombatNames
+        .slice(prevCombatCount.current)
+        .map(f => `Added ${f.name} at ${f.rank} rank`);
+      setAddedFoes(prev => [...prev, ...newFoes]);
+      setNotes(prev => [...prev, ...newFoes]);
+    }
+    prevCombatCount.current = activeCombatCount;
+  }, [activeCombatCount, activeCombatNames]);
 
   const makeResult = (outcome: 'strong_hit' | 'weak_hit' | 'miss') => ({
     actionDie,
@@ -84,13 +101,25 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     setPtpResult(null);
     setPtpExtra(null);
     setEtfChoice(null);
+    setClashChoice(null);
     setCommentary('');
+    setNotes([]);
+    setAddedFoes([]);
     setBurned(false);
     etfStrongApplied.current = false;
   };
 
+  const buildNotes = () => {
+    const all = [...notes];
+    if (etfChoice === 'momentum') all.unshift('Chose: +2 momentum');
+    if (etfChoice === 'initiative') all.unshift('Chose: Take initiative');
+    if (clashChoice === 'momentum') all.unshift('Chose: +1 momentum');
+    if (clashChoice === 'harm') all.unshift('Chose: +1 harm');
+    return all;
+  };
+
   const handleSubmit = () => {
-    onSubmit({ result: makeResult(currentOutcome), commentary });
+    onSubmit({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
   };
 
   const [burned, setBurned] = useState(false);
@@ -99,10 +128,6 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     && momentum > 0
     && currentOutcome !== 'strong_hit'
     && (momentum > challenge1 || momentum > challenge2);
-
-  const burnedOutcome = canBurn
-    ? (momentum > challenge1 && momentum > challenge2 ? 'strong_hit' : 'weak_hit')
-    : null;
 
   const handleBurn = () => {
     if (!canBurn || burned) return;
@@ -175,15 +200,19 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
                   {parts[0]}
                   <button
                     className="irc-ptp-link"
-                    disabled={ptpRolling || !!ptpResult}
+                    disabled={ptpRolling || (!!ptpResult && !isMatch)}
                     onClick={async (e) => {
                       e.stopPropagation();
                       setPtpRolling(true);
+                      setPtpExtra(null);
                       try {
                         const r = await rollOracle('pay_the_price');
                         const result = `(${r.roll}) ${r.result}`;
                         setPtpResult(result);
-                        setCommentary(prev => prev ? `${prev}\nPay the Price: ${result}` : `Pay the Price: ${result}`);
+                        setNotes(prev => {
+                          const filtered = prev.filter(n => !n.startsWith('Pay the Price:'));
+                          return [...filtered, `Pay the Price: ${result}`];
+                        });
                       } catch {
                         setPtpResult('Failed to roll');
                       } finally {
@@ -201,14 +230,14 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
                     {onFollowUp && /\bharmful\b/i.test(ptpResult) && (
                       <button className="irc-ptp-link irc-ptp-followup" onClick={(e) => {
                         e.stopPropagation();
-                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary });
+                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
                         onFollowUp('endure_harm', 'Endure Harm', 'iron', move.statValue);
                       }}>Endure Harm</button>
                     )}
                     {onFollowUp && /\bstressful\b/i.test(ptpResult) && (
                       <button className="irc-ptp-link irc-ptp-followup" onClick={(e) => {
                         e.stopPropagation();
-                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary });
+                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
                         onFollowUp('endure_stress', 'Endure Stress', 'heart', move.statValue);
                       }}>Endure Stress</button>
                     )}
@@ -252,11 +281,9 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
               <button className="irc-etf-btn" onClick={() => {
                 setEtfChoice('momentum');
                 onMomentumAdd?.(2);
-                setCommentary(prev => prev ? `${prev}\nChose: +2 momentum` : 'Chose: +2 momentum');
               }}>+2 Momentum</button>
               <button className="irc-etf-btn" onClick={() => {
                 setEtfChoice('initiative');
-                setCommentary(prev => prev ? `${prev}\nChose: Take initiative` : 'Chose: Take initiative');
               }}>Take Initiative</button>
             </div>
             {activeCombatCount === 0 && onOpenCombat && (
@@ -276,7 +303,34 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
 
         {move.moveId === 'enter_the_fray' && currentOutcome === 'miss' && activeCombatCount === 0 && onOpenCombat && (
           <div className="irc-etf-info">
-            <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+            <button className="irc-etf-btn" onClick={onOpenCombat}>Add foes in Combat tab</button>
+          </div>
+        )}
+
+        {move.moveId === 'clash' && currentOutcome === 'strong_hit' && !clashChoice && (
+          <div className="irc-etf-choice">
+            <span className="irc-etf-label">Strong hit — choose one:</span>
+            <div className="irc-etf-buttons">
+              <button className="irc-etf-btn" onClick={() => {
+                setClashChoice('momentum');
+                onMomentumAdd?.(1);
+              }}>+1 Momentum</button>
+              <button className="irc-etf-btn" onClick={() => {
+                setClashChoice('harm');
+              }}>+1 Harm</button>
+            </div>
+          </div>
+        )}
+
+        {move.moveId === 'clash' && currentOutcome === 'strong_hit' && clashChoice && (
+          <div className="irc-etf-info">
+            {clashChoice === 'momentum' ? 'Chose: +1 momentum' : 'Chose: +1 harm'}
+          </div>
+        )}
+
+        {addedFoes.length > 0 && (
+          <div className="irc-etf-info">
+            {addedFoes.map((foe, i) => <div key={i}>{foe}</div>)}
           </div>
         )}
 
@@ -291,7 +345,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
         <div className="irc-actions">
           <button className="irc-btn irc-btn--reroll" onClick={handleReroll}>Re-Roll</button>
           {onSubmitOnly && (
-            <button className="irc-btn irc-btn--submit-only" onClick={() => onSubmitOnly({ result: makeResult(currentOutcome), commentary })}>Submit</button>
+            <button className="irc-btn irc-btn--submit-only" onClick={() => onSubmitOnly({ result: makeResult(currentOutcome), commentary, notes: buildNotes() })}>Submit</button>
           )}
           <button className="irc-btn irc-btn--submit" onClick={handleSubmit}>{onSubmitOnly ? 'Submit & Continue' : 'Submit'}</button>
           {canBurn && (

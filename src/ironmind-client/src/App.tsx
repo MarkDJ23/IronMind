@@ -191,10 +191,8 @@ export default function App() {
   const [journalOpen, setJournalOpen] = useState(false);
   const [combatOpen, setCombatOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
-  const [oocPopped, setOocPopped] = useState(false);
   const [oocFontSize, setOocFontSize] = useState(13);
   const [oocClearKey, setOocClearKey] = useState(0);
-  const [journalPopped, setJournalPopped] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
   const [oracleOpen, setOracleOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -219,7 +217,7 @@ export default function App() {
   const [gameLoading, setGameLoading] = useState(false);
   const [character, setCharacter] = useState<CharacterState>(DEFAULT_CHARACTER);
   const [activeCombat, setActiveCombat] = useState<ProgressTrack[]>([]);
-  const [, setActiveVows] = useState<ProgressTrack[]>([]);
+  const [activeVows, setActiveVows] = useState<ProgressTrack[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const textBuffer = useTextBuffer();
   const streaming = textBuffer.displayed;
@@ -359,7 +357,7 @@ export default function App() {
     textBuffer.reset();
     setWaiting(false);
     setPendingMove(null); setRollInit(null);
-    setActiveCombat(null);
+    setActiveCombat([]);
     setActiveVows([]);
     setPinnedTracks([]);
     setCharacter(DEFAULT_CHARACTER);
@@ -494,11 +492,12 @@ export default function App() {
     submission: RollSubmission
   ) => {
     setPendingMove(null); setRollInit(null);
-    const { result: rollResult, commentary } = submission;
+    const { result: rollResult, commentary, notes } = submission;
     const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue})${rollResult.bonus > 0 ? ` + ${rollResult.bonus} fwd` : ''}`;
+    const notesLine = notes.length > 0 ? `\n${notes.join('\n')}` : '';
     const userContent = commentary
-      ? `[${rollLabel}]\n${commentary}`
-      : `[${rollLabel}]`;
+      ? `[${rollLabel}]${notesLine}\n${commentary}`
+      : `[${rollLabel}]${notesLine}`;
     setMessages(prev => [...prev, {
       id: makeId(),
       role: 'user',
@@ -515,11 +514,12 @@ export default function App() {
     setPendingMove(null); setRollInit(null);
     setWaiting(true);
 
-    const { result: rollResult, commentary } = submission;
+    const { result: rollResult, commentary, notes } = submission;
     const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue})${rollResult.bonus > 0 ? ` + ${rollResult.bonus} fwd` : ''}`;
+    const notesLine = notes.length > 0 ? `\n${notes.join('\n')}` : '';
     const userContent = commentary
-      ? `[${rollLabel}]\n${commentary}`
-      : `[${rollLabel}]`;
+      ? `[${rollLabel}]${notesLine}\n${commentary}`
+      : `[${rollLabel}]${notesLine}`;
     setMessages(prev => [...prev, {
       id: makeId(),
       role: 'user',
@@ -527,8 +527,9 @@ export default function App() {
       rollResult,
     }]);
 
-    const pendingContent = commentary
-      ? `${move.pendingContent}\n\n${commentary}`
+    const allContext = [...notes, ...(commentary ? [commentary] : [])].join('\n');
+    const pendingContent = allContext
+      ? `${move.pendingContent}\n\n${allContext}`
       : move.pendingContent;
 
     let acc = '';
@@ -804,6 +805,7 @@ export default function App() {
                 init={rollInit}
                 momentum={character.momentum}
                 activeCombatCount={activeCombat?.length ?? 0}
+                activeCombatNames={activeCombat?.map(f => ({ name: f.name, rank: f.rank })) ?? []}
                 onSubmit={(submission) => handleRollSubmit(pendingMove, submission)}
                 onSubmitOnly={(submission) => handleRollSubmitOnly(pendingMove, submission)}
                 onBurnMomentum={() => handleMomentumChange(character.momentumReset)}
@@ -933,6 +935,13 @@ export default function App() {
               fetchState(campaignId).then(state => {
                 setActiveCombat(state.activeCombat ?? []);
               });
+            }}
+            onEndFight={(progress) => {
+              const move = ALL_MOVES_BY_NAME.get('end the fight');
+              if (move) {
+                const boxes = Math.floor(progress / 4);
+                handlePaletteRollMove(move, boxes);
+              }
             }}
           />
         </DraggablePanel>

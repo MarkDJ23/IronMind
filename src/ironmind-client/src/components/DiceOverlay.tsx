@@ -5,6 +5,7 @@ import './DiceOverlay.css';
 export type RollSubmission = {
   result: RollResult & { actionDie: number; challengeDice: [number, number] };
   commentary: string;
+  notes: string[];
 };
 
 interface Props {
@@ -74,7 +75,7 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurn
 
   const handleSubmit = () => {
     if (!canSubmit || !currentOutcome) return;
-    onSubmit({ result: makeResult(currentOutcome as 'strong_hit' | 'weak_hit' | 'miss'), commentary });
+    onSubmit({ result: makeResult(currentOutcome as 'strong_hit' | 'weak_hit' | 'miss'), commentary, notes: [] });
   };
 
   const canBurn = canSubmit
@@ -89,7 +90,7 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurn
   const handleBurn = () => {
     if (!canBurn || !burnedOutcome) return;
     onBurnMomentum?.();
-    onSubmit({ result: makeResult(burnedOutcome), commentary });
+    onSubmit({ result: makeResult(burnedOutcome), commentary, notes: [] });
   };
 
   return (

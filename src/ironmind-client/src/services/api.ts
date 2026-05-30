@@ -436,7 +436,7 @@ export async function getPublishSettings(campaignId: string): Promise<PublishSet
 
 export async function updatePublishSettings(
   campaignId: string,
-  settings: { visibility: string; slug?: string | null; summary?: string | null; excerpt?: string | null }
+  settings: { visibility: string; slug?: string | null; summary?: string | null; excerpt?: string | null; mapLabelsJson?: string | null; mapStartingLabelId?: string | null }
 ): Promise<PublishSettings> {
   const res = await authFetch(`/api/campaigns/${campaignId}/publish`, {
     method: 'PUT',

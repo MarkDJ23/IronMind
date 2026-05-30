@@ -1,31 +1,44 @@
 Weak Hit
-[2 + 2 = 4] vs [2, 10]
-[Enter the Fray — heart (2)]
+[2 + 2 = 4] vs [8, 2]
+[Heal — wits (2)]
 
-Chose: Take initiative
+Ryu kneels down to treat his wounds.
 
-Weak Hit
-[2 + 3 = 5] vs [6, 4]
-[Strike — iron (3)]
-
-Ryu stands out and calls out to them, facing off against the goblins. The he charges forward, slashing his sword at the first.
-
-Your voice cuts through the chaos — a single sharp shout that freezes the goblins mid-step. Their yellow eyes snap toward you. Koshukei's head turns too, just for an instant.
+You kneel beside him and pull his hand away from the wound. A shallow cut across the ribs — ugly, bleeding freely, but not deep enough to kill. You've seen worse.
 
 
-That instant is all you need.
+You tear a strip from his bedroll and pack the wound with dried yarrow from the pouch at your belt. Thomek hisses through his teeth but holds still. You bind it tight, pressing his own hand back over the dressing.
 
 
-You close the distance in three strides and bring your blade down on the nearest goblin. The edge bites deep into its shoulder, shearing through boiled leather and bone. It crumples with a wet shriek. The second goblin scrambles back, spear raised — but not fast enough. You reverse your grip and drive the point through its chest. It slides off the blade and drops into the mud.
+"Hold this. Don't move."
 
 
-But the third one — the one you didn't see clearly in the dark — launches itself from the underbrush at your left side. A jagged blade catches you across the forearm before you can twist away. The pain is bright and immediate, and you feel warm blood running down to your wrist.
+He'll live, but the binding is rough work — done fast, in the dark, with goblins howling outside. It'll stop the bleeding for now. Nothing more.
 
 
-Koshukei slams her torch into the creature's face and it reels back, squealing, clawing at its burning eyes. It stumbles into the trees and vanishes.
+Thomek's eyes are already drifting. The shock is setting in. He won't be fighting tonight, and he won't be running far.
 
 
-The immediate threat is down. But deeper in the forest, you hear the captives crying out — the goblins are dragging them away fast.
+Outside, the screaming has shifted south. The goblins are moving through the village faster than you expected. Whatever time you had, you've spent some of it here.
+
+I rush to Koshukei's hut
+
+You leave Thomek propped against the wall and move back into the smoke. The village is a maze of flickering shadows now — three, four huts burning, the flames casting everything in shades of orange and black.
 
 
-Koshukei is panting, a cut above her eye. She looks at your bleeding arm. "More of them. Deeper in. We have to go now or we lose them."
+You run south, keeping your sword low. The mud path between the huts is churned with footprints — bare feet, boot prints, and the shallow scraping tracks of goblin claws. You pass a body face-down in the dirt. One of the farmers. You don't stop.
+
+
+Koshukei's hut sits at the southern edge of Kelcha, backed against a stand of birch trees. As you round the last corner, you see it — the door is barred from the outside with a heavy branch wedged through the handles. From within, the muffled sound of children crying.
+
+
+Three goblins crouch in front of the hut. Two are small — scouts, armed with jagged knives. The third is broader, carrying a notched axe and barking orders in their gnotted tongue. They haven't seen you yet. The big one gestures toward the tree line, then back at the door. They're arguing about something — whether to drag the hut's occupants out now or come back for them.
+
+
+Beyond the hut, at the edge of the firelight, you catch movement in the birch trees. More shapes. A second group, heading toward the Ashwood with captives stumbling between them.
+
+
+The three goblins are between you and that barred door.
+
+
+You could charge them before they know you're here — Strike +iron — or try to circle through the birch trees and catch them off guard.

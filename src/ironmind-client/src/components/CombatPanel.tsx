@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ProgressTrack } from '../types/game';
-import { createProgressTrack, tickProgress, deleteProgressTrack, type JournalTrack } from '../services/api';
+import { createProgressTrack, tickProgress, deleteProgressTrack } from '../services/api';
 import './CombatPanel.css';
 
 const RANKS = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'] as const;
@@ -9,9 +9,10 @@ interface Props {
   campaignId: string;
   combatants: ProgressTrack[];
   onUpdate: () => void;
+  onEndFight?: (progress: number) => void;
 }
 
-export function CombatPanel({ campaignId, combatants, onUpdate }: Props) {
+export function CombatPanel({ campaignId, combatants, onUpdate, onEndFight }: Props) {
   const [name, setName] = useState('');
   const [rank, setRank] = useState('dangerous');
 
@@ -87,6 +88,9 @@ export function CombatPanel({ campaignId, combatants, onUpdate }: Props) {
                     <div className="combat-foe__marks">
                       <button className="combat-foe__mark" onClick={() => handleTick(foe.id!, 4)}>+1</button>
                       <button className="combat-foe__mark" onClick={() => handleTick(foe.id!, 8)}>+2</button>
+                      {onEndFight && (
+                        <button className="combat-foe__end" onClick={() => onEndFight(foe.progress)}>End</button>
+                      )}
                     </div>
                   )}
                 </div>

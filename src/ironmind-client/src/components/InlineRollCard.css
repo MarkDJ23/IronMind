@@ -305,6 +305,20 @@
 
 .irc-etf-btn:hover { background: var(--accent-dim); }
 
+/* ── Notes (choices, foe additions) ────────────────────── */
+.irc-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.irc-note {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* ── Commentary ─────────────────────────────────────────── */
 .irc-commentary {
   width: 100%;

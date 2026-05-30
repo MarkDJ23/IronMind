@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { fetchChronicle } from '../services/showcase';
 import type { ChronicleDetail } from '../types/game';
 import { TRUTH_CATEGORIES } from '../data/truths';

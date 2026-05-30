@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from 'react';
 import type { CharacterState, ProgressTrack } from '../types/game';
 import type { TokenUsage } from '../services/api';
 import './StatBar.css';
@@ -67,6 +68,18 @@ function MomentumTrack({
   onChange?: (v: number) => void;
 }) {
   const boxes = Array.from({ length: max - MOMENTUM_MIN + 1 }, (_, i) => MOMENTUM_MIN + i);
+  const prevValue = useRef(value);
+  const [delta, setDelta] = useState<number | null>(null);
+  const [deltaKey, setDeltaKey] = useState(0);
+
+  useEffect(() => {
+    const diff = value - prevValue.current;
+    prevValue.current = value;
+    if (diff !== 0) {
+      setDelta(diff);
+      setDeltaKey(k => k + 1);
+    }
+  }, [value]);
 
   return (
     <div className="momentum-track">
@@ -91,6 +104,15 @@ function MomentumTrack({
       <span className={`momentum-num${value < 0 ? ' negative' : ''}`}>
         {value > 0 ? '+' : ''}{value}
       </span>
+      {delta !== null && (
+        <span
+          key={deltaKey}
+          className={`momentum-delta${delta > 0 ? ' positive' : ' negative'}`}
+          onAnimationEnd={() => setDelta(null)}
+        >
+          {delta > 0 ? '+' : ''}{delta}
+        </span>
+      )}
     </div>
   );
 }

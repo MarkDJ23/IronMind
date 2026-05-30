@@ -220,6 +220,24 @@
 
 .momentum-num.negative { color: var(--red); }
 
+.momentum-delta {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  margin-left: 4px;
+  position: relative;
+  top: 3px;
+  animation: momentum-fade 1.5s ease-out forwards;
+}
+
+.momentum-delta.positive { color: var(--green); }
+.momentum-delta.negative { color: var(--red); }
+
+@keyframes momentum-fade {
+  0%   { opacity: 1; transform: translateY(0); }
+  70%  { opacity: 1; transform: translateY(-2px); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
 /* ── Extra row (combat + conditions) ───────────────────────── */
 .statbar-extra {
   display: flex;
