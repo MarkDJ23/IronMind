@@ -7,7 +7,7 @@ const entries: [string, Outcomes][] = [
     miss: 'You fail, or your progress is undermined by a dramatic and costly turn of events. Pay the Price.',
   }],
   ['secure an advantage', {
-    strong_hit: 'You gain advantage. Choose one: Make another move now and add +1; or take +2 momentum.',
+    strong_hit: 'You gain advantage. Choose one. Take control: Make another move now (not a progress move) and add +1. Prepare to act: Take +2 momentum.',
     weak_hit: 'Your advantage is short-lived. Take +1 momentum.',
     miss: 'You fail or your assumptions betray you. Pay the Price.',
   }],
@@ -32,7 +32,7 @@ const entries: [string, Outcomes][] = [
     miss: 'You take no comfort. Pay the Price.',
   }],
   ['undertake a journey', {
-    strong_hit: 'You reach a waypoint. Mark progress. You may take +1 momentum at the cost of -1 supply.',
+    strong_hit: 'You reach a waypoint. Choose one. Make good use of your resources: Mark progress. Move at speed: Mark progress and take +1 momentum, but suffer -1 supply.',
     weak_hit: 'You reach a waypoint and mark progress, but suffer -1 supply.',
     miss: 'You are waylaid by a perilous event. Pay the Price.',
   }],
@@ -42,7 +42,7 @@ const entries: [string, Outcomes][] = [
     miss: 'You have gone hopelessly astray, your objective is lost, or you were misled about your destination.',
   }],
   ['compel', {
-    strong_hit: "They'll do what you want or share what they know. Take +1 momentum.",
+    strong_hit: "They'll do what you want or share what they know. Take +1 momentum. If you use this exchange to Gather Information, make that move now and add +1.",
     weak_hit: 'As above, but they ask something of you in return.',
     miss: 'They refuse or make a demand which costs you greatly. Pay the Price.',
   }],
@@ -52,8 +52,8 @@ const entries: [string, Outcomes][] = [
     miss: 'You find no help here. Pay the Price.',
   }],
   ['draw the circle', {
-    strong_hit: 'Take +1 momentum. You may choose up to two boasts for +1 momentum each.',
-    weak_hit: 'You may choose one boast for +1 momentum. Your foe has initiative.',
+    strong_hit: 'Take +1 momentum. You may also choose up to two boasts and take +1 momentum for each.',
+    weak_hit: 'You may choose one boast in exchange for +1 momentum.',
     miss: 'You begin the duel at a disadvantage. Your foe has initiative. Pay the Price.',
   }],
   ['forge a bond', {
@@ -102,23 +102,23 @@ const entries: [string, Outcomes][] = [
     miss: 'You are defeated and the objective is lost to you. Pay the Price.',
   }],
   ['endure harm', {
-    strong_hit: 'Choose one: Shake it off (-1 momentum for +1 health); or embrace the pain (+1 momentum).',
+    strong_hit: 'Choose one. Shake it off: If your health is greater than 0, suffer -1 momentum in exchange for +1 health. Embrace the pain: Take +1 momentum.',
     weak_hit: 'You press on.',
-    miss: 'Also suffer -1 momentum. If at 0 health, you must mark wounded or maimed, or roll on the miss table.',
+    miss: 'Suffer -1 momentum. If you are at 0 health, you must mark wounded or maimed (if currently unmarked) or roll on the following table: 1–10 The harm is mortal, Face Death. 11–20 You are dying, Heal within an hour or two or Face Death. 21–35 You are unconscious and out of action. 36–50 You are reeling, any vigorous activity before resting means roll on this table again. 51–100 You are battered but still standing.',
   }],
   ['face death', {
     strong_hit: 'Death rejects you. You are cast back into the mortal world.',
-    weak_hit: 'Choose: noble sacrifice, or death demands a quest in exchange for your life (Swear an Iron Vow).',
+    weak_hit: 'Choose one. You die, but not before making a noble sacrifice. Or: Death desires something of you in exchange for your life. Swear an Iron Vow (formidable or extreme) to complete that quest. If you fail to score a hit or refuse, you are dead. Otherwise, you return and are now cursed.',
     miss: 'You are dead.',
   }],
   ['endure stress', {
-    strong_hit: 'Choose one: Shake it off (-1 momentum for +1 spirit); or embrace the darkness (+1 momentum).',
+    strong_hit: 'Choose one. Shake it off: If your spirit is greater than 0, suffer -1 momentum in exchange for +1 spirit. Embrace the darkness: Take +1 momentum.',
     weak_hit: 'You press on.',
-    miss: 'Also suffer -1 momentum. If at 0 spirit, you must mark shaken or corrupted, or roll on the miss table.',
+    miss: 'Suffer -1 momentum. If you are at 0 spirit, you must mark shaken or corrupted (if currently unmarked) or roll on the following table: 1–10 You are overwhelmed, Face Desolation. 11–25 You give up, Forsake Your Vow. 26–50 You give in to a fear or compulsion and act against your better instincts. 51–100 You persevere.',
   }],
   ['face desolation', {
     strong_hit: 'You resist and press on.',
-    weak_hit: 'Choose: noble sacrifice, or swear a vow to prevent a dreaded vision (formidable or extreme).',
+    weak_hit: 'Choose one. Your spirit or sanity breaks, but not before you make a noble sacrifice. Or: You see a vision of a dreaded event coming to pass. Swear an Iron Vow (formidable or extreme) to prevent it. If you fail to score a hit or refuse, you are lost. Otherwise, you return to your senses and are now tormented.',
     miss: 'You succumb to despair or horror and are lost.',
   }],
   ['write your epilogue', {
@@ -134,7 +134,7 @@ const entries: [string, Outcomes][] = [
   ['companion endure harm', {
     strong_hit: 'Your companion rallies. Give them +1 health.',
     weak_hit: 'Your companion is battered. If their health is 0, they cannot assist you until they gain at least +1 health.',
-    miss: 'Also suffer -1 momentum. If your companion\'s health is 0, they are gravely wounded and out of action.',
+    miss: 'Suffer -1 momentum. If your companion\'s health is 0, they are gravely wounded and out of action. Without aid, they die in an hour or two. If you roll a miss with a 1 on your action die and your companion\'s health is 0, they are now dead.',
   }],
   ['delve the depths', {
     strong_hit: 'You delve deeper. Mark progress and Find an Opportunity.',

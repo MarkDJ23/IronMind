@@ -321,55 +321,56 @@
   line-height: 1.5;
 }
 .irc-commentary:focus { outline: none; border-color: var(--accent-dim); }
-.irc-commentary::placeholder { color: var(--text-dim); font-style: italic; }
+.irc-commentary::placeholder { color: var(--text-muted); font-style: italic; opacity: 0.7; }
 
 /* ── Actions ────────────────────────────────────────────── */
 .irc-actions {
   display: flex;
-  gap: 6px;
+  gap: 8px;
+  align-items: stretch;
 }
 
 .irc-btn {
-  flex: 1;
-  padding: 7px 12px;
-  border-radius: 5px;
+  padding: 8px 16px;
+  border-radius: 6px;
   border: 1px solid;
   font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
 }
 
 .irc-btn--reroll {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--text-muted);
-  flex: 0 0 auto;
-}
-.irc-btn--reroll:hover { border-color: var(--border-light); color: var(--text); }
-
-.irc-btn--submit-only {
-  background: var(--surface-raise);
+  background: var(--surface);
   border-color: var(--border-light);
   color: var(--text-muted);
 }
-.irc-btn--submit-only:hover { background: var(--surface); color: var(--text); }
+.irc-btn--reroll:hover { background: var(--surface-raise); border-color: var(--accent-dim); color: var(--text); }
+
+.irc-btn--submit-only {
+  flex: 1;
+  background: var(--accent-bg);
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+.irc-btn--submit-only:hover { background: var(--accent-dim); color: var(--text); }
 
 .irc-btn--submit {
+  flex: 1;
   background: var(--green-bg);
   border-color: var(--green-border);
   color: var(--green);
 }
-.irc-btn--submit:hover { background: #1e3822; }
+.irc-btn--submit:hover { background: var(--green-border); color: var(--text); }
 
 .irc-btn--burn {
-  background: rgba(90, 70, 140, 0.15);
-  border-color: #4a4080;
-  color: #9890d0;
-  flex: 0 0 auto;
+  background: var(--surface);
+  border-color: var(--amber-border);
+  color: var(--amber);
 }
-.irc-btn--burn:hover { background: rgba(90, 70, 140, 0.25); }
+.irc-btn--burn:hover { background: var(--amber-bg); border-color: var(--amber); }
 
 /* ── Manual inputs ──────────────────────────────────────── */
 .irc-manual {

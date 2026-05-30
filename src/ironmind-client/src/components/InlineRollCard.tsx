@@ -240,7 +240,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
           <div className="irc-etf-info">
             Strong hit: +2 momentum and initiative gained.
             {activeCombatCount === 0 && onOpenCombat && (
-              <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+              <button className="irc-etf-btn" onClick={onOpenCombat}>Add foes in Combat tab</button>
             )}
           </div>
         )}
@@ -260,7 +260,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
               }}>Take Initiative</button>
             </div>
             {activeCombatCount === 0 && onOpenCombat && (
-              <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+              <button className="irc-etf-btn" onClick={onOpenCombat}>Add foes in Combat tab</button>
             )}
           </div>
         )}
@@ -269,7 +269,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
           <div className="irc-etf-info">
             {etfChoice === 'momentum' ? 'Chose: +2 momentum' : 'Chose: Take initiative'}
             {activeCombatCount === 0 && onOpenCombat && (
-              <button className="irc-ptp-link irc-ptp-followup" onClick={onOpenCombat}>Add foes in Combat tab</button>
+              <button className="irc-etf-btn" onClick={onOpenCombat}>Add foes in Combat tab</button>
             )}
           </div>
         )}
