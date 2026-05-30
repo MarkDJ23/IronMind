@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   fetchJournal, patchJournal,
-  createProgressTrack, tickProgress, completeProgress, setProgress,
+  createProgressTrack, tickProgress, completeProgress, setProgress, deleteProgressTrack,
   type JournalData, type JournalTrack, type CharacterAsset, type BondEntry, type CompletedVow,
 } from '../services/api';
 import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
@@ -191,7 +191,7 @@ function FulfillRollModal({
 }
 
 function TrackCard({
-  track, campaignId, isPinned, onUpdate, onRemove, onTogglePin, onXpGain,
+  track, campaignId, isPinned, onUpdate, onRemove, onTogglePin, onXpGain, onVowCompleted,
 }: {
   track: JournalTrack;
   campaignId: string;
@@ -200,6 +200,7 @@ function TrackCard({
   onRemove: (id: string) => void;
   onTogglePin: (track: JournalTrack) => void;
   onXpGain: (xp: number) => void;
+  onVowCompleted: (vow: CompletedVow) => void;
 }) {
   const [fulfilling, setFulfilling] = useState(false);
   const ticks = TICKS_PER_MARK[track.rank] ?? 4;
@@ -217,6 +218,7 @@ function TrackCard({
   const handleFulfillComplete = async (xp: number, outcome: string) => {
     if (xp > 0) onXpGain(xp);
     await completeProgress(campaignId, track.id, outcome);
+    onVowCompleted({ id: track.id, name: track.name, rank: track.rank, progress: track.progress, outcome });
     onRemove(track.id);
   };
 
@@ -230,6 +232,7 @@ function TrackCard({
 
   const handleForsake = async () => {
     await completeProgress(campaignId, track.id, 'forsaken');
+    onVowCompleted({ id: track.id, name: track.name, rank: track.rank, progress: track.progress, outcome: 'forsaken' });
     onRemove(track.id);
   };
 
@@ -308,6 +311,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const [showCreate, setShowCreate] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [completedVows, setCompletedVows] = useState<CompletedVow[]>([]);
+  const [deleteHistoryTarget, setDeleteHistoryTarget] = useState<CompletedVow | null>(null);
   const [newName, setNewName] = useState('');
   const [newRank, setNewRank] = useState('dangerous');
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -474,7 +478,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     { id: 'bonds', label: 'Bonds' },
   ];
 
-  return (
+  return (<>
     <div
       ref={panelRef}
       className="journal-panel"
@@ -681,7 +685,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                   {tab === 'vows' ? 'Iron Vows' : 'Journeys'}
                 </label>
                 <div className="journal-progress-header-actions">
-                  {tab === 'vows' && completedVows.length > 0 && (
+                  {tab === 'vows' && (
                     <button
                       className="journal-add-btn"
                       onClick={() => { setShowHistory(s => !s); setShowCreate(false); }}
@@ -732,18 +736,23 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
               )}
 
               {showHistory && tab === 'vows' ? (
-                <div className="journal-track-list">
+                completedVows.length === 0 ? (
+                  <p className="journal-empty">No fulfilled vows yet.</p>
+                ) : <div className="journal-track-list">
                   {completedVows.map(v => (
                     <div key={v.id} className="journal-history-entry">
                       <div className="journal-history-top">
                         <span className="journal-history-name">{v.name}</span>
-                        <span className={`journal-history-outcome journal-history-outcome--${v.outcome ?? 'unknown'}`}>
-                          {v.outcome === 'strong_hit' ? 'Strong Hit'
-                            : v.outcome === 'weak_hit' ? 'Weak Hit'
-                            : v.outcome === 'miss' ? 'Miss'
-                            : v.outcome === 'forsaken' ? 'Forsaken'
-                            : 'Completed'}
-                        </span>
+                        <div className="journal-history-right">
+                          <span className={`journal-history-outcome journal-history-outcome--${v.outcome ?? 'unknown'}`}>
+                            {v.outcome === 'strong_hit' ? 'Strong Hit'
+                              : v.outcome === 'weak_hit' ? 'Weak Hit'
+                              : v.outcome === 'miss' ? 'Miss'
+                              : v.outcome === 'forsaken' ? 'Forsaken'
+                              : 'Completed'}
+                          </span>
+                          <button className="journal-history-delete" onClick={() => setDeleteHistoryTarget(v)} title="Delete">✕</button>
+                        </div>
                       </div>
                       <div className="journal-history-details">
                         <span>{v.rank}</span>
@@ -780,6 +789,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                         setXpEarned(next);
                         patchJournal(campaignId, { experienceEarned: next });
                       }}
+                      onVowCompleted={(vow) => setCompletedVows(prev => [vow, ...prev])}
                     />
                   ))}
                 </div>
@@ -838,5 +848,27 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
           )}
         </div>
     </div>
-  );
+
+      {deleteHistoryTarget && createPortal(
+        <div className="dice-overlay" onClick={() => setDeleteHistoryTarget(null)}>
+          <div className="dice-panel" onClick={e => e.stopPropagation()}>
+            <div className="dice-title">
+              <span className="dice-move-name">Delete Vow History</span>
+            </div>
+            <p className="fulfill-xp-info">
+              Permanently delete <strong>{deleteHistoryTarget.name}</strong> from your vow history?
+            </p>
+            <div className="dice-actions">
+              <button className="dice-btn dice-btn--roll" onClick={() => setDeleteHistoryTarget(null)}>Cancel</button>
+              <button className="dice-btn dice-btn--burn" onClick={async () => {
+                await deleteProgressTrack(campaignId, deleteHistoryTarget.id);
+                setCompletedVows(prev => prev.filter(v => v.id !== deleteHistoryTarget.id));
+                setDeleteHistoryTarget(null);
+              }}>Delete</button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+  </>);
 }

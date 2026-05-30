@@ -6,6 +6,8 @@ import './ChroniclePage.css';
 
 interface Props {
   slug: string;
+  onBack: () => void;
+  onStartChronicle: (slug: string) => void;
 }
 
 type Truth = { category: string; text: string };
@@ -54,7 +56,7 @@ function WorldTruths({ raw }: { raw: string }) {
   );
 }
 
-export function ChroniclePage({ slug }: Props) {
+export function ChroniclePage({ slug, onBack, onStartChronicle }: Props) {
   const [chronicle, setChronicle] = useState<ChronicleDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -80,7 +82,7 @@ export function ChroniclePage({ slug }: Props) {
       <div className="chronicle-not-found">
         <h2>Chronicle Not Found</h2>
         <p>This chronicle may have been removed or set to private.</p>
-        <a href="/showcase" className="chronicle-back">Back to Showcase</a>
+        <button onClick={onBack} className="chronicle-back">Back to Showcase</button>
       </div>
     </div>
   );
@@ -106,7 +108,7 @@ export function ChroniclePage({ slug }: Props) {
   return (
     <div className="chronicle-page">
       <nav className="chronicle-nav">
-        <a href="/showcase" className="chronicle-back">Back to Showcase</a>
+        <button onClick={onBack} className="chronicle-back">Back to Showcase</button>
       </nav>
 
       <header className="chronicle-header">
@@ -173,9 +175,9 @@ export function ChroniclePage({ slug }: Props) {
       )}
 
       <div className="chronicle-start">
-        <a href={`/?chronicle=${encodeURIComponent(chronicle.slug)}`} className="chronicle-start-btn">
+        <button onClick={() => onStartChronicle(chronicle.slug)} className="chronicle-start-btn">
           Start this Adventure
-        </a>
+        </button>
       </div>
 
       <footer className="chronicle-footer">

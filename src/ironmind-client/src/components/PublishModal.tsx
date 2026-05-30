@@ -33,11 +33,15 @@ export function PublishModal({ campaignId, onClose }: Props) {
     setError('');
     setSuccess('');
     try {
+      const mapLabelsJson = localStorage.getItem(`ironmind-map-labels-${campaignId}`);
+      const mapStartingLabelId = localStorage.getItem(`ironmind-map-player-${campaignId}`);
       const updated = await updatePublishSettings(campaignId, {
         visibility,
         slug: slug || null,
         summary: summary || null,
         excerpt: excerpt || null,
+        mapLabelsJson: mapLabelsJson || null,
+        mapStartingLabelId: mapStartingLabelId || null,
       });
       setSettings(updated);
       setSlug(updated.slug ?? '');

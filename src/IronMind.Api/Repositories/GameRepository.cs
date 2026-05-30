@@ -436,7 +436,8 @@ public class GameRepository(IConfiguration config)
         string? MoveTriggered, string? RollResult, DateTime CreatedAt);
 
     private record TrackRow(
-        Guid Id, Guid CampaignId, string Type, string Name, string Rank, int Progress, bool IsComplete, DateTime CreatedAt);
+        Guid Id, Guid CampaignId, string Type, string Name, string Rank, int Progress, bool IsComplete, DateTime CreatedAt,
+        string? Outcome = null, DateTime? CompletedAt = null);
 
     private record CampaignRow(string? WorldTruths, string? JournalSummary, string? EstablishedLore, string? CurrentLocation, bool IncludeDelve);
 

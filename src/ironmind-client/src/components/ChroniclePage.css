@@ -33,12 +33,13 @@
 .chronicle-back,
 .chronicle-signin {
   color: var(--text-muted);
+  font-family: inherit;
   font-size: var(--text-sm);
-  text-decoration: none;
   padding: 7px 14px;
   border: 1px solid var(--border-light);
   border-radius: 4px;
   background: var(--surface-raise);
+  cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
 

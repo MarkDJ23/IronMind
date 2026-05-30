@@ -85,7 +85,8 @@ public partial class CampaignsController(CampaignRepository repo, ShowcaseReposi
         else
         {
             await showcaseRepo.PublishChronicleAsync(id, User.GetUserId(),
-                req.Visibility, slug!, req.Summary, req.Excerpt);
+                req.Visibility, slug!, req.Summary, req.Excerpt,
+                req.MapLabelsJson, req.MapStartingLabelId);
         }
 
         var updated = await showcaseRepo.GetPublishSettingsAsync(id);

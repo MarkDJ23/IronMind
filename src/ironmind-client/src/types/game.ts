@@ -126,6 +126,8 @@ export interface ChronicleDetail {
   iron: number;
   shadow: number;
   wits: number;
+  mapLabelsJson: string;
+  mapStartingLabelId: string | null;
   publishedAt: string | null;
   updatedAt: string;
 }
@@ -142,6 +144,8 @@ export interface ChronicleStartData {
   bonds: string[];
   includeDelve: boolean;
   stats: { edge: number; heart: number; iron: number; shadow: number; wits: number };
+  mapLabels: MapLabel[];
+  mapStartingLabelId: string | null;
 }
 
 export interface PublishSettings {

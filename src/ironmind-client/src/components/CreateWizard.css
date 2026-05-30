@@ -62,7 +62,7 @@
 }
 
 .wizard__hint {
-  color: var(--text-muted);
+  color: #fff;
   font-size: var(--text-sm);
   margin: 0;
   line-height: 1.55;

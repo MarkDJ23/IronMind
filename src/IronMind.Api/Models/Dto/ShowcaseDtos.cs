@@ -15,12 +15,14 @@ public record ChronicleDetailDto(
     List<string> Bonds,
     bool IncludeDelve,
     int Edge, int Heart, int Iron, int Shadow, int Wits,
+    string MapLabelsJson, string? MapStartingLabelId,
     DateTime? PublishedAt, DateTime UpdatedAt);
 
 public record ChronicleNpcDto(string Name, string? Role);
 
 public record ChronicleVowDto(string Name, string Rank, int Progress);
 
-public record PublishRequest(string Visibility, string? Slug, string? Summary, string? Excerpt);
+public record PublishRequest(string Visibility, string? Slug, string? Summary, string? Excerpt,
+    string? MapLabelsJson = null, string? MapStartingLabelId = null);
 
 public record PublishSettingsDto(string Visibility, string? Slug, string? Summary, string? Excerpt, DateTime? PublishedAt);

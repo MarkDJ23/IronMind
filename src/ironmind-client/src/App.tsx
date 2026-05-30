@@ -37,11 +37,13 @@ import { IronlandsMap } from './components/IronlandsMap';
 import { AdminPanel } from './components/AdminPanel';
 import { PublishModal } from './components/PublishModal';
 import { CombatPanel } from './components/CombatPanel';
+import { ShowcasePage } from './components/ShowcasePage';
+import { ChroniclePage } from './components/ChroniclePage';
 import { parseSlashCommand } from './services/slashCommands';
 import { fetchChronicle } from './services/showcase';
 import './App.css';
 
-type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing' | 'admin';
+type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing' | 'admin' | 'showcase' | 'chronicle';
 
 function makeId() {
   return Math.random().toString(36).slice(2);
@@ -181,6 +183,7 @@ export default function App() {
   const [authUser, setAuthUser] = useState<UserInfo | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [chronicleStart, setChronicleStart] = useState<ChronicleStartData | null>(null);
+  const [viewChronicleSlug, setViewChronicleSlug] = useState<string | null>(null);
   const chronicleSlugRef = useRef<string | null>(new URLSearchParams(window.location.search).get('chronicle'));
   const [campaignId, setCampaignId] = useState<string | null>(null);
   const [campaignName, setCampaignName] = useState<string | null>(null);
@@ -244,7 +247,21 @@ export default function App() {
   const oocBtnRef = useRef<HTMLButtonElement>(null);
   const statusBtnRef = useRef<HTMLButtonElement>(null);
 
-  function enterWithOptionalChronicle() {
+  function enterAfterAuth() {
+    const path = window.location.pathname;
+
+    if (path === '/showcase') {
+      setView('showcase');
+      return;
+    }
+
+    const chronicleMatch = path.match(/^\/chronicle\/(.+)$/);
+    if (chronicleMatch) {
+      setViewChronicleSlug(decodeURIComponent(chronicleMatch[1]));
+      setView('chronicle');
+      return;
+    }
+
     const slug = chronicleSlugRef.current;
     if (slug) {
       chronicleSlugRef.current = null;
@@ -268,6 +285,8 @@ export default function App() {
               edge: detail.edge ?? 1, heart: detail.heart ?? 1,
               iron: detail.iron ?? 1, shadow: detail.shadow ?? 1, wits: detail.wits ?? 1,
             },
+            mapLabels: (() => { try { return JSON.parse(detail.mapLabelsJson ?? '[]'); } catch { return []; } })(),
+            mapStartingLabelId: detail.mapStartingLabelId ?? null,
           });
           setView('wizard');
         } else {
@@ -284,7 +303,7 @@ export default function App() {
       .then(auth => {
         if (auth) {
           setAuthUser(auth.user);
-          enterWithOptionalChronicle();
+          enterAfterAuth();
         }
       })
       .catch(() => {})
@@ -293,7 +312,7 @@ export default function App() {
 
   function handleAuth(auth: AuthResponse) {
     setAuthUser(auth.user);
-    enterWithOptionalChronicle();
+    enterAfterAuth();
   }
 
   async function handleLogout() {
@@ -696,6 +715,7 @@ export default function App() {
           onSelect={handleSelectCampaign}
           onCreate={() => setView('wizard')}
           onSettings={() => setSettingsOpen(true)}
+          onChronicles={() => setView('showcase')}
           isAdmin={authUser?.isAdmin ?? false}
           onAdmin={() => setView('admin')}
         />
@@ -719,6 +739,29 @@ export default function App() {
   if (view === 'admin') {
     if (!authUser?.isAdmin) { setView('menu'); return null; }
     return <AdminPanel onBack={() => setView('menu')} />;
+  }
+
+  if (view === 'showcase') {
+    return <ShowcasePage
+      currentUser={authUser}
+      onOpenChronicle={(slug) => { setViewChronicleSlug(slug); setView('chronicle'); }}
+      onBack={() => setView('menu')}
+      onStartChronicle={(slug) => {
+        chronicleSlugRef.current = slug;
+        enterAfterAuth();
+      }}
+    />;
+  }
+
+  if (view === 'chronicle') {
+    return <ChroniclePage
+      slug={viewChronicleSlug!}
+      onBack={() => setView('showcase')}
+      onStartChronicle={(slug) => {
+        chronicleSlugRef.current = slug;
+        enterAfterAuth();
+      }}
+    />;
   }
 
   if (gameLoading) {

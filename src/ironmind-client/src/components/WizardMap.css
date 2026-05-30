@@ -60,7 +60,7 @@
 
 .wm-start-hint {
   font-size: var(--text-sm);
-  color: var(--text-dim);
+  color: #fff;
   font-style: italic;
 }
 

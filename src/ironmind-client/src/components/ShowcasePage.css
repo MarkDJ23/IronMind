@@ -76,8 +76,11 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  text-decoration: none;
+  text-align: left;
+  font-family: inherit;
   color: inherit;
+  cursor: pointer;
+  width: 100%;
   transition: border-color 0.15s, background 0.15s;
 }
 

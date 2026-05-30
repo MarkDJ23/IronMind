@@ -226,6 +226,33 @@
   color: var(--text-muted);
 }
 
+.journal-history-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journal-history-delete {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s, background 0.15s;
+}
+
+.journal-history-delete:hover {
+  color: #c44;
+  background: rgba(204, 68, 68, 0.1);
+}
+
 .journal-history-details {
   display: flex;
   gap: 12px;

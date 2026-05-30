@@ -50,7 +50,7 @@ public class ShowcaseRepository(IConfiguration config)
                      CharacterDescription, CharacterInventory,
                      WorldTruths, NpcsJson, VowsJson, AssetsJson, BondsJson,
                      IncludeDelve, StatEdge, StatHeart, StatIron, StatShadow, StatWits,
-                     PublishedAt, UpdatedAt
+                     MapLabelsJson, MapStartingLabelId, PublishedAt, UpdatedAt
               FROM Chronicles
               WHERE Slug = @slug AND Visibility IN ('public', 'unlisted')",
             new { slug });
@@ -74,6 +74,7 @@ public class ShowcaseRepository(IConfiguration config)
             npcs, vows, assets, bonds,
             (bool)row.includedelve,
             (int)row.statedge, (int)row.statheart, (int)row.statiron, (int)row.statshadow, (int)row.statwits,
+            (string)row.maplabelsjson, (string?)row.mapstartinglabelid,
             (DateTime?)row.publishedat, (DateTime)row.updatedat);
     }
 
@@ -91,7 +92,8 @@ public class ShowcaseRepository(IConfiguration config)
     }
 
     public async Task PublishChronicleAsync(Guid campaignId, Guid userId,
-        string visibility, string slug, string? summary, string? excerpt)
+        string visibility, string slug, string? summary, string? excerpt,
+        string? mapLabelsJson = null, string? mapStartingLabelId = null)
     {
         using var db = Open();
 
@@ -162,6 +164,7 @@ public class ShowcaseRepository(IConfiguration config)
                     AssetsJson = @assetsJson, BondsJson = @bondsJson,
                     IncludeDelve = @includeDelve,
                     StatEdge = @edge, StatHeart = @heart, StatIron = @iron, StatShadow = @shadow, StatWits = @wits,
+                    MapLabelsJson = @mapLabels, MapStartingLabelId = @mapStart,
                     Visibility = @visibility, UpdatedAt = NOW()
                   WHERE Id = @id",
                 new { id = existing.Value, slug, title = (string)campaign.title,
@@ -173,6 +176,7 @@ public class ShowcaseRepository(IConfiguration config)
                     includeDelve = (bool)campaign.includedelve,
                     edge = (int)campaign.edge, heart = (int)campaign.heart,
                     iron = (int)campaign.iron, shadow = (int)campaign.shadow, wits = (int)campaign.wits,
+                    mapLabels = mapLabelsJson ?? "[]", mapStart = mapStartingLabelId,
                     visibility });
         }
         else
@@ -183,12 +187,14 @@ public class ShowcaseRepository(IConfiguration config)
                     Summary, Excerpt, WorldTruths, NpcsJson, VowsJson,
                     AssetsJson, BondsJson, IncludeDelve,
                     StatEdge, StatHeart, StatIron, StatShadow, StatWits,
+                    MapLabelsJson, MapStartingLabelId,
                     Visibility, PublishedAt, UpdatedAt)
                   VALUES (@userId, @campaignId, @slug, @title, @characterName,
                     @charDesc, @charInv,
                     @summary, @excerpt, @worldTruths, @npcsJson, @vowsJson,
                     @assetsJson, @bondsJson, @includeDelve,
                     @edge, @heart, @iron, @shadow, @wits,
+                    @mapLabels, @mapStart,
                     @visibility, NOW(), NOW())",
                 new { userId, campaignId, slug, title = (string)campaign.title,
                     characterName = (string)campaign.charactername,
@@ -199,6 +205,7 @@ public class ShowcaseRepository(IConfiguration config)
                     includeDelve = (bool)campaign.includedelve,
                     edge = (int)campaign.edge, heart = (int)campaign.heart,
                     iron = (int)campaign.iron, shadow = (int)campaign.shadow, wits = (int)campaign.wits,
+                    mapLabels = mapLabelsJson ?? "[]", mapStart = mapStartingLabelId,
                     visibility });
         }
     }

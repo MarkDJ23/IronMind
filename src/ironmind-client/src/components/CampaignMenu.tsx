@@ -7,6 +7,7 @@ interface Props {
   onSelect: (id: string, name: string) => void;
   onCreate: () => void;
   onSettings: () => void;
+  onChronicles: () => void;
   isAdmin?: boolean;
   onAdmin?: () => void;
 }
@@ -23,7 +24,7 @@ function randomCode(): string {
   return code;
 }
 
-export function CampaignMenu({ onSelect, onCreate, onSettings, isAdmin, onAdmin }: Props) {
+export function CampaignMenu({ onSelect, onCreate, onSettings, onChronicles, isAdmin, onAdmin }: Props) {
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +71,7 @@ export function CampaignMenu({ onSelect, onCreate, onSettings, isAdmin, onAdmin 
   return (
     <div className="campaign-menu">
       <div className="campaign-menu__top-bar">
-        <a href="/showcase" className="campaign-menu__admin-btn">Chronicles</a>
+        <button className="campaign-menu__admin-btn" onClick={onChronicles}>Chronicles</button>
         {isAdmin && onAdmin && (
           <button className="campaign-menu__admin-btn" onClick={onAdmin}>Admin</button>
         )}

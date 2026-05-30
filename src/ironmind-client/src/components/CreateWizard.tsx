@@ -52,8 +52,8 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
   const [selectedAssets, setSelectedAssets] = useState<string[]>(chronicle?.assets ?? []);
   const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
   const [includeDelve, setIncludeDelve] = useState(chronicle?.includeDelve ?? false);
-  const [mapLabels, setMapLabels] = useState<MapLabel[]>([]);
-  const [startingLabelId, setStartingLabelId] = useState<string | null>(null);
+  const [mapLabels, setMapLabels] = useState<MapLabel[]>(chronicle?.mapLabels ?? []);
+  const [startingLabelId, setStartingLabelId] = useState<string | null>(chronicle?.mapStartingLabelId ?? null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -461,6 +461,11 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
                   value={startingVowRank}
                   onChange={e => setStartingVowRank(e.target.value)}
                 >
+                  {isChronicle && <>
+                    <option value="troublesome">Troublesome</option>
+                    <option value="dangerous">Dangerous</option>
+                    <option value="formidable">Formidable</option>
+                  </>}
                   <option value="extreme">Extreme</option>
                   <option value="epic">Epic</option>
                 </select>

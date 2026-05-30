@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchShowcase, fetchFeatured } from '../services/showcase';
 import { deleteChronicleBySlug } from '../services/api';
-import { refreshTokens, type UserInfo } from '../services/auth';
+import type { UserInfo } from '../services/auth';
 import type { ShowcaseCampaign } from '../types/game';
 import './ShowcasePage.css';
 
@@ -12,20 +12,25 @@ function randomCode(): string {
   return code;
 }
 
-export function ShowcasePage() {
+interface Props {
+  currentUser: UserInfo | null;
+  onOpenChronicle: (slug: string) => void;
+  onBack: () => void;
+  onStartChronicle: (slug: string) => void;
+}
+
+export function ShowcasePage({ currentUser, onOpenChronicle, onBack }: Props) {
   const [campaigns, setCampaigns] = useState<ShowcaseCampaign[]>([]);
   const [featured, setFeatured] = useState<ShowcaseCampaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [currentUser, setCurrentUser] = useState<UserInfo | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ShowcaseCampaign | null>(null);
   const [deleteCode, setDeleteCode] = useState('');
   const [deleteInput, setDeleteInput] = useState('');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    refreshTokens().then(auth => { if (auth) setCurrentUser(auth.user); }).catch(() => {});
     fetchFeatured().then(setFeatured).catch(() => {});
   }, []);
 
@@ -83,7 +88,7 @@ export function ShowcasePage() {
   function renderCard(c: ShowcaseCampaign, isFeatured: boolean) {
     return (
       <div key={c.slug} className="showcase-card-wrapper">
-        <a href={`/chronicle/${c.slug}`} className={`showcase-card${isFeatured ? ' showcase-card--featured' : ''}`}>
+        <button onClick={() => onOpenChronicle(c.slug)} className={`showcase-card${isFeatured ? ' showcase-card--featured' : ''}`}>
           <span className="showcase-card__title">{c.title}</span>
           <span className="showcase-card__character">{c.characterName}</span>
           {isFeatured && c.excerptPreview && (
@@ -93,7 +98,7 @@ export function ShowcasePage() {
             <p className="showcase-card__summary">{c.summary}</p>
           )}
           <span className="showcase-card__date">{formatDate(c.updatedAt)}</span>
-        </a>
+        </button>
         {canDelete(c) && (
           <button
             className="showcase-card__delete"
@@ -141,7 +146,7 @@ export function ShowcasePage() {
       </section>
 
       <footer className="showcase-footer">
-        <button className="showcase-back" onClick={() => window.history.back()}>Back</button>
+        <button className="showcase-back" onClick={onBack}>Back</button>
       </footer>
 
       {deleteTarget && (
