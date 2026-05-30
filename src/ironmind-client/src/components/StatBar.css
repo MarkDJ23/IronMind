@@ -216,6 +216,7 @@
   color: var(--blue);
   font-variant-numeric: tabular-nums;
   min-width: 24px;
+  position: relative;
 }
 
 .momentum-num.negative { color: var(--red); }
@@ -223,10 +224,11 @@
 .momentum-delta {
   font-size: var(--text-xs);
   font-weight: 700;
-  margin-left: 4px;
-  position: relative;
+  position: absolute;
+  right: -24px;
   top: 3px;
   animation: momentum-fade 1.5s ease-out forwards;
+  pointer-events: none;
 }
 
 .momentum-delta.positive { color: var(--green); }

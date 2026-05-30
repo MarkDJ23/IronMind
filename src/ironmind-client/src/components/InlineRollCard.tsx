@@ -49,7 +49,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
   const [ptpExtra, setPtpExtra] = useState<string | null>(null);
   const [etfChoice, setEtfChoice] = useState<string | null>(null);
   const [clashChoice, setClashChoice] = useState<string | null>(null);
-  const etfStrongApplied = useRef(false);
+  const [momentumTaken, setMomentumTaken] = useState(false);
   const prevCombatCount = useRef(activeCombatCount);
 
   const statValue = move.statValue;
@@ -62,15 +62,8 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     return beats0 && beats1 ? 'strong_hit' : !beats0 && !beats1 ? 'miss' : 'weak_hit';
   };
 
-  const currentOutcome = resolveOutcome(actionScore, challenge1, challenge2);
+  const rawOutcome = resolveOutcome(actionScore, challenge1, challenge2);
   const isMatch = challenge1 === challenge2;
-
-  useEffect(() => {
-    if (move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && !etfStrongApplied.current) {
-      etfStrongApplied.current = true;
-      onMomentumAdd?.(2);
-    }
-  }, [currentOutcome]);
 
   const [addedFoes, setAddedFoes] = useState<string[]>([]);
 
@@ -102,11 +95,11 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     setPtpExtra(null);
     setEtfChoice(null);
     setClashChoice(null);
+    setMomentumTaken(false);
     setCommentary('');
     setNotes([]);
     setAddedFoes([]);
-    setBurned(false);
-    etfStrongApplied.current = false;
+    setBurnedMomentum(null);
   };
 
   const buildNotes = () => {
@@ -122,23 +115,26 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     onSubmit({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
   };
 
-  const [burned, setBurned] = useState(false);
+  const [burnedMomentum, setBurnedMomentum] = useState<number | null>(null);
+  const burned = burnedMomentum !== null;
 
   const canBurn = !burned
     && momentum > 0
-    && currentOutcome !== 'strong_hit'
+    && rawOutcome !== 'strong_hit'
     && (momentum > challenge1 || momentum > challenge2);
+
+  const effectiveScore = burned ? burnedMomentum : actionScore;
+  const currentOutcome = resolveOutcome(effectiveScore, challenge1, challenge2);
 
   const handleBurn = () => {
     if (!canBurn || burned) return;
+    setBurnedMomentum(momentum);
     onBurnMomentum?.();
-    if (momentum > challenge1) setChallenge1(0);
-    if (momentum > challenge2) setChallenge2(0);
-    setBurned(true);
     setPtpResult(null);
     setPtpExtra(null);
     setEtfChoice(null);
-    setCommentary(prev => prev ? `${prev}\nBurned momentum (${momentum})` : `Burned momentum (${momentum})`);
+    setMomentumTaken(false);
+    setNotes(prev => [...prev, `Burned momentum (${momentum})`]);
   };
 
   return (
@@ -172,14 +168,14 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
             </div>
           </>}
           <span className="irc-op">=</span>
-          <div className="irc-die irc-die--score">
-            <span className="irc-die-val">{actionScore}</span>
+          <div className={`irc-die irc-die--score${burned ? ' burned' : ''}`}>
+            <span className="irc-die-val">{burned ? burnedMomentum : actionScore}</span>
           </div>
           <span className="irc-vs">vs</span>
-          <div className={`irc-die irc-die--challenge${actionScore > challenge1 ? ' beaten' : ' beats'}`}>
+          <div className={`irc-die irc-die--challenge${effectiveScore > challenge1 ? ' beaten' : ' beats'}`}>
             <span className="irc-die-val">{challenge1}</span>
           </div>
-          <div className={`irc-die irc-die--challenge${actionScore > challenge2 ? ' beaten' : ' beats'}`}>
+          <div className={`irc-die irc-die--challenge${effectiveScore > challenge2 ? ' beaten' : ' beats'}`}>
             <span className="irc-die-val">{challenge2}</span>
           </div>
         </div>
@@ -192,38 +188,84 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
           {(() => {
             const desc = MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome];
             if (!desc) return null;
-            if (!desc.includes('Pay the Price')) return <p className="irc-outcome-desc">{desc}</p>;
-            const parts = desc.split('Pay the Price');
+
+            const renderDesc = () => {
+              const segments: React.ReactNode[] = [];
+              let remaining = desc;
+              let key = 0;
+
+              while (remaining.length > 0) {
+                const ptpIdx = remaining.indexOf('Pay the Price');
+                const momResult = remaining.match(/Take \+(\d+) momentum/);
+                const momIdx = momResult?.index ?? -1;
+
+                const nextIdx = [ptpIdx, momIdx].filter(i => i >= 0);
+                if (nextIdx.length === 0) {
+                  segments.push(remaining);
+                  break;
+                }
+
+                const first = Math.min(...nextIdx);
+                if (first > 0) segments.push(remaining.slice(0, first));
+
+                if (first === ptpIdx) {
+                  segments.push(
+                    <button
+                      key={key++}
+                      className="irc-ptp-link"
+                      disabled={ptpRolling || (!!ptpResult && !isMatch)}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        setPtpRolling(true);
+                        setPtpExtra(null);
+                        try {
+                          const r = await rollOracle('pay_the_price');
+                          const result = `(${r.roll}) ${r.result}`;
+                          setPtpResult(result);
+                          setNotes(prev => {
+                            const filtered = prev.filter(n => !n.startsWith('Pay the Price:'));
+                            return [...filtered, `Pay the Price: ${result}`];
+                          });
+                        } catch {
+                          setPtpResult('Failed to roll');
+                        } finally {
+                          setPtpRolling(false);
+                        }
+                      }}
+                    >
+                      Pay the Price
+                    </button>
+                  );
+                  remaining = remaining.slice(first + 'Pay the Price'.length);
+                } else if (momResult) {
+                  const amount = parseInt(momResult[1], 10);
+                  const fullMatch = momResult[0];
+                  segments.push(
+                    <button
+                      key={key++}
+                      className="irc-ptp-link"
+                      disabled={momentumTaken}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!momentumTaken) {
+                          onMomentumAdd?.(amount);
+                          setMomentumTaken(true);
+                          setNotes(prev => [...prev, `Took: +${amount} momentum`]);
+                        }
+                      }}
+                    >
+                      {momentumTaken ? `Took +${amount} momentum` : `Take +${amount} momentum`}
+                    </button>
+                  );
+                  remaining = remaining.slice(first + fullMatch.length);
+                }
+              }
+              return segments;
+            };
+
             return (
               <>
-                <p className="irc-outcome-desc">
-                  {parts[0]}
-                  <button
-                    className="irc-ptp-link"
-                    disabled={ptpRolling || (!!ptpResult && !isMatch)}
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      setPtpRolling(true);
-                      setPtpExtra(null);
-                      try {
-                        const r = await rollOracle('pay_the_price');
-                        const result = `(${r.roll}) ${r.result}`;
-                        setPtpResult(result);
-                        setNotes(prev => {
-                          const filtered = prev.filter(n => !n.startsWith('Pay the Price:'));
-                          return [...filtered, `Pay the Price: ${result}`];
-                        });
-                      } catch {
-                        setPtpResult('Failed to roll');
-                      } finally {
-                        setPtpRolling(false);
-                      }
-                    }}
-                  >
-                    Pay the Price
-                  </button>
-                  {parts[1]}
-                </p>
+                <p className="irc-outcome-desc">{renderDesc()}</p>
                 {ptpResult && (
                   <div className="irc-ptp-result">
                     {ptpResult}
@@ -267,7 +309,6 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
 
         {move.moveId === 'enter_the_fray' && currentOutcome === 'strong_hit' && (
           <div className="irc-etf-info">
-            Strong hit: +2 momentum and initiative gained.
             {activeCombatCount === 0 && onOpenCombat && (
               <button className="irc-etf-btn" onClick={onOpenCombat}>Add foes in Combat tab</button>
             )}

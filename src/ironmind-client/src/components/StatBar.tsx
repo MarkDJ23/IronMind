@@ -103,16 +103,16 @@ function MomentumTrack({
       </div>
       <span className={`momentum-num${value < 0 ? ' negative' : ''}`}>
         {value > 0 ? '+' : ''}{value}
+        {delta !== null && (
+          <span
+            key={deltaKey}
+            className={`momentum-delta${delta > 0 ? ' positive' : ' negative'}`}
+            onAnimationEnd={() => setDelta(null)}
+          >
+            {delta > 0 ? '+' : ''}{delta}
+          </span>
+        )}
       </span>
-      {delta !== null && (
-        <span
-          key={deltaKey}
-          className={`momentum-delta${delta > 0 ? ' positive' : ' negative'}`}
-          onAnimationEnd={() => setDelta(null)}
-        >
-          {delta > 0 ? '+' : ''}{delta}
-        </span>
-      )}
     </div>
   );
 }
