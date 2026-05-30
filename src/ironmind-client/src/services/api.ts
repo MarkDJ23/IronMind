@@ -227,6 +227,14 @@ export interface BondEntry {
   bonded: boolean;
 }
 
+export interface CompletedVow {
+  id: string;
+  name: string;
+  rank: string;
+  progress: number;
+  outcome: string | null;
+}
+
 export interface JournalData {
   description: string;
   inventory: string;
@@ -236,6 +244,7 @@ export interface JournalData {
   experienceEarned: number;
   experienceSpent: number;
   progressTracks: JournalTrack[];
+  completedVows: CompletedVow[];
 }
 
 export async function fetchJournal(campaignId: string): Promise<JournalData> {
@@ -314,10 +323,13 @@ export async function deleteProgressTrack(
 
 export async function completeProgress(
   campaignId: string,
-  trackId: string
+  trackId: string,
+  outcome?: string
 ): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/progress/${trackId}/complete`, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ outcome: outcome ?? null }),
   });
 }
 
@@ -433,6 +445,16 @@ export async function updatePublishSettings(
   });
   if (!res.ok) throw new Error('Failed to update publish settings');
   return res.json();
+}
+
+export async function deleteChronicle(campaignId: string): Promise<void> {
+  const res = await authFetch(`/api/campaigns/${campaignId}/publish`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('Failed to delete chronicle');
+}
+
+export async function deleteChronicleBySlug(slug: string): Promise<void> {
+  const res = await authFetch(`/api/showcase/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('Failed to delete chronicle');
 }
 
 // OOC history

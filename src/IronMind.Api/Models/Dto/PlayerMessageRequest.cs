@@ -103,6 +103,16 @@ public class JournalResponse
     public int ExperienceEarned { get; set; }
     public int ExperienceSpent { get; set; }
     public List<ProgressTrackDto> ProgressTracks { get; set; } = [];
+    public List<CompletedVowDto> CompletedVows { get; set; } = [];
+}
+
+public class CompletedVowDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Rank { get; set; } = string.Empty;
+    public int Progress { get; set; }
+    public string? Outcome { get; set; }
 }
 
 public class PatchJournalRequest
@@ -174,4 +184,9 @@ public class AddOpusExchangesRequest
 public class TruncateMessagesRequest
 {
     public int DeleteCount { get; set; }
+}
+
+public class CompleteTrackRequest
+{
+    public string? Outcome { get; set; }
 }

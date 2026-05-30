@@ -134,8 +134,8 @@ public class UserRepository(IConfiguration config)
     {
         using var db = Open();
         await db.ExecuteAsync(
-            "UPDATE Users SET Tier = @tier WHERE Id = @userId",
-            new { userId, tier });
+            "UPDATE Users SET Tier = @tier, IsAdmin = @isAdmin WHERE Id = @userId",
+            new { userId, tier, isAdmin = tier == "admin" });
     }
 
     public async Task AdjustOpusBalanceAsync(Guid userId, int delta)

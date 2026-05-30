@@ -36,6 +36,8 @@ public class ProgressTrack
     public string Name { get; set; } = string.Empty;
     public string Rank { get; set; } = string.Empty;  // troublesome/dangerous/formidable/extreme/epic
     public int Progress { get; set; } = 0;  // 0–40
+    public string? Outcome { get; set; }
+    public DateTime? CompletedAt { get; set; }
 
     public static int TicksPerHit(string rank) => rank.ToLower() switch
     {

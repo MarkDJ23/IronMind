@@ -3,7 +3,7 @@ import { useTextBuffer } from './hooks/useTextBuffer';
 import type {
   ChatMessage, CharacterState, MoveRequiredResponse,
   ProgressTrack, CreateCampaignRequest,
-  StateDiffEvent,
+  StateDiffEvent, ChronicleStartData,
 } from './types/game';
 import {
   fetchState, sendMessage, sendRoll,
@@ -38,7 +38,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { PublishModal } from './components/PublishModal';
 import { CombatPanel } from './components/CombatPanel';
 import { parseSlashCommand } from './services/slashCommands';
-import { PopoutWindow } from './components/PopoutWindow';
+import { fetchChronicle } from './services/showcase';
 import './App.css';
 
 type View = 'login' | 'signup' | 'menu' | 'wizard' | 'playing' | 'admin';
@@ -180,6 +180,8 @@ export default function App() {
   const [view, setView] = useState<View>('login');
   const [authUser, setAuthUser] = useState<UserInfo | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [chronicleStart, setChronicleStart] = useState<ChronicleStartData | null>(null);
+  const chronicleSlugRef = useRef<string | null>(new URLSearchParams(window.location.search).get('chronicle'));
   const [campaignId, setCampaignId] = useState<string | null>(null);
   const [campaignName, setCampaignName] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -242,12 +244,47 @@ export default function App() {
   const oocBtnRef = useRef<HTMLButtonElement>(null);
   const statusBtnRef = useRef<HTMLButtonElement>(null);
 
+  function enterWithOptionalChronicle() {
+    const slug = chronicleSlugRef.current;
+    if (slug) {
+      chronicleSlugRef.current = null;
+      window.history.replaceState({}, '', '/');
+      fetchChronicle(slug).then(detail => {
+        if (detail) {
+          setChronicleStart({
+            slug: detail.slug,
+            title: detail.title,
+            characterName: detail.characterName,
+            characterDescription: detail.characterDescription,
+            characterInventory: detail.characterInventory,
+            worldTruths: detail.worldTruths,
+            startingVow: detail.activeVows.length > 0
+              ? { name: detail.activeVows[0].name, rank: detail.activeVows[0].rank }
+              : null,
+            assets: detail.assets ?? [],
+            bonds: detail.bonds ?? [],
+            includeDelve: detail.includeDelve ?? false,
+            stats: {
+              edge: detail.edge ?? 1, heart: detail.heart ?? 1,
+              iron: detail.iron ?? 1, shadow: detail.shadow ?? 1, wits: detail.wits ?? 1,
+            },
+          });
+          setView('wizard');
+        } else {
+          setView('menu');
+        }
+      }).catch(() => setView('menu'));
+    } else {
+      setView('menu');
+    }
+  }
+
   useEffect(() => {
     refreshTokens()
       .then(auth => {
         if (auth) {
           setAuthUser(auth.user);
-          setView('menu');
+          enterWithOptionalChronicle();
         }
       })
       .catch(() => {})
@@ -256,7 +293,7 @@ export default function App() {
 
   function handleAuth(auth: AuthResponse) {
     setAuthUser(auth.user);
-    setView('menu');
+    enterWithOptionalChronicle();
   }
 
   async function handleLogout() {
@@ -321,6 +358,7 @@ export default function App() {
     if (mapData.startingLabelId) {
       localStorage.setItem(`ironmind-map-player-${id}`, mapData.startingLabelId);
     }
+    setChronicleStart(null);
     handleSelectCampaign(id, req.campaignName);
   }
 
@@ -672,7 +710,8 @@ export default function App() {
     return (
       <CreateWizard
         onCreate={handleCreate}
-        onCancel={() => setView('menu')}
+        onCancel={() => { setChronicleStart(null); setView('menu'); }}
+        chronicle={chronicleStart ?? undefined}
       />
     );
   }
@@ -806,7 +845,7 @@ export default function App() {
         </div>
       </div>
 
-      {oocOpen && campaignId && !oocPopped && (
+      {oocOpen && campaignId && (
         <DraggablePanel
           title="OOC"
           width={340}
@@ -820,7 +859,6 @@ export default function App() {
               <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.max(10, s - 1))} title="Decrease text size">−</button>
               <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.min(20, s + 1))} title="Increase text size">+</button>
               <button className="draggable-panel-hdr-btn" onClick={() => setOocClearKey(k => k + 1)} title="Clear chat">⌫</button>
-              <button className="draggable-panel-hdr-btn" onClick={() => setOocPopped(true)} title="Pop out to window">⧉</button>
             </>
           }
         >
@@ -832,25 +870,6 @@ export default function App() {
             onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
           />
         </DraggablePanel>
-      )}
-      {oocOpen && campaignId && oocPopped && (
-        <PopoutWindow title="OOC" width={400} height={500} onClose={() => { setOocPopped(false); setOocOpen(false); }}>
-          <div className="popout-ooc">
-            <div className="popout-toolbar">
-              <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.max(10, s - 1))} title="Decrease text size">−</button>
-              <button className="draggable-panel-hdr-btn" onClick={() => setOocFontSize(s => Math.min(20, s + 1))} title="Increase text size">+</button>
-              <button className="draggable-panel-hdr-btn" onClick={() => setOocClearKey(k => k + 1)} title="Clear chat">⌫</button>
-              <button className="draggable-panel-hdr-btn" onClick={() => setOocPopped(false)} title="Pop back in">⧉</button>
-            </div>
-            <OocPanel
-              campaignId={campaignId}
-              model={model}
-              fontSize={oocFontSize}
-              clearKey={oocClearKey}
-              onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
-            />
-          </div>
-        </PopoutWindow>
       )}
 
       {combatOpen && campaignId && (
@@ -920,28 +939,14 @@ export default function App() {
         />
       )}
 
-      {journalOpen && campaignId && !journalPopped && (
+      {journalOpen && campaignId && (
         <Journal
           campaignId={campaignId}
           pinnedIds={pinnedTracks.map(t => t.id)}
           onPin={handlePin}
           onUnpin={handleUnpin}
           onClose={() => setJournalOpen(false)}
-          onPopout={() => setJournalPopped(true)}
         />
-      )}
-      {journalOpen && campaignId && journalPopped && (
-        <PopoutWindow title="Journal" width={520} height={650} onClose={() => { setJournalPopped(false); setJournalOpen(false); }}>
-          <div className="popout-journal">
-            <Journal
-              campaignId={campaignId}
-              pinnedIds={pinnedTracks.map(t => t.id)}
-              onPin={handlePin}
-              onUnpin={handleUnpin}
-              onClose={() => { setJournalPopped(false); setJournalOpen(false); }}
-            />
-          </div>
-        </PopoutWindow>
       )}
 
       {progressOpen && campaignId && (

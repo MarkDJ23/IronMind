@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   fetchJournal, patchJournal,
   createProgressTrack, tickProgress, completeProgress, setProgress,
-  type JournalData, type JournalTrack, type CharacterAsset, type BondEntry,
+  type JournalData, type JournalTrack, type CharacterAsset, type BondEntry, type CompletedVow,
 } from '../services/api';
 import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
 import './Journal.css';
+import './DiceOverlay.css';
 
 interface Props {
   campaignId: string;
@@ -13,7 +15,6 @@ interface Props {
   onPin: (track: JournalTrack) => void;
   onUnpin: (trackId: string) => void;
   onClose: () => void;
-  onPopout?: () => void;
 }
 
 type Tab = 'character' | 'assets' | 'vows' | 'journeys' | 'bonds';
@@ -73,7 +74,7 @@ function FulfillRollModal({
   track, onComplete, onRecommit, onForsake, onCancel,
 }: {
   track: JournalTrack;
-  onComplete: (xp: number) => void;
+  onComplete: (xp: number, outcome: string) => void;
   onRecommit: () => void;
   onForsake: () => void;
   onCancel: () => void;
@@ -163,7 +164,7 @@ function FulfillRollModal({
             <>
               <button className="dice-btn dice-btn--roll" onClick={roll}>Re-Roll</button>
               {(outcome === 'strong_hit' || outcome === 'weak_hit') && (
-                <button className="dice-btn dice-btn--submit" onClick={() => onComplete(xp)}>
+                <button className="dice-btn dice-btn--submit" onClick={() => onComplete(xp, outcome!)}>
                   Complete Vow
                 </button>
               )}
@@ -213,9 +214,9 @@ function TrackCard({
     onUpdate(track.id, res.progress);
   };
 
-  const handleFulfillComplete = async (xp: number) => {
+  const handleFulfillComplete = async (xp: number, outcome: string) => {
     if (xp > 0) onXpGain(xp);
-    await completeProgress(campaignId, track.id);
+    await completeProgress(campaignId, track.id, outcome);
     onRemove(track.id);
   };
 
@@ -228,7 +229,7 @@ function TrackCard({
   };
 
   const handleForsake = async () => {
-    await completeProgress(campaignId, track.id);
+    await completeProgress(campaignId, track.id, 'forsaken');
     onRemove(track.id);
   };
 
@@ -252,20 +253,21 @@ function TrackCard({
           </button>
         </div>
       </div>
-      {fulfilling && (
+      {fulfilling && createPortal(
         <FulfillRollModal
           track={track}
           onComplete={handleFulfillComplete}
           onRecommit={handleRecommit}
           onForsake={handleForsake}
           onCancel={() => setFulfilling(false)}
-        />
+        />,
+        document.body
       )}
     </>
   );
 }
 
-export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopout }: Props) {
+export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('character');
   const [data, setData] = useState<JournalData | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -304,6 +306,8 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopo
   const [showAssetPicker, setShowAssetPicker] = useState(false);
   const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [completedVows, setCompletedVows] = useState<CompletedVow[]>([]);
   const [newName, setNewName] = useState('');
   const [newRank, setNewRank] = useState('dangerous');
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -320,6 +324,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopo
       setBonds(d.bonds);
       setXpEarned(d.experienceEarned);
       setXpSpent(d.experienceSpent);
+      setCompletedVows(d.completedVows ?? []);
     }).catch(() => {});
   }, [campaignId]);
 
@@ -488,7 +493,6 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopo
             ))}
           </div>
           <div className="journal-header-actions">
-            {onPopout && <button className="journal-close" onClick={onPopout} aria-label="Pop out journal" title="Pop out to window">⧉</button>}
             <button className="journal-close" onClick={onClose} aria-label="Close journal">✕</button>
           </div>
         </div>
@@ -676,12 +680,24 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopo
                 <label className="journal-field-label">
                   {tab === 'vows' ? 'Iron Vows' : 'Journeys'}
                 </label>
-                <button
-                  className="journal-add-btn"
-                  onClick={() => setShowCreate(s => !s)}
-                >
-                  {showCreate ? 'Cancel' : tab === 'vows' ? '+ New Vow' : '+ New Journey'}
-                </button>
+                <div className="journal-progress-header-actions">
+                  {tab === 'vows' && completedVows.length > 0 && (
+                    <button
+                      className="journal-add-btn"
+                      onClick={() => { setShowHistory(s => !s); setShowCreate(false); }}
+                    >
+                      {showHistory ? 'Active' : 'History'}
+                    </button>
+                  )}
+                  {!showHistory && (
+                    <button
+                      className="journal-add-btn"
+                      onClick={() => { setShowCreate(s => !s); setShowHistory(false); }}
+                    >
+                      {showCreate ? 'Cancel' : tab === 'vows' ? '+ New Vow' : '+ New Journey'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {showCreate && (
@@ -715,7 +731,28 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopo
                 </div>
               )}
 
-              {(tab === 'vows' ? vowTracks : journeyTracks).length === 0 && !showCreate ? (
+              {showHistory && tab === 'vows' ? (
+                <div className="journal-track-list">
+                  {completedVows.map(v => (
+                    <div key={v.id} className="journal-history-entry">
+                      <div className="journal-history-top">
+                        <span className="journal-history-name">{v.name}</span>
+                        <span className={`journal-history-outcome journal-history-outcome--${v.outcome ?? 'unknown'}`}>
+                          {v.outcome === 'strong_hit' ? 'Strong Hit'
+                            : v.outcome === 'weak_hit' ? 'Weak Hit'
+                            : v.outcome === 'miss' ? 'Miss'
+                            : v.outcome === 'forsaken' ? 'Forsaken'
+                            : 'Completed'}
+                        </span>
+                      </div>
+                      <div className="journal-history-details">
+                        <span>{v.rank}</span>
+                        <span>{Math.floor(v.progress / 4)}/10 progress</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (tab === 'vows' ? vowTracks : journeyTracks).length === 0 && !showCreate ? (
                 <p className="journal-empty">
                   {tab === 'vows'
                     ? 'No active vows. Swear an iron vow to begin.'
@@ -789,7 +826,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, onPopo
                       </button>
                       <span className="journal-bond-name">{b.name}</span>
                       <button
-                        className="journal-asset-remove"
+                        className="journal-bond-remove"
                         onClick={() => handleRemoveBond(b.name)}
                         title="Remove NPC"
                       >✕</button>

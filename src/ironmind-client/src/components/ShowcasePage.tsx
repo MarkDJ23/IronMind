@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
 import { fetchShowcase, fetchFeatured } from '../services/showcase';
+import { deleteChronicleBySlug } from '../services/api';
+import { refreshTokens, type UserInfo } from '../services/auth';
 import type { ShowcaseCampaign } from '../types/game';
 import './ShowcasePage.css';
+
+function randomCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
 
 export function ShowcasePage() {
   const [campaigns, setCampaigns] = useState<ShowcaseCampaign[]>([]);
@@ -9,8 +18,14 @@ export function ShowcasePage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [currentUser, setCurrentUser] = useState<UserInfo | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ShowcaseCampaign | null>(null);
+  const [deleteCode, setDeleteCode] = useState('');
+  const [deleteInput, setDeleteInput] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    refreshTokens().then(auth => { if (auth) setCurrentUser(auth.user); }).catch(() => {});
     fetchFeatured().then(setFeatured).catch(() => {});
   }, []);
 
@@ -25,33 +40,86 @@ export function ShowcasePage() {
       .catch(() => setLoading(false));
   }, [page]);
 
+  function canDelete(c: ShowcaseCampaign): boolean {
+    if (!currentUser) return false;
+    return currentUser.id === c.userId || currentUser.isAdmin;
+  }
+
+  function openDeleteModal(e: React.MouseEvent, campaign: ShowcaseCampaign) {
+    e.preventDefault();
+    e.stopPropagation();
+    setDeleteTarget(campaign);
+    setDeleteCode(randomCode());
+    setDeleteInput('');
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteChronicleBySlug(deleteTarget.slug);
+      setCampaigns(prev => prev.filter(c => c.slug !== deleteTarget.slug));
+      setFeatured(prev => prev.filter(c => c.slug !== deleteTarget.slug));
+      setDeleteTarget(null);
+    } catch {
+      // silent
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function closeDeleteModal() {
+    setDeleteTarget(null);
+    setDeleteInput('');
+  }
+
+  const codeMatch = deleteInput.toUpperCase() === deleteCode;
+
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
+
+  function renderCard(c: ShowcaseCampaign, isFeatured: boolean) {
+    return (
+      <div key={c.slug} className="showcase-card-wrapper">
+        <a href={`/chronicle/${c.slug}`} className={`showcase-card${isFeatured ? ' showcase-card--featured' : ''}`}>
+          <span className="showcase-card__title">{c.title}</span>
+          <span className="showcase-card__character">{c.characterName}</span>
+          {isFeatured && c.excerptPreview && (
+            <p className="showcase-card__excerpt">{c.excerptPreview}</p>
+          )}
+          {!isFeatured && c.summary && (
+            <p className="showcase-card__summary">{c.summary}</p>
+          )}
+          <span className="showcase-card__date">{formatDate(c.updatedAt)}</span>
+        </a>
+        {canDelete(c) && (
+          <button
+            className="showcase-card__delete"
+            onClick={(e) => openDeleteModal(e, c)}
+            aria-label={`Delete ${c.title}`}
+            title="Delete chronicle"
+          >
+            &#10005;
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="showcase-page">
       <header className="showcase-header">
         <h1 className="showcase-title">IronMind</h1>
         <p className="showcase-subtitle">Campaign Chronicles</p>
-        <a href="/" className="showcase-signin">Back</a>
       </header>
 
       {featured.length > 0 && (
         <section className="showcase-featured">
           <h2 className="showcase-section-title">Featured Chronicles</h2>
           <div className="showcase-grid">
-            {featured.map(c => (
-              <a key={c.slug} href={`/chronicle/${c.slug}`} className="showcase-card showcase-card--featured">
-                <span className="showcase-card__title">{c.title}</span>
-                <span className="showcase-card__character">{c.characterName}</span>
-                {c.excerptPreview && (
-                  <p className="showcase-card__excerpt">{c.excerptPreview}</p>
-                )}
-                <span className="showcase-card__date">{formatDate(c.updatedAt)}</span>
-              </a>
-            ))}
+            {featured.map(c => renderCard(c, true))}
           </div>
         </section>
       )}
@@ -62,16 +130,7 @@ export function ShowcasePage() {
           <p className="showcase-empty">No chronicles have been shared yet.</p>
         )}
         <div className="showcase-grid">
-          {campaigns.map(c => (
-            <a key={c.slug} href={`/chronicle/${c.slug}`} className="showcase-card">
-              <span className="showcase-card__title">{c.title}</span>
-              <span className="showcase-card__character">{c.characterName}</span>
-              {c.summary && (
-                <p className="showcase-card__summary">{c.summary}</p>
-              )}
-              <span className="showcase-card__date">{formatDate(c.updatedAt)}</span>
-            </a>
-          ))}
+          {campaigns.map(c => renderCard(c, false))}
         </div>
         {loading && <p className="showcase-loading">Loading...</p>}
         {hasMore && !loading && campaigns.length > 0 && (
@@ -80,6 +139,43 @@ export function ShowcasePage() {
           </button>
         )}
       </section>
+
+      <footer className="showcase-footer">
+        <button className="showcase-back" onClick={() => window.history.back()}>Back</button>
+      </footer>
+
+      {deleteTarget && (
+        <div className="delete-modal-overlay" onClick={closeDeleteModal}>
+          <div className="delete-modal" onClick={e => e.stopPropagation()}>
+            <div className="delete-modal__title">Delete Chronicle</div>
+            <p className="delete-modal__text">
+              This will permanently delete <strong>{deleteTarget.title}</strong> from the showcase.
+              This cannot be undone.
+            </p>
+            <p className="delete-modal__text">
+              Type <span className="delete-modal__code">{deleteCode}</span> to confirm:
+            </p>
+            <input
+              className="delete-modal__input"
+              value={deleteInput}
+              onChange={e => setDeleteInput(e.target.value)}
+              placeholder={deleteCode}
+              autoFocus
+              onKeyDown={e => { if (e.key === 'Enter' && codeMatch) handleDelete(); }}
+            />
+            <div className="delete-modal__actions">
+              <button className="delete-modal__cancel" onClick={closeDeleteModal}>Cancel</button>
+              <button
+                className="delete-modal__confirm"
+                onClick={handleDelete}
+                disabled={deleting || !codeMatch}
+              >
+                {deleting ? 'Deleting...' : 'Delete Forever'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

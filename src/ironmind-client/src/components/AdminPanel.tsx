@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   fetchAllUsers, fetchAdminStats, fetchRegistrationStatus,
-  setUserTier, adjustUserOpus, setUserAdmin, deleteUser,
+  setUserTier, adjustUserOpus, deleteUser,
   setRegistrationOpen,
   type AdminUser, type AdminStats,
 } from '../services/api';
@@ -33,7 +33,7 @@ export function AdminPanel({ onBack }: Props) {
   async function handleTierChange(userId: string, tier: string) {
     try {
       await setUserTier(userId, tier);
-      setUsers(prev => prev.map(u => u.id === userId ? { ...u, tier } : u));
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, tier, isAdmin: tier === 'admin' } : u));
     } catch { /* ignore */ }
   }
 
@@ -43,13 +43,6 @@ export function AdminPanel({ onBack }: Props) {
       setUsers(prev => prev.map(u =>
         u.id === userId ? { ...u, opusExchangesBalance: u.opusExchangesBalance + delta } : u
       ));
-    } catch { /* ignore */ }
-  }
-
-  async function handleAdminToggle(userId: string, isAdmin: boolean) {
-    try {
-      await setUserAdmin(userId, isAdmin);
-      setUsers(prev => prev.map(u => u.id === userId ? { ...u, isAdmin } : u));
     } catch { /* ignore */ }
   }
 
@@ -187,15 +180,6 @@ export function AdminPanel({ onBack }: Props) {
                     <button className="admin-opus-btn" onClick={() => handleOpusAdjust(u.id, 5)}>+5</button>
                     <button className="admin-opus-btn" onClick={() => handleOpusAdjust(u.id, 10)}>+10</button>
                   </div>
-
-                  <label className="admin-admin-toggle">
-                    <input
-                      type="checkbox"
-                      checked={u.isAdmin}
-                      onChange={e => handleAdminToggle(u.id, e.target.checked)}
-                    />
-                    Admin
-                  </label>
                 </div>
               </div>
             ))}

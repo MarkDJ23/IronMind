@@ -219,12 +219,32 @@ public class GameRepository(IConfiguration config)
             new { CampaignId = campaignId, Type = "journey", ActiveId = session.ActiveJourney?.Id });
     }
 
-    public async Task CompleteTrackAsync(Guid trackId)
+    public async Task CompleteTrackAsync(Guid trackId, string? outcome = null)
     {
         using var db = Open();
         await db.ExecuteAsync(
-            "UPDATE ProgressTracks SET IsComplete = TRUE WHERE Id = @Id",
-            new { Id = trackId });
+            "UPDATE ProgressTracks SET IsComplete = TRUE, Outcome = @Outcome, CompletedAt = NOW() WHERE Id = @Id",
+            new { Id = trackId, Outcome = outcome });
+    }
+
+    public async Task<List<ProgressTrack>> GetCompletedVowsAsync(Guid campaignId)
+    {
+        using var db = Open();
+        var rows = await db.QueryAsync<dynamic>(
+            @"SELECT Id, Name, Rank, Progress, Outcome, CompletedAt
+              FROM ProgressTracks
+              WHERE CampaignId = @campaignId AND Type = 'vow' AND IsComplete = TRUE
+              ORDER BY CompletedAt DESC NULLS LAST",
+            new { campaignId });
+        return rows.Select(r => new ProgressTrack
+        {
+            Id = r.id,
+            Name = r.name,
+            Rank = r.rank,
+            Progress = r.progress,
+            Outcome = (string?)r.outcome,
+            CompletedAt = (DateTime?)r.completedat,
+        }).ToList();
     }
 
     public async Task DeleteProgressTrackAsync(Guid campaignId, Guid trackId)

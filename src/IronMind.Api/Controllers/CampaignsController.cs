@@ -35,6 +35,13 @@ public partial class CampaignsController(CampaignRepository repo, ShowcaseReposi
         return Ok(new { id });
     }
 
+    [HttpDelete("{id}/publish")]
+    public async Task<IActionResult> DeleteChronicle(Guid id)
+    {
+        await showcaseRepo.DeleteChronicleAsync(id, User.GetUserId());
+        return Ok();
+    }
+
     [HttpGet("{id}/publish")]
     public async Task<IActionResult> GetPublishSettings(Guid id)
     {

@@ -1,4 +1,6 @@
+using IronMind.Api.Extensions;
 using IronMind.Api.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -31,5 +33,20 @@ public class ShowcaseController(ShowcaseRepository repo) : ControllerBase
         var chronicle = await repo.GetChronicleBySlugAsync(slug);
         if (chronicle is null) return NotFound();
         return Ok(chronicle);
+    }
+
+    [HttpDelete("{slug}")]
+    [Authorize]
+    public async Task<IActionResult> DeleteChronicle(string slug)
+    {
+        var owner = await repo.GetChronicleOwnerBySlugAsync(slug);
+        if (owner is null) return NotFound();
+
+        var userId = User.GetUserId();
+        if (userId != owner && !User.IsAdmin())
+            return Forbid();
+
+        await repo.DeleteBySlugAsync(slug);
+        return Ok();
     }
 }

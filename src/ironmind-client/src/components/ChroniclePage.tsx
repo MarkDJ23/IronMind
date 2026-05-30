@@ -172,6 +172,12 @@ export function ChroniclePage({ slug }: Props) {
         </section>
       )}
 
+      <div className="chronicle-start">
+        <a href={`/?chronicle=${encodeURIComponent(chronicle.slug)}`} className="chronicle-start-btn">
+          Start this Adventure
+        </a>
+      </div>
+
       <footer className="chronicle-footer">
         <p>Played on <a href="/" className="chronicle-link">IronMind</a></p>
       </footer>

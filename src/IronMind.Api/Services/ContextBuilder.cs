@@ -59,41 +59,71 @@ public class ContextBuilder(IWebHostEnvironment env)
         return messages;
     }
 
-    public string GetSystemPrompt(string? worldTruths = null)
+    public string GetSystemPrompt(string? worldTruths = null, bool includeDelve = true)
     {
-        if (string.IsNullOrWhiteSpace(worldTruths))
-            return _systemPromptBase;
+        var prompt = includeDelve ? _systemPromptBase : StripDelveContent(_systemPromptBase);
 
-        try
+        if (!string.IsNullOrWhiteSpace(worldTruths))
         {
-            var truths = System.Text.Json.JsonSerializer.Deserialize<List<WorldTruth>>(
-                worldTruths,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-            if (truths == null || truths.Count == 0)
-                return _systemPromptBase;
-
-            var sb = new StringBuilder(_systemPromptBase);
-            sb.AppendLine();
-            sb.AppendLine();
-            sb.AppendLine("[WORLD TRUTHS]");
-            foreach (var t in truths)
+            try
             {
-                if (!string.IsNullOrWhiteSpace(t.Category))
-                    sb.AppendLine($"- {t.Category}: {t.Text}");
+                var truths = System.Text.Json.JsonSerializer.Deserialize<List<WorldTruth>>(
+                    worldTruths,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                if (truths is { Count: > 0 })
+                {
+                    var sb = new StringBuilder(prompt);
+                    sb.AppendLine();
+                    sb.AppendLine();
+                    sb.AppendLine("[WORLD TRUTHS]");
+                    foreach (var t in truths)
+                    {
+                        if (!string.IsNullOrWhiteSpace(t.Category))
+                            sb.AppendLine($"- {t.Category}: {t.Text}");
+                    }
+                    return sb.ToString();
+                }
             }
-            return sb.ToString();
+            catch { }
         }
-        catch
-        {
-            return _systemPromptBase;
-        }
+
+        return prompt;
     }
 
-    public object[] GetSystemParts(string? worldTruths = null)
+    public object[] GetSystemParts(string? worldTruths = null, bool includeDelve = true)
     {
-        var text = GetSystemPrompt(worldTruths);
+        var text = GetSystemPrompt(worldTruths, includeDelve);
         return [new { type = "text", text, cache_control = new { type = "ephemeral" } }];
+    }
+
+    private static string StripDelveContent(string prompt)
+    {
+        var sb = new StringBuilder();
+
+        // Remove Delve moves from the stat table
+        foreach (var line in prompt.Split('\n'))
+        {
+            var trimmed = line.TrimStart('|').TrimStart();
+            if (trimmed.StartsWith("Delve the Depths", StringComparison.Ordinal) ||
+                trimmed.StartsWith("Check Your Gear", StringComparison.Ordinal) ||
+                trimmed.StartsWith("Escape the Depths", StringComparison.Ordinal))
+                continue;
+            sb.AppendLine(line);
+        }
+
+        // Remove the DELVE SITES section
+        var result = sb.ToString();
+        const string delveHeader = "# DELVE SITES";
+        const string nextHeader = "# NPCs";
+        var delveIdx = result.IndexOf(delveHeader, StringComparison.Ordinal);
+        var npcsIdx = result.IndexOf(nextHeader, StringComparison.Ordinal);
+        if (delveIdx >= 0 && npcsIdx > delveIdx)
+            result = result[..delveIdx] + result[npcsIdx..];
+
+        result += "\n\nThis campaign does NOT use Ironsworn: Delve. Never trigger or suggest these moves: Discover a Site, Delve the Depths, Find an Opportunity, Reveal a Danger, Check Your Gear, Locate Your Objective, Escape the Depths, Advance a Threat, Take a Hiatus, Mark Your Failure, Learn from Your Failures, Wield a Rarity.\n";
+
+        return result;
     }
 
     private record WorldTruth(string Category, string Text);

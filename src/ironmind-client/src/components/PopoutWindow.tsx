@@ -7,27 +7,38 @@ interface Props {
   height?: number;
   onClose: () => void;
   children: ReactNode;
+  externalWindow?: Window | null;
 }
 
-export function PopoutWindow({ title, width = 400, height = 500, onClose, children }: Props) {
+export function openPopupWindow(title: string, width: number, height: number): Window | null {
+  const left = window.screenX + Math.round((window.outerWidth - width) / 2);
+  const top = window.screenY + Math.round((window.outerHeight - height) / 2);
+  const popup = window.open(
+    'about:blank',
+    `popout-${title}`,
+    `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+  );
+  if (popup) popup.opener = null;
+  return popup;
+}
+
+export function PopoutWindow({ title, width = 400, height = 500, onClose, children, externalWindow }: Props) {
   const windowRef = useRef<Window | null>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const left = window.screenX + Math.round((window.outerWidth - width) / 2);
-    const top = window.screenY + Math.round((window.outerHeight - height) / 2);
-    const popup = window.open(
-      '',
-      `popout-${title}`,
-      `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-    );
+    const isExternal = !!externalWindow && !externalWindow.closed;
+    const popup = isExternal ? externalWindow : openPopupWindow(title, width, height);
 
-    if (!popup) {
+    if (!popup || popup.closed) {
       onClose();
       return;
     }
 
     windowRef.current = popup;
+
+    popup.document.head.innerHTML = '';
+    popup.document.body.innerHTML = '';
 
     popup.document.title = `${title} — IronMind`;
 
@@ -50,7 +61,7 @@ export function PopoutWindow({ title, width = 400, height = 500, onClose, childr
 
     return () => {
       popup.removeEventListener('beforeunload', onClose);
-      popup.close();
+      if (!isExternal) popup.close();
       windowRef.current = null;
     };
   }, []);

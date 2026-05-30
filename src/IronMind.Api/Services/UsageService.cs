@@ -6,9 +6,9 @@ public class UsageService(UsageRepository usageRepo)
 {
     private static readonly HashSet<string> OpusModels =
     [
-        "claude-opus-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
+        "claude-opus-4-8",
     ];
 
     public async Task<ModelResolution> ResolveModelAsync(Guid campaignId, string requestedModel)

@@ -52,10 +52,10 @@ const SIZES: { value: UiSize; label: string; sample: string }[] = [
 ];
 
 const MODELS = [
-  { id: 'claude-sonnet-4-6',         label: 'Sonnet 4.6', note: 'Recommended' },
-  { id: 'claude-opus-4-5',           label: 'Opus 4.5',   note: 'Premium' },
+  { id: 'claude-sonnet-4-6',         label: 'Sonnet 4.6', note: 'Default' },
   { id: 'claude-opus-4-6',           label: 'Opus 4.6',   note: 'Premium' },
-  { id: 'claude-opus-4-7',           label: 'Opus 4.7',   note: 'Premium · Latest' },
+  { id: 'claude-opus-4-7',           label: 'Opus 4.7',   note: 'Premium' },
+  { id: 'claude-opus-4-8',           label: 'Opus 4.8',   note: 'Premium · Latest' },
 ];
 
 

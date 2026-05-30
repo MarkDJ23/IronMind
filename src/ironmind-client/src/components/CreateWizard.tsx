@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CreateCampaignRequest, MapLabel } from '../types/game';
+import type { CreateCampaignRequest, MapLabel, ChronicleStartData } from '../types/game';
 import { TRUTH_CATEGORIES } from '../data/truths';
 import { ASSETS, ASSET_CATEGORIES } from '../data/assets';
 import { WizardMap } from './WizardMap';
@@ -13,6 +13,7 @@ export interface WizardMapData {
 interface Props {
   onCreate: (req: CreateCampaignRequest, mapData: WizardMapData) => Promise<void>;
   onCancel: () => void;
+  chronicle?: ChronicleStartData;
 }
 
 const STAT_NAMES = ['edge', 'heart', 'iron', 'shadow', 'wits'] as const;
@@ -26,23 +27,31 @@ function totalStats(s: Stats) {
   return STAT_NAMES.reduce((sum, k) => sum + s[k], 0);
 }
 
-const TOTAL_STEPS = 7;
+export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
+  const isChronicle = !!chronicle;
+  const STEPS = isChronicle ? [0, 1, 2, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6];
+  const [stepIdx, setStepIdx] = useState(0);
+  const step = STEPS[stepIdx];
+  const stepCount = STEPS.length;
+  function goNext() { setStepIdx(i => Math.min(i + 1, STEPS.length - 1)); }
+  function goBack() { setStepIdx(i => Math.max(i - 1, 0)); }
 
-export function CreateWizard({ onCreate, onCancel }: Props) {
-  const [step, setStep] = useState(0);
-  const [campaignName, setCampaignName] = useState('');
-  const [characterName, setCharacterName] = useState('');
-  const [characterDescription, setCharacterDescription] = useState('');
-  const [characterInventory, setCharacterInventory] = useState('');
-  const [stats, setStats] = useState<Stats>({ ...DEFAULT_STATS });
+  const [campaignName, setCampaignName] = useState(chronicle?.title ?? '');
+  const [characterName, setCharacterName] = useState(chronicle?.characterName ?? '');
+  const [characterDescription, setCharacterDescription] = useState(chronicle?.characterDescription ?? '');
+  const [characterInventory, setCharacterInventory] = useState(chronicle?.characterInventory ?? '');
+  const [stats, setStats] = useState<Stats>(chronicle?.stats ?? { ...DEFAULT_STATS });
   const [selectedTruths, setSelectedTruths] = useState<Record<string, number | 'custom'>>({});
   const [customTruthTexts, setCustomTruthTexts] = useState<Record<string, string>>({});
-  const [startingVow, setStartingVow] = useState('');
-  const [startingVowRank, setStartingVowRank] = useState('extreme');
-  const [bonds, setBonds] = useState<string[]>(['', '', '']);
-  const [selectedAssets, setSelectedAssets] = useState<string[]>([]);
+  const [startingVow, setStartingVow] = useState(chronicle?.startingVow?.name ?? '');
+  const [startingVowRank, setStartingVowRank] = useState(chronicle?.startingVow?.rank ?? 'extreme');
+  const chronicleBonds = chronicle?.bonds ?? [];
+  const [bonds, setBonds] = useState<string[]>([
+    chronicleBonds[0] ?? '', chronicleBonds[1] ?? '', chronicleBonds[2] ?? '',
+  ]);
+  const [selectedAssets, setSelectedAssets] = useState<string[]>(chronicle?.assets ?? []);
   const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
-  const [includeDelve, setIncludeDelve] = useState(false);
+  const [includeDelve, setIncludeDelve] = useState(chronicle?.includeDelve ?? false);
   const [mapLabels, setMapLabels] = useState<MapLabel[]>([]);
   const [startingLabelId, setStartingLabelId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -85,6 +94,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
   }
 
   function buildWorldTruths(): string {
+    if (isChronicle && chronicle.worldTruths) return chronicle.worldTruths;
     const arr = TRUTH_CATEGORIES.map(cat => {
       const sel = selectedTruths[cat.id];
       const text = sel === 'custom'
@@ -137,8 +147,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
         <header className="wizard__header">
           <button className="wizard__cancel" onClick={onCancel}>← Back</button>
           <div className="wizard__steps">
-            {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-              <div key={i} className={`wizard__dot${i === step ? ' wizard__dot--active' : i < step ? ' wizard__dot--done' : ''}`} />
+            {Array.from({ length: stepCount }, (_, i) => (
+              <div key={i} className={`wizard__dot${i === stepIdx ? ' wizard__dot--active' : i < stepIdx ? ' wizard__dot--done' : ''}`} />
             ))}
           </div>
         </header>
@@ -146,7 +156,14 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
         {/* Step 0: Campaign & Character Names */}
         {step === 0 && (
           <div className="wizard__step">
-            <h2 className="wizard__step-title">Name Your Journey</h2>
+            {isChronicle ? (
+              <>
+                <h2 className="wizard__step-title">Create Your Character</h2>
+                <p className="wizard__hint">Starting chronicle: <strong>{chronicle.title}</strong>. World truths and starting vow are pre-set. Create your character below.</p>
+              </>
+            ) : (
+              <h2 className="wizard__step-title">Name Your Journey</h2>
+            )}
             <label className="wizard__label">
               Campaign name
               <input
@@ -154,7 +171,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                 value={campaignName}
                 onChange={e => setCampaignName(e.target.value)}
                 placeholder="The Iron Road"
-                autoFocus
+                autoFocus={!isChronicle}
               />
             </label>
             <label className="wizard__label">
@@ -164,6 +181,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
                 value={characterName}
                 onChange={e => setCharacterName(e.target.value)}
                 placeholder="Kael"
+                autoFocus={isChronicle}
               />
             </label>
             <label className="wizard__label">
@@ -199,7 +217,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
               </div>
             </label>
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--primary" disabled={!step0Valid} onClick={() => setStep(1)}>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step0Valid} onClick={goNext}>
                 Next
               </button>
             </div>
@@ -268,8 +286,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             </div>
 
             <div className="wizard__actions wizard__actions--sticky">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(0)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(2)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={goBack}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" onClick={goNext}>
                 {selectedAssets.length === 0 ? 'Skip' : 'Next'}
               </button>
             </div>
@@ -304,8 +322,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             </div>
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(1)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" disabled={!step2Valid} onClick={() => setStep(3)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={goBack}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step2Valid} onClick={goNext}>
                 Next
               </button>
             </div>
@@ -367,8 +385,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             </div>
 
             <div className="wizard__actions wizard__actions--sticky">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(2)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" disabled={!step3Valid} onClick={() => setStep(4)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={goBack}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!step3Valid} onClick={goNext}>
                 Next
               </button>
             </div>
@@ -450,8 +468,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             )}
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(3)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" onClick={() => setStep(5)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={goBack}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" onClick={goNext}>
                 Next
               </button>
             </div>
@@ -472,8 +490,8 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             />
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(4)}>Back</button>
-              <button className="wizard__btn wizard__btn--primary" disabled={!startingLabelId} onClick={() => setStep(6)}>
+              <button className="wizard__btn wizard__btn--ghost" onClick={goBack}>Back</button>
+              <button className="wizard__btn wizard__btn--primary" disabled={!startingLabelId} onClick={goNext}>
                 Next
               </button>
             </div>
@@ -502,7 +520,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
               </div>
               <div className="wizard__review-row">
                 <span className="wizard__review-label">World Truths</span>
-                <span className="wizard__review-value">{Object.keys(selectedTruths).length} / {TRUTH_CATEGORIES.length} selected</span>
+                <span className="wizard__review-value">{isChronicle ? 'From chronicle' : `${Object.keys(selectedTruths).length} / ${TRUTH_CATEGORIES.length} selected`}</span>
               </div>
               <div className="wizard__review-row">
                 <span className="wizard__review-label">Delve</span>
@@ -541,7 +559,7 @@ export function CreateWizard({ onCreate, onCancel }: Props) {
             {error && <div className="wizard__error">{error}</div>}
 
             <div className="wizard__actions">
-              <button className="wizard__btn wizard__btn--ghost" onClick={() => setStep(5)}>Back</button>
+              <button className="wizard__btn wizard__btn--ghost" onClick={goBack}>Back</button>
               <button
                 className="wizard__btn wizard__btn--primary"
                 disabled={submitting}

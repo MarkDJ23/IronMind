@@ -84,8 +84,8 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: var(--text-dim);
-  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-size: var(--text-base);
   width: 28px;
   height: 28px;
   display: flex;
@@ -93,12 +93,7 @@
   justify-content: center;
   border-radius: 4px;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s, color 0.15s, background 0.15s;
-}
-
-.campaign-card-wrapper:hover .campaign-card__delete {
-  opacity: 1;
+  transition: color 0.15s, background 0.15s;
 }
 
 .campaign-card__delete:hover {

@@ -133,6 +133,16 @@ public class GameController(
         foreach (var conn in session.ActiveConnections)
             tracks.Add(ToTrackDto(conn, "connection"));
 
+        var completedVows = await repo.GetCompletedVowsAsync(campaignId);
+        var completedDtos = completedVows.Select(v => new CompletedVowDto
+        {
+            Id = v.Id.ToString()!,
+            Name = v.Name,
+            Rank = v.Rank,
+            Progress = v.Progress,
+            Outcome = v.Outcome,
+        }).ToList();
+
         return Ok(new JournalResponse
         {
             Description = session.Character.Description ?? "",
@@ -150,7 +160,8 @@ public class GameController(
             }).ToList(),
             ExperienceEarned = session.Character.ExperienceEarned,
             ExperienceSpent = session.Character.ExperienceSpent,
-            ProgressTracks = tracks
+            ProgressTracks = tracks,
+            CompletedVows = completedDtos
         });
     }
 
@@ -239,10 +250,10 @@ public class GameController(
     }
 
     [HttpPost("progress/{trackId}/complete")]
-    public async Task<IActionResult> CompleteProgress(Guid campaignId, Guid trackId)
+    public async Task<IActionResult> CompleteProgress(Guid campaignId, Guid trackId, [FromBody] CompleteTrackRequest? req = null)
     {
         if (!await VerifyOwnership(campaignId)) return Forbid();
-        await repo.CompleteTrackAsync(trackId);
+        await repo.CompleteTrackAsync(trackId, req?.Outcome);
         return Ok();
     }
 
@@ -491,7 +502,7 @@ public class GameController(
             await WriteEvent("modelDowngrade", actualModel, ct);
 
         var messages = contextBuilder.Build(session, playerContent, rollResult);
-        var systemPrompt = contextBuilder.GetSystemParts(session.WorldTruths);
+        var systemPrompt = contextBuilder.GetSystemParts(session.WorldTruths, session.IncludeDelve);
 
         var playerMsg = new Message { Role = "user", Content = playerContent, RollResult = rollResult };
         await repo.AddMessageAsync(campaignId, playerMsg);

@@ -17,7 +17,8 @@ public class ShowcaseRepository(IConfiguration config)
         var rows = await db.QueryAsync<ShowcaseCampaignDto>(
             @"SELECT Slug, Title, CharacterName,
                      Summary, UpdatedAt,
-                     LEFT(Excerpt, 200) AS ExcerptPreview
+                     LEFT(Excerpt, 200) AS ExcerptPreview,
+                     UserId
               FROM Chronicles
               WHERE Visibility = 'public'
               ORDER BY UpdatedAt DESC
@@ -32,7 +33,8 @@ public class ShowcaseRepository(IConfiguration config)
         var rows = await db.QueryAsync<ShowcaseCampaignDto>(
             @"SELECT Slug, Title, CharacterName,
                      Summary, UpdatedAt,
-                     LEFT(Excerpt, 200) AS ExcerptPreview
+                     LEFT(Excerpt, 200) AS ExcerptPreview,
+                     UserId
               FROM Chronicles
               WHERE IsFeatured = TRUE AND Visibility = 'public'
               ORDER BY UpdatedAt DESC
@@ -45,7 +47,10 @@ public class ShowcaseRepository(IConfiguration config)
         using var db = Open();
         var row = await db.QueryFirstOrDefaultAsync<dynamic>(
             @"SELECT Slug, Title, Summary, Excerpt, CharacterName,
-                     WorldTruths, NpcsJson, VowsJson, PublishedAt, UpdatedAt
+                     CharacterDescription, CharacterInventory,
+                     WorldTruths, NpcsJson, VowsJson, AssetsJson, BondsJson,
+                     IncludeDelve, StatEdge, StatHeart, StatIron, StatShadow, StatWits,
+                     PublishedAt, UpdatedAt
               FROM Chronicles
               WHERE Slug = @slug AND Visibility IN ('public', 'unlisted')",
             new { slug });
@@ -54,14 +59,21 @@ public class ShowcaseRepository(IConfiguration config)
 
         var npcs = new List<ChronicleNpcDto>();
         var vows = new List<ChronicleVowDto>();
+        var assets = new List<string>();
+        var bonds = new List<string>();
         try { npcs = JsonSerializer.Deserialize<List<ChronicleNpcDto>>((string)row.npcsjson, JsonOpts) ?? []; } catch { }
         try { vows = JsonSerializer.Deserialize<List<ChronicleVowDto>>((string)row.vowsjson, JsonOpts) ?? []; } catch { }
+        try { assets = JsonSerializer.Deserialize<List<string>>((string)row.assetsjson, JsonOpts) ?? []; } catch { }
+        try { bonds = JsonSerializer.Deserialize<List<string>>((string)row.bondsjson, JsonOpts) ?? []; } catch { }
 
         return new ChronicleDetailDto(
             (string)row.slug, (string)row.title,
             (string?)row.summary, (string?)row.excerpt,
-            (string)row.charactername, (string?)row.worldtruths,
-            npcs, vows,
+            (string)row.charactername, (string?)row.characterdescription, (string?)row.characterinventory,
+            (string?)row.worldtruths,
+            npcs, vows, assets, bonds,
+            (bool)row.includedelve,
+            (int)row.statedge, (int)row.statheart, (int)row.statiron, (int)row.statshadow, (int)row.statwits,
             (DateTime?)row.publishedat, (DateTime)row.updatedat);
     }
 
@@ -84,7 +96,11 @@ public class ShowcaseRepository(IConfiguration config)
         using var db = Open();
 
         var campaign = await db.QueryFirstOrDefaultAsync<dynamic>(
-            @"SELECT c.Name AS Title, ch.Name AS CharacterName, c.WorldTruths
+            @"SELECT c.Name AS Title, ch.Name AS CharacterName,
+                     ch.Description AS CharacterDescription, ch.Inventory AS CharacterInventory,
+                     ch.Assets, ch.Bonds,
+                     ch.Edge, ch.Heart, ch.Iron, ch.Shadow, ch.Wits,
+                     c.WorldTruths, c.IncludeDelve
               FROM Campaigns c
               JOIN Characters ch ON ch.CampaignId = c.Id
               WHERE c.Id = @campaignId AND c.UserId = @userId",
@@ -103,6 +119,34 @@ public class ShowcaseRepository(IConfiguration config)
         var npcsJson = JsonSerializer.Serialize(npcs, JsonOpts);
         var vowsJson = JsonSerializer.Serialize(vows, JsonOpts);
 
+        var assetNames = new List<string>();
+        try
+        {
+            var rawAssets = (string?)campaign.assets;
+            if (rawAssets != null)
+            {
+                using var doc = JsonDocument.Parse(rawAssets);
+                foreach (var el in doc.RootElement.EnumerateArray())
+                    assetNames.Add(el.GetProperty("Name").GetString()!);
+            }
+        }
+        catch { }
+        var assetsJson = JsonSerializer.Serialize(assetNames, JsonOpts);
+
+        var bondNames = new List<string>();
+        try
+        {
+            var rawBonds = (string?)campaign.bonds;
+            if (rawBonds != null)
+            {
+                using var doc = JsonDocument.Parse(rawBonds);
+                foreach (var el in doc.RootElement.EnumerateArray())
+                    bondNames.Add(el.GetProperty("Name").GetString()!);
+            }
+        }
+        catch { }
+        var bondsJson = JsonSerializer.Serialize(bondNames, JsonOpts);
+
         var existing = await db.QueryFirstOrDefaultAsync<Guid?>(
             "SELECT Id FROM Chronicles WHERE SourceCampaignId = @campaignId",
             new { campaignId });
@@ -112,26 +156,50 @@ public class ShowcaseRepository(IConfiguration config)
             await db.ExecuteAsync(
                 @"UPDATE Chronicles SET
                     Slug = @slug, Title = @title, CharacterName = @characterName,
+                    CharacterDescription = @charDesc, CharacterInventory = @charInv,
                     Summary = @summary, Excerpt = @excerpt, WorldTruths = @worldTruths,
                     NpcsJson = @npcsJson, VowsJson = @vowsJson,
+                    AssetsJson = @assetsJson, BondsJson = @bondsJson,
+                    IncludeDelve = @includeDelve,
+                    StatEdge = @edge, StatHeart = @heart, StatIron = @iron, StatShadow = @shadow, StatWits = @wits,
                     Visibility = @visibility, UpdatedAt = NOW()
                   WHERE Id = @id",
                 new { id = existing.Value, slug, title = (string)campaign.title,
                     characterName = (string)campaign.charactername,
+                    charDesc = (string?)campaign.characterdescription,
+                    charInv = (string?)campaign.characterinventory,
                     summary, excerpt, worldTruths = (string?)campaign.worldtruths,
-                    npcsJson, vowsJson, visibility });
+                    npcsJson, vowsJson, assetsJson, bondsJson,
+                    includeDelve = (bool)campaign.includedelve,
+                    edge = (int)campaign.edge, heart = (int)campaign.heart,
+                    iron = (int)campaign.iron, shadow = (int)campaign.shadow, wits = (int)campaign.wits,
+                    visibility });
         }
         else
         {
             await db.ExecuteAsync(
                 @"INSERT INTO Chronicles (UserId, SourceCampaignId, Slug, Title, CharacterName,
-                    Summary, Excerpt, WorldTruths, NpcsJson, VowsJson, Visibility, PublishedAt, UpdatedAt)
+                    CharacterDescription, CharacterInventory,
+                    Summary, Excerpt, WorldTruths, NpcsJson, VowsJson,
+                    AssetsJson, BondsJson, IncludeDelve,
+                    StatEdge, StatHeart, StatIron, StatShadow, StatWits,
+                    Visibility, PublishedAt, UpdatedAt)
                   VALUES (@userId, @campaignId, @slug, @title, @characterName,
-                    @summary, @excerpt, @worldTruths, @npcsJson, @vowsJson, @visibility, NOW(), NOW())",
+                    @charDesc, @charInv,
+                    @summary, @excerpt, @worldTruths, @npcsJson, @vowsJson,
+                    @assetsJson, @bondsJson, @includeDelve,
+                    @edge, @heart, @iron, @shadow, @wits,
+                    @visibility, NOW(), NOW())",
                 new { userId, campaignId, slug, title = (string)campaign.title,
                     characterName = (string)campaign.charactername,
+                    charDesc = (string?)campaign.characterdescription,
+                    charInv = (string?)campaign.characterinventory,
                     summary, excerpt, worldTruths = (string?)campaign.worldtruths,
-                    npcsJson, vowsJson, visibility });
+                    npcsJson, vowsJson, assetsJson, bondsJson,
+                    includeDelve = (bool)campaign.includedelve,
+                    edge = (int)campaign.edge, heart = (int)campaign.heart,
+                    iron = (int)campaign.iron, shadow = (int)campaign.shadow, wits = (int)campaign.wits,
+                    visibility });
         }
     }
 
@@ -141,6 +209,27 @@ public class ShowcaseRepository(IConfiguration config)
         await db.ExecuteAsync(
             "UPDATE Chronicles SET Visibility = 'private' WHERE SourceCampaignId = @campaignId",
             new { campaignId });
+    }
+
+    public async Task DeleteChronicleAsync(Guid campaignId, Guid userId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "DELETE FROM Chronicles WHERE SourceCampaignId = @campaignId AND UserId = @userId",
+            new { campaignId, userId });
+    }
+
+    public async Task<Guid?> GetChronicleOwnerBySlugAsync(string slug)
+    {
+        using var db = Open();
+        return await db.QueryFirstOrDefaultAsync<Guid?>(
+            "SELECT UserId FROM Chronicles WHERE Slug = @slug", new { slug });
+    }
+
+    public async Task DeleteBySlugAsync(string slug)
+    {
+        using var db = Open();
+        await db.ExecuteAsync("DELETE FROM Chronicles WHERE Slug = @slug", new { slug });
     }
 
     public async Task<bool> IsSlugAvailableAsync(string slug, Guid? excludeCampaignId = null)

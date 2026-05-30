@@ -104,6 +104,7 @@ export interface ShowcaseCampaign {
   summary: string | null;
   updatedAt: string;
   excerptPreview: string | null;
+  userId: string;
 }
 
 export interface ChronicleDetail {
@@ -112,11 +113,35 @@ export interface ChronicleDetail {
   summary: string | null;
   excerpt: string | null;
   characterName: string;
+  characterDescription: string | null;
+  characterInventory: string | null;
   worldTruths: string | null;
   notableNpcs: { name: string; role: string | null }[];
   activeVows: { name: string; rank: string; progress: number }[];
+  assets: string[];
+  bonds: string[];
+  includeDelve: boolean;
+  edge: number;
+  heart: number;
+  iron: number;
+  shadow: number;
+  wits: number;
   publishedAt: string | null;
   updatedAt: string;
+}
+
+export interface ChronicleStartData {
+  slug: string;
+  title: string;
+  characterName: string;
+  characterDescription: string | null;
+  characterInventory: string | null;
+  worldTruths: string | null;
+  startingVow: { name: string; rank: string } | null;
+  assets: string[];
+  bonds: string[];
+  includeDelve: boolean;
+  stats: { edge: number; heart: number; iron: number; shadow: number; wits: number };
 }
 
 export interface PublishSettings {

@@ -169,6 +169,71 @@
   border-color: var(--accent-dim);
 }
 
+.journal-progress-header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ── Vow History ─────────────────────────────────────────── */
+.journal-history-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.journal-history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.journal-history-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.journal-history-outcome {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.journal-history-outcome--strong_hit {
+  color: var(--green);
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.journal-history-outcome--weak_hit {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.journal-history-outcome--miss,
+.journal-history-outcome--forsaken {
+  color: var(--red);
+  background: rgba(204, 68, 68, 0.1);
+}
+
+.journal-history-outcome--unknown {
+  color: var(--text-muted);
+}
+
+.journal-history-details {
+  display: flex;
+  gap: 12px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
 /* ── Create form ──────────────────────────────────────────── */
 .journal-create-form {
   background: var(--surface-raise);
@@ -736,6 +801,28 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text);
+}
+
+.journal-bond-remove {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s, background 0.15s;
+}
+
+.journal-bond-remove:hover {
+  color: #c44;
+  background: rgba(204, 68, 68, 0.1);
 }
 
 .journal-asset-row--owned .journal-asset-row-abilities {

@@ -13,9 +13,9 @@ public class ClaudeService(IHttpClientFactory httpClientFactory, IConfiguration 
     public static readonly HashSet<string> AllowedModels =
     [
         "claude-sonnet-4-6",
-        "claude-opus-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
+        "claude-opus-4-8",
     ];
 
     public async IAsyncEnumerable<string> StreamAsync(
