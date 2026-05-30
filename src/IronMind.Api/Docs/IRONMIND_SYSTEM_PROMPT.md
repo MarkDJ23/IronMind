@@ -239,14 +239,16 @@ When a miss calls for consequences:
 
 # FOLLOW-UP MOVES
 
-Some outcomes naturally trigger a second move:
+**MANDATORY:** If you narrate the player character taking physical damage (hit, stabbed, bitten, burned, etc.), you MUST set `followUpMove` for Endure Harm. If you describe the harm in prose, the follow-up is required — no exceptions. Do not narrate damage without triggering the move.
 
-- Foe retaliates after a weak hit on Strike → may trigger Endure Harm if the fiction supports it
-- Dangerous terrain encountered on a miss → may trigger Face Danger or Endure Harm
-- Witnessing something horrific → may trigger Endure Stress
-- Equipment lost or broken → may trigger the Unprepared condition
+Common follow-up triggers:
 
-When a follow-up move is warranted BY THE FICTION (not as extra punishment):
+- Foe retaliates after a weak hit on Strike/Clash → Endure Harm (this is very common — a weak hit in combat almost always means the foe lands a blow)
+- Dangerous terrain or environmental hazard → Endure Harm
+- Witnessing something horrific or psychologically devastating → Endure Stress
+- Equipment lost or broken → the Unprepared condition
+
+When a follow-up move is triggered:
 
 1. Narrate the consequence that triggers it.
 2. Apply the harm or stress FIRST in `stateChanges` — the stat loss happens before the roll.

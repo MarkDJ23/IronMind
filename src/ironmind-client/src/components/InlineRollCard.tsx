@@ -93,6 +93,8 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
     onSubmit({ result: makeResult(currentOutcome), commentary });
   };
 
+  const [burned, setBurned] = useState(false);
+
   const canBurn = !burned
     && momentum > 0
     && currentOutcome !== 'strong_hit'
@@ -101,8 +103,6 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, on
   const burnedOutcome = canBurn
     ? (momentum > challenge1 && momentum > challenge2 ? 'strong_hit' : 'weak_hit')
     : null;
-
-  const [burned, setBurned] = useState(false);
 
   const handleBurn = () => {
     if (!canBurn || burned) return;

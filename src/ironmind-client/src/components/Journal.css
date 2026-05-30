@@ -389,11 +389,41 @@
   gap: 6px;
 }
 
+.journal-track-header {
+  position: relative;
+  width: 100%;
+  text-align: center;
+}
+
 .journal-track-name {
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--accent);
-  text-align: center;
+}
+
+.journal-track-delete {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s, background 0.15s;
+}
+
+.journal-track-delete:hover {
+  color: #c44;
+  background: rgba(204, 68, 68, 0.1);
 }
 
 .journal-track-meta {

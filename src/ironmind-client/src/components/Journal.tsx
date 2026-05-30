@@ -236,10 +236,20 @@ function TrackCard({
     onRemove(track.id);
   };
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const handleDelete = async () => {
+    await deleteProgressTrack(campaignId, track.id);
+    onRemove(track.id);
+  };
+
   return (
     <>
       <div className="journal-track">
-        <span className="journal-track-name">{track.name}</span>
+        <div className="journal-track-header">
+          <span className="journal-track-name">{track.name}</span>
+          <button className="journal-track-delete" onClick={() => setConfirmDelete(true)} title="Delete">✕</button>
+        </div>
         <span className="journal-track-meta">
           {track.type} · {track.rank} · +{ticks} ticks/mark
         </span>
@@ -264,6 +274,23 @@ function TrackCard({
           onForsake={handleForsake}
           onCancel={() => setFulfilling(false)}
         />,
+        document.body
+      )}
+      {confirmDelete && createPortal(
+        <div className="dice-overlay" onClick={() => setConfirmDelete(false)}>
+          <div className="dice-panel" onClick={e => e.stopPropagation()}>
+            <div className="dice-title">
+              <span className="dice-move-name">Delete Vow</span>
+            </div>
+            <p className="fulfill-xp-info">
+              Permanently delete <strong>{track.name}</strong>? This vow and all its progress will be lost.
+            </p>
+            <div className="dice-actions">
+              <button className="dice-btn dice-btn--roll" onClick={() => setConfirmDelete(false)}>Cancel</button>
+              <button className="dice-btn dice-btn--burn" onClick={handleDelete}>Delete</button>
+            </div>
+          </div>
+        </div>,
         document.body
       )}
     </>

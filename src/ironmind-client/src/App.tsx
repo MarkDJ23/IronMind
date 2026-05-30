@@ -597,6 +597,7 @@ export default function App() {
 
   const handleInlineVowClick = useCallback(async (suggestion: { name: string; rank: string }) => {
     if (!campaignId) return;
+    if (activeVows.some(v => v.name === suggestion.name)) return;
     const track = await createProgressTrack(campaignId, { type: 'vow', name: suggestion.name, rank: suggestion.rank });
     setActiveVows(prev => [...prev, { id: track.id, name: track.name, rank: track.rank, progress: track.progress, type: 'vow' }]);
     setToastMessage(`Vow sworn: ${suggestion.name}`);
