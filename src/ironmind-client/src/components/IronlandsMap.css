@@ -306,6 +306,10 @@
   transform-origin: center top;
 }
 
+.map-label:not(.labels-hidden) .map-label-text {
+  opacity: 1;
+}
+
 .map-label:hover .map-label-text {
   opacity: 1;
 }
@@ -909,6 +913,13 @@
 .journey-sidebar__roll-btn:hover {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.journey-sidebar__divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 8px 0;
 }
 
 .journey-sidebar__result {

@@ -522,6 +522,29 @@ export async function rollOracle(tableId: string): Promise<OracleRollResult> {
   return res.json();
 }
 
+export async function rollPayThePrice(): Promise<string> {
+  const r = await rollOracle('pay_the_price');
+  if (/^Roll twice more/i.test(r.result)) {
+    const r1 = await rollOracle('pay_the_price');
+    const r2 = await rollOracle('pay_the_price');
+    const resolve = (sub: OracleRollResult): string => {
+      if (/^Roll again/i.test(sub.result)) {
+        return `(${sub.roll}) Worse result pending`;
+      }
+      return `(${sub.roll}) ${sub.result}`;
+    };
+    const s1 = resolve(r1);
+    const s2 = resolve(r2);
+    const same = r1.result === r2.result;
+    return `(${r.roll}) Roll twice: ${s1} AND ${s2}${same ? ' — same result, make it worse' : ''}`;
+  }
+  if (/^Roll again/i.test(r.result)) {
+    const r2 = await rollOracle('pay_the_price');
+    return `(${r.roll}) Make it worse: (${r2.roll}) ${r2.result}`;
+  }
+  return `(${r.roll}) ${r.result}`;
+}
+
 export async function askOracle(likelihood: string): Promise<AskOracleResult> {
   const res = await authFetch('/api/oracles/ask', {
     method: 'POST',

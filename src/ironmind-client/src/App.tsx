@@ -224,6 +224,7 @@ export default function App() {
   const [waiting, setWaiting] = useState(false);
   const [editText, setEditText] = useState<string | null>(null);
   const [pendingMove, setPendingMove] = useState<MoveRequiredResponse | null>(null);
+  const [priorMove, setPriorMove] = useState<{ move: MoveRequiredResponse; init: RollInitData } | null>(null);
   const [rollInit, setRollInit] = useState<RollInitData | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastKey, setToastKey] = useState(0);
@@ -492,7 +493,7 @@ export default function App() {
     move: MoveRequiredResponse,
     submission: RollSubmission
   ) => {
-    setPendingMove(null); setRollInit(null);
+    setPendingMove(null); setRollInit(null); setPriorMove(null);
     const { result: rollResult, commentary, notes } = submission;
     const rollLabel = `${move.moveName} — ${move.stat} (${rollResult.statValue})${rollResult.bonus > 0 ? ` + ${rollResult.bonus} fwd` : ''}`;
     const notesLine = notes.length > 0 ? `\n${notes.join('\n')}` : '';
@@ -512,6 +513,24 @@ export default function App() {
     submission: RollSubmission
   ) => {
     if (!campaignId) return;
+    if (priorMove) {
+      const prior = priorMove;
+      setPriorMove(null);
+      const priorInit = prior.init;
+      const score = priorInit.actionDie + prior.move.statValue + priorInit.adds;
+      const b0 = score > priorInit.challenge1;
+      const b1 = score > priorInit.challenge2;
+      const outcome = (b0 && b1 ? 'strong_hit' : !b0 && !b1 ? 'miss' : 'weak_hit') as 'strong_hit' | 'weak_hit' | 'miss';
+      const priorResult = {
+        actionDie: priorInit.actionDie,
+        challengeDice: [priorInit.challenge1, priorInit.challenge2] as [number, number],
+        statValue: prior.move.statValue,
+        bonus: priorInit.adds,
+        outcome,
+        isMatch: priorInit.challenge1 === priorInit.challenge2,
+      };
+      handleRollSubmitOnly(prior.move, { result: priorResult, commentary: '', notes: submission.notes.filter(n => n.startsWith('Chose:')) });
+    }
     setPendingMove(null); setRollInit(null);
     setWaiting(true);
 
@@ -826,6 +845,16 @@ export default function App() {
                   setCharacter(prev => ({ ...prev, supply: newSupply }));
                   if (campaignId) patchCharacter(campaignId, { supply: newSupply });
                 }}
+                onHealthAdd={(delta) => {
+                  const newHealth = Math.max(0, Math.min(5, character.health + delta));
+                  setCharacter(prev => ({ ...prev, health: newHealth }));
+                  if (campaignId) patchCharacter(campaignId, { health: newHealth });
+                }}
+                onSpiritAdd={(delta) => {
+                  const newSpirit = Math.max(0, Math.min(5, character.spirit + delta));
+                  setCharacter(prev => ({ ...prev, spirit: newSpirit }));
+                  if (campaignId) patchCharacter(campaignId, { spirit: newSpirit });
+                }}
                 onOpenCombat={() => setCombatOpen(true)}
                 onFollowUp={(moveId, moveName, stat, _statValue) => {
                   const statMap: Record<string, number> = {
@@ -833,6 +862,9 @@ export default function App() {
                     shadow: character.shadow, wits: character.wits,
                     health: character.health, spirit: character.spirit, supply: character.supply,
                   };
+                  if (pendingMove && rollInit) {
+                    setPriorMove({ move: pendingMove, init: rollInit });
+                  }
                   setPendingMove({
                     moveId, moveName,
                     trigger: '',
@@ -842,7 +874,16 @@ export default function App() {
                   });
                   setRollInit(null);
                 }}
-                onDismiss={() => { setPendingMove(null); setRollInit(null); }}
+                onDismiss={() => {
+                  if (priorMove) {
+                    setPendingMove(priorMove.move);
+                    setRollInit(priorMove.init);
+                    setPriorMove(null);
+                  } else {
+                    setPendingMove(null);
+                    setRollInit(null);
+                  }
+                }}
               />
             ) : undefined}
           />
@@ -1026,6 +1067,19 @@ export default function App() {
                 setPendingMove({ moveId: 'endure_stress', moveName: 'Endure Stress', trigger: '', stat: 'heart', statValue: statMap.heart ?? 2, pendingContent: 'Endure Stress' });
                 setRollInit(null);
               }
+            }
+          }}
+          onReachDestination={async (rollResult, notes) => {
+            const move = ALL_MOVES_BY_NAME.get('reach your destination');
+            if (!move || !campaignId) return;
+            const submission = { result: { ...rollResult, actionDie: rollResult.actionDie, challengeDice: rollResult.challengeDice }, commentary: '', notes };
+            handleRollSubmit({ ...move, moveId: move.id, moveName: move.name, stat: 'progress', statValue: rollResult.statValue, trigger: move.trigger, pendingContent: move.name }, submission);
+            if (rollResult.outcome === 'miss' && activeJourney?.id) {
+              const rankOrder = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'];
+              const currentIdx = rankOrder.indexOf(activeJourney.rank);
+              const newRank = currentIdx < rankOrder.length - 1 ? rankOrder[currentIdx + 1] : activeJourney.rank;
+              const res = await setProgress(campaignId, activeJourney.id, 4, newRank);
+              setActiveJourney(prev => prev ? { ...prev, progress: res.progress, rank: res.rank ?? newRank } : prev);
             }
           }}
           witsValue={character.wits}

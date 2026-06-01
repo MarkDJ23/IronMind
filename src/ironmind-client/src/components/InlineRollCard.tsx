@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import type { MoveRequiredResponse, RollResult } from '../types/game';
 import type { RollInitData } from './RollSetupModal';
 import { MOVE_OUTCOMES } from '../data/moveOutcomes';
-import { rollOracle } from '../services/api';
+import { rollOracle, rollPayThePrice } from '../services/api';
 import './InlineRollCard.css';
 
 export type RollSubmission = {
@@ -22,6 +22,8 @@ interface Props {
   onBurnMomentum?: () => void;
   onMomentumAdd?: (delta: number) => void;
   onSupplyAdd?: (delta: number) => void;
+  onHealthAdd?: (delta: number) => void;
+  onSpiritAdd?: (delta: number) => void;
   onFollowUp?: (moveId: string, moveName: string, stat: string, statValue: number) => void;
   onOpenCombat?: () => void;
   onDismiss: () => void;
@@ -38,7 +40,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onHealthAdd, onSpiritAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
@@ -50,8 +52,9 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
   const [ptpExtra, setPtpExtra] = useState<string | null>(null);
   const [etfChoice, setEtfChoice] = useState<string | null>(null);
   const [clashChoice, setClashChoice] = useState<string | null>(null);
-  const [momentumTaken, setMomentumTaken] = useState(false);
-  const [supplyTaken, setSupplyTaken] = useState(false);
+  const [fdChoice, setFdChoice] = useState<string | null>(null);
+  const [applied, setApplied] = useState<Set<string>>(new Set());
+  const [resupplyCount, setResupplyCount] = useState(0);
   const prevCombatCount = useRef(activeCombatCount);
 
   const statValue = move.statValue;
@@ -97,7 +100,9 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     setPtpExtra(null);
     setEtfChoice(null);
     setClashChoice(null);
-    setMomentumTaken(false);
+    setFdChoice(null);
+    setApplied(new Set());
+    setResupplyCount(0);
     setCommentary('');
     setNotes([]);
     setAddedFoes([]);
@@ -110,6 +115,10 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     if (etfChoice === 'initiative') all.unshift('Chose: Take initiative');
     if (clashChoice === 'momentum') all.unshift('Chose: +1 momentum');
     if (clashChoice === 'harm') all.unshift('Chose: +1 harm');
+    if (fdChoice === 'momentum') all.unshift('Chose: -1 momentum');
+    if (fdChoice === 'harm') all.unshift('Chose: Endure Harm (1)');
+    if (fdChoice === 'stress') all.unshift('Chose: Endure Stress (1)');
+    if (fdChoice === 'supply') all.unshift('Chose: -1 supply');
     return all;
   };
 
@@ -194,100 +203,150 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
             const desc = MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome];
             if (!desc) return null;
 
+            const statHandlers: Record<string, ((delta: number) => void) | undefined> = {
+              momentum: onMomentumAdd,
+              supply: onSupplyAdd,
+              health: onHealthAdd,
+              spirit: onSpiritAdd,
+            };
+
+            const applyEffect = (id: string, stat: string, delta: number, label: string) => {
+              if (applied.has(id)) return;
+              statHandlers[stat]?.(delta);
+              setApplied(prev => new Set(prev).add(id));
+              setNotes(prev => [...prev, label]);
+            };
+
+            const isFdMove = move.moveId === 'face_danger' && currentOutcome === 'weak_hit';
+
             const renderDesc = () => {
+              const pattern = /(Pay the Price)|(Take \+(\d+) (momentum|health|spirit|supply))|([Ss]uffer -(\d+) (supply|momentum|health|spirit))|(Endure Harm \((\d+)\))|(Endure Stress \((\d+)\))|(-(\d+) (momentum|supply|health|spirit))/g;
               const segments: React.ReactNode[] = [];
-              let remaining = desc;
+              let lastIndex = 0;
               let key = 0;
+              let m;
 
-              while (remaining.length > 0) {
-                const ptpIdx = remaining.indexOf('Pay the Price');
-                const momResult = remaining.match(/Take \+(\d+) momentum/);
-                const momIdx = momResult?.index ?? -1;
-                const supplyResult = remaining.match(/suffer -(\d+) supply/i);
-                const supplyIdx = supplyResult?.index ?? -1;
+              while ((m = pattern.exec(desc)) !== null) {
+                if (m.index > lastIndex) segments.push(desc.slice(lastIndex, m.index));
+                const matched = m[0];
+                const id = `${m.index}:${matched}`;
 
-                const nextIdx = [ptpIdx, momIdx, supplyIdx].filter(i => i >= 0);
-                if (nextIdx.length === 0) {
-                  segments.push(remaining);
-                  break;
-                }
-
-                const first = Math.min(...nextIdx);
-                if (first > 0) segments.push(remaining.slice(0, first));
-
-                if (first === ptpIdx) {
+                if (m[1]) {
                   segments.push(
-                    <button
-                      key={key++}
-                      className="irc-ptp-link"
+                    <button key={key++} className="irc-ptp-link"
                       disabled={ptpRolling || (!!ptpResult && !isMatch)}
                       onClick={async (e) => {
                         e.stopPropagation();
                         setPtpRolling(true);
                         setPtpExtra(null);
                         try {
-                          const r = await rollOracle('pay_the_price');
-                          const result = `(${r.roll}) ${r.result}`;
+                          const result = await rollPayThePrice();
                           setPtpResult(result);
                           setNotes(prev => {
                             const filtered = prev.filter(n => !n.startsWith('Pay the Price:'));
                             return [...filtered, `Pay the Price: ${result}`];
                           });
-                        } catch {
-                          setPtpResult('Failed to roll');
-                        } finally {
-                          setPtpRolling(false);
-                        }
-                      }}
-                    >
-                      Pay the Price
+                        } catch { setPtpResult('Failed to roll'); }
+                        finally { setPtpRolling(false); }
+                      }}>Pay the Price</button>
+                  );
+                } else if (m[2]) {
+                  const amount = parseInt(m[3], 10);
+                  const stat = m[4];
+                  const done = applied.has(id);
+                  segments.push(
+                    <button key={key++} className="irc-ptp-link" disabled={done}
+                      onClick={(e) => { e.stopPropagation(); applyEffect(id, stat, amount, `Took: +${amount} ${stat}`); }}>
+                      {done ? `Took +${amount} ${stat}` : `Take +${amount} ${stat}`}
                     </button>
                   );
-                  remaining = remaining.slice(first + 'Pay the Price'.length);
-                } else if (first === momIdx && momResult) {
-                  const amount = parseInt(momResult[1], 10);
-                  const fullMatch = momResult[0];
+                } else if (m[5]) {
+                  const amount = parseInt(m[6], 10);
+                  const stat = m[7];
+                  const isResupply = move.moveId === 'resupply' && currentOutcome === 'weak_hit';
+                  if (isResupply) {
+                    const maxTakes = 2;
+                    segments.push(
+                      <button key={key++} className="irc-ptp-link" disabled={resupplyCount >= maxTakes}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (resupplyCount < maxTakes) {
+                            onMomentumAdd?.(-amount);
+                            onSupplyAdd?.(1);
+                            const newCount = resupplyCount + 1;
+                            setResupplyCount(newCount);
+                            setNotes(prev => {
+                              const filtered = prev.filter(n => !n.startsWith('Resupply:'));
+                              return [...filtered, `Resupply: +${newCount} supply, -${newCount} momentum`];
+                            });
+                          }
+                        }}>
+                        {resupplyCount >= maxTakes ? `Took +${resupplyCount} supply` : `Suffer -${amount} ${stat} [${resupplyCount}/${maxTakes}]`}
+                      </button>
+                    );
+                  } else {
+                    const done = applied.has(id);
+                    segments.push(
+                      <button key={key++} className="irc-ptp-link" disabled={done}
+                        onClick={(e) => { e.stopPropagation(); applyEffect(id, stat, -amount, `Suffered: -${amount} ${stat}`); }}>
+                        {done ? `Suffered -${amount} ${stat}` : `Suffer -${amount} ${stat}`}
+                      </button>
+                    );
+                  }
+                } else if (m[8]) {
+                  const disabled = isFdMove ? !!fdChoice : applied.has(id);
+                  const chose = isFdMove ? fdChoice === 'harm' : applied.has(id);
                   segments.push(
-                    <button
-                      key={key++}
-                      className="irc-ptp-link"
-                      disabled={momentumTaken}
+                    <button key={key++} className="irc-ptp-link" disabled={disabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (!momentumTaken) {
-                          onMomentumAdd?.(amount);
-                          setMomentumTaken(true);
-                          setNotes(prev => [...prev, `Took: +${amount} momentum`]);
-                        }
-                      }}
-                    >
-                      {momentumTaken ? `Took +${amount} momentum` : `Take +${amount} momentum`}
+                        if (isFdMove) { if (!fdChoice) { setFdChoice('harm'); onFollowUp?.('endure_harm', 'Endure Harm', 'iron', move.statValue); } }
+                        else { applyEffect(id, 'health', 0, 'Chose: Endure Harm'); onFollowUp?.('endure_harm', 'Endure Harm', 'iron', move.statValue); }
+                      }}>
+                      {chose ? 'Chose Endure Harm' : matched}
                     </button>
                   );
-                  remaining = remaining.slice(first + fullMatch.length);
-                } else if (first === supplyIdx && supplyResult) {
-                  const amount = parseInt(supplyResult[1], 10);
-                  const fullMatch = supplyResult[0];
+                } else if (m[10]) {
+                  const disabled = isFdMove ? !!fdChoice : applied.has(id);
+                  const chose = isFdMove ? fdChoice === 'stress' : applied.has(id);
                   segments.push(
-                    <button
-                      key={key++}
-                      className="irc-ptp-link"
-                      disabled={supplyTaken}
+                    <button key={key++} className="irc-ptp-link" disabled={disabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (!supplyTaken) {
-                          onSupplyAdd?.(-amount);
-                          setSupplyTaken(true);
-                          setNotes(prev => [...prev, `Suffered: -${amount} supply`]);
-                        }
-                      }}
-                    >
-                      {supplyTaken ? `Suffered -${amount} supply` : `Suffer -${amount} supply`}
+                        if (isFdMove) { if (!fdChoice) { setFdChoice('stress'); onFollowUp?.('endure_stress', 'Endure Stress', 'heart', move.statValue); } }
+                        else { applyEffect(id, 'spirit', 0, 'Chose: Endure Stress'); onFollowUp?.('endure_stress', 'Endure Stress', 'heart', move.statValue); }
+                      }}>
+                      {chose ? 'Chose Endure Stress' : matched}
                     </button>
                   );
-                  remaining = remaining.slice(first + fullMatch.length);
+                } else if (m[12]) {
+                  const amount = parseInt(m[13], 10);
+                  const stat = m[14];
+                  if (isFdMove) {
+                    const choiceKey = stat === 'momentum' ? 'momentum' : 'supply';
+                    const chose = fdChoice === choiceKey;
+                    segments.push(
+                      <button key={key++} className="irc-ptp-link" disabled={!!fdChoice}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!fdChoice) { setFdChoice(choiceKey); statHandlers[stat]?.(-amount); setNotes(prev => [...prev, `Chose: -${amount} ${stat}`]); }
+                        }}>
+                        {chose ? `Took -${amount} ${stat}` : `-${amount} ${stat}`}
+                      </button>
+                    );
+                  } else {
+                    const done = applied.has(id);
+                    segments.push(
+                      <button key={key++} className="irc-ptp-link" disabled={done}
+                        onClick={(e) => { e.stopPropagation(); applyEffect(id, stat, -amount, `Suffered: -${amount} ${stat}`); }}>
+                        {done ? `Suffered -${amount} ${stat}` : `Suffer -${amount} ${stat}`}
+                      </button>
+                    );
+                  }
                 }
+                lastIndex = m.index + matched.length;
               }
+              if (lastIndex < desc.length) segments.push(desc.slice(lastIndex));
               return segments;
             };
 

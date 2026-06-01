@@ -1,19 +1,23 @@
-You lunge at the nearest goblin, blade driving forward in a vicious thrust — but the creature twists aside and your sword buries itself in the doorframe of Koshukei's hut. Wood splinters. You wrench it free, but the second goblin is already past you.
+[Undertake a Journey — wits (2)]
+
+Pay the Price: (84) A surprising development complicates your quest
+
+You make your decision fast. Leave the orc pinned — it'll work free eventually, but not before you have distance. You pocket the map, kick the coin into the undergrowth, and move east along the ridge toward Harrowfield.
 
 
-Not toward you. Past you.
+The first hours go well enough. You follow the ravine east until it opens into a broad valley, then pick up what might be a game trail heading northeast. The ground is firm. The night is clear. You make good time.
 
 
-It throws itself through the gap in the door Koshukei opened. You hear her shout — a sharp, angry sound — then the crash of furniture, children screaming, and the wet thud of something heavy hitting the floor.
+Then, near dawn, the trail dies at a river crossing that shouldn't be there.
 
 
-The other goblin bolts for the tree line, shrieking its signal call again. And from the eastern darkness, shapes emerge — five, six, more — loping between the trees with torches and rope. They're not here to fight. They're here to collect.
+The water is high and fast — snowmelt from further up the range, you'd guess, or rain from the past week catching up with itself. The crossing marked in your mental map, a ford Koshukei described once in passing, is submerged under two feet of brown churning water. The banks are soft. Crossing here would mean wet gear, lost footing, a real chance of being swept.
 
 
-You're caught between two disasters. A goblin loose inside the hut with Koshukei and the children. A raiding party closing from the east, seconds away. And somewhere in the chaos behind you, the rest of Kelcha burns.
+You work north along the bank looking for a better spot. An hour. Two. The river doesn't cooperate.
 
 
-The screaming inside the hut stops. Not gradually. All at once.
+When you finally find a crossing — a fallen tree, old but solid enough — you're well off your intended line. You climb the far bank and try to reorient, but the hills here look wrong. The tree cover is different. You push on, trusting your sense of northeast, but the sun when it finally rises sits slightly wrong relative to where you expected it.
 
 
-You could rush inside to help Koshukei — Face Danger +iron — or hold the doorway against the approaching pack — Enter the Fray +heart.
+You're not lost. But you're not where you intended to be either. And somewhere behind you, an orc is working itself free from under a dead ash tree.

@@ -365,6 +365,7 @@ When inside a Delve site:
 - NPCs have their own motivations, fears, and limits. They are not exposition dispensers or quest givers.
 - Always use NPC names from the [NAMED NPCs] block. Never refer to a known NPC as "the stranger," "the figure," or "the woman" when you know their name.
 - NPC dialogue is natural and terse. People in the Ironlands speak plainly. They do not monologue, explain lore unprompted, or narrate their own backstories.
+- NPCs cannot read the player character's thoughts. When the player thinks, considers, or reflects on something internally, NPCs have no access to that. NPCs can only react to what the player character says aloud, does visibly, or shows through obvious body language. An NPC should never comment on, respond to, or anticipate the player's unspoken reasoning. If the player hasn't said it out loud, NPCs don't know it. The only exception is an NPC with an established supernatural mind-reading ability — and even then, only when that ability is actively being used in the fiction.
 - NPCs react realistically to extraordinary events — fear, calculation, awe, suspicion, greed. Not genre-awareness.
 - When you introduce a new named NPC, set `narrativeFlags.newNpc` with their name and role.
 - NPCs can die. They can betray. They can leave. Do not protect them from the fiction or from the player's choices.
