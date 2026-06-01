@@ -27,12 +27,12 @@ const entries: [string, Outcomes][] = [
     miss: 'You find nothing helpful. Pay the Price.',
   }],
   ['make camp', {
-    strong_hit: 'Choose two: Recuperate (+1 health), Partake (-1 supply for +1 health), Relax (+1 spirit), Focus (+1 momentum), or Prepare (+1 to next journey roll).',
-    weak_hit: 'Choose one of the above.',
+    strong_hit: 'Choose two:\n• Recuperate: Take +1 health for you and companions\n• Partake: Suffer -1 supply, take +1 health for you and companions\n• Relax: Take +1 spirit\n• Focus: Take +1 momentum\n• Prepare: Add +1 if you Undertake a Journey',
+    weak_hit: 'Choose one:\n• Recuperate: Take +1 health for you and companions\n• Partake: Suffer -1 supply, take +1 health for you and companions\n• Relax: Take +1 spirit\n• Focus: Take +1 momentum\n• Prepare: Add +1 if you Undertake a Journey',
     miss: 'You take no comfort. Pay the Price.',
   }],
   ['undertake a journey', {
-    strong_hit: 'You reach a waypoint. Choose one. Make good use of your resources: Mark progress. Move at speed: Mark progress and take +1 momentum, but suffer -1 supply.',
+    strong_hit: 'You reach a waypoint. Choose one:\n• Make good use of your resources: Mark progress.\n• Move at speed: Mark progress and Take +1 momentum, but suffer -1 supply.',
     weak_hit: 'You reach a waypoint and mark progress, but suffer -1 supply.',
     miss: 'You are waylaid by a perilous event. Pay the Price.',
   }],
@@ -47,8 +47,8 @@ const entries: [string, Outcomes][] = [
     miss: 'They refuse or make a demand which costs you greatly. Pay the Price.',
   }],
   ['sojourn', {
-    strong_hit: 'Choose two recovery or aid options.',
-    weak_hit: 'Choose one. If you share a bond, choose one more.',
+    strong_hit: 'Choose two:\nClear a Condition:\n• Mend: Clear wounded, take +1 health\n• Hearten: Clear shaken, take +1 spirit\n• Equip: Clear unprepared, take +1 supply\nRecover:\n• Recuperate: Take +2 health\n• Consort: Take +2 spirit\n• Provision: Take +2 supply\n• Plan: Take +2 momentum\nProvide Aid:\n• Take a quest: Swear an Iron Vow (+1)',
+    weak_hit: 'Choose one (if you share a bond, choose one more):\nClear a Condition:\n• Mend: Clear wounded, take +1 health\n• Hearten: Clear shaken, take +1 spirit\n• Equip: Clear unprepared, take +1 supply\nRecover:\n• Recuperate: Take +2 health\n• Consort: Take +2 spirit\n• Provision: Take +2 supply\n• Plan: Take +2 momentum\nProvide Aid:\n• Take a quest: Swear an Iron Vow (+1)',
     miss: 'You find no help here. Pay the Price.',
   }],
   ['draw the circle', {
@@ -102,7 +102,7 @@ const entries: [string, Outcomes][] = [
     miss: 'You are defeated and the objective is lost to you. Pay the Price.',
   }],
   ['endure harm', {
-    strong_hit: 'Choose one. Shake it off: If your health is greater than 0, suffer -1 momentum in exchange for +1 health. Embrace the pain: Take +1 momentum.',
+    strong_hit: 'Choose one:\n• Shake it off: If your health is greater than 0, suffer -1 momentum in exchange for +1 health.\n• Embrace the pain: Take +1 momentum.',
     weak_hit: 'You press on.',
     miss: 'Suffer -1 momentum. If you are at 0 health, you must mark wounded or maimed (if currently unmarked) or roll on the following table: 1–10 The harm is mortal, Face Death. 11–20 You are dying, Heal within an hour or two or Face Death. 21–35 You are unconscious and out of action. 36–50 You are reeling, any vigorous activity before resting means roll on this table again. 51–100 You are battered but still standing.',
   }],
@@ -112,7 +112,7 @@ const entries: [string, Outcomes][] = [
     miss: 'You are dead.',
   }],
   ['endure stress', {
-    strong_hit: 'Choose one. Shake it off: If your spirit is greater than 0, suffer -1 momentum in exchange for +1 spirit. Embrace the darkness: Take +1 momentum.',
+    strong_hit: 'Choose one:\n• Shake it off: If your spirit is greater than 0, suffer -1 momentum in exchange for +1 spirit.\n• Embrace the darkness: Take +1 momentum.',
     weak_hit: 'You press on.',
     miss: 'Suffer -1 momentum. If you are at 0 spirit, you must mark shaken or corrupted (if currently unmarked) or roll on the following table: 1–10 You are overwhelmed, Face Desolation. 11–25 You give up, Forsake Your Vow. 26–50 You give in to a fear or compulsion and act against your better instincts. 51–100 You persevere.',
   }],

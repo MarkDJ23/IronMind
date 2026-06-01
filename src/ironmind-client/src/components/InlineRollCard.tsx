@@ -21,6 +21,7 @@ interface Props {
   onSubmitOnly?: (submission: RollSubmission) => void;
   onBurnMomentum?: () => void;
   onMomentumAdd?: (delta: number) => void;
+  onSupplyAdd?: (delta: number) => void;
   onFollowUp?: (moveId: string, moveName: string, stat: string, statValue: number) => void;
   onOpenCombat?: () => void;
   onDismiss: () => void;
@@ -37,7 +38,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
@@ -50,6 +51,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
   const [etfChoice, setEtfChoice] = useState<string | null>(null);
   const [clashChoice, setClashChoice] = useState<string | null>(null);
   const [momentumTaken, setMomentumTaken] = useState(false);
+  const [supplyTaken, setSupplyTaken] = useState(false);
   const prevCombatCount = useRef(activeCombatCount);
 
   const statValue = move.statValue;
@@ -118,10 +120,13 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
   const [burnedMomentum, setBurnedMomentum] = useState<number | null>(null);
   const burned = burnedMomentum !== null;
 
-  const canBurn = !burned
-    && momentum > 0
-    && rawOutcome !== 'strong_hit'
-    && (momentum > challenge1 || momentum > challenge2);
+  const canBurn = (() => {
+    if (burned || momentum <= 0 || rawOutcome === 'strong_hit') return false;
+    const burnedResult = resolveOutcome(momentum, challenge1, challenge2);
+    if (rawOutcome === 'miss' && (burnedResult === 'weak_hit' || burnedResult === 'strong_hit')) return true;
+    if (rawOutcome === 'weak_hit' && burnedResult === 'strong_hit') return true;
+    return false;
+  })();
 
   const effectiveScore = burned ? burnedMomentum : actionScore;
   const currentOutcome = resolveOutcome(effectiveScore, challenge1, challenge2);
@@ -198,8 +203,10 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                 const ptpIdx = remaining.indexOf('Pay the Price');
                 const momResult = remaining.match(/Take \+(\d+) momentum/);
                 const momIdx = momResult?.index ?? -1;
+                const supplyResult = remaining.match(/suffer -(\d+) supply/i);
+                const supplyIdx = supplyResult?.index ?? -1;
 
-                const nextIdx = [ptpIdx, momIdx].filter(i => i >= 0);
+                const nextIdx = [ptpIdx, momIdx, supplyIdx].filter(i => i >= 0);
                 if (nextIdx.length === 0) {
                   segments.push(remaining);
                   break;
@@ -237,7 +244,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                     </button>
                   );
                   remaining = remaining.slice(first + 'Pay the Price'.length);
-                } else if (momResult) {
+                } else if (first === momIdx && momResult) {
                   const amount = parseInt(momResult[1], 10);
                   const fullMatch = momResult[0];
                   segments.push(
@@ -255,6 +262,27 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                       }}
                     >
                       {momentumTaken ? `Took +${amount} momentum` : `Take +${amount} momentum`}
+                    </button>
+                  );
+                  remaining = remaining.slice(first + fullMatch.length);
+                } else if (first === supplyIdx && supplyResult) {
+                  const amount = parseInt(supplyResult[1], 10);
+                  const fullMatch = supplyResult[0];
+                  segments.push(
+                    <button
+                      key={key++}
+                      className="irc-ptp-link"
+                      disabled={supplyTaken}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!supplyTaken) {
+                          onSupplyAdd?.(-amount);
+                          setSupplyTaken(true);
+                          setNotes(prev => [...prev, `Suffered: -${amount} supply`]);
+                        }
+                      }}
+                    >
+                      {supplyTaken ? `Suffered -${amount} supply` : `Suffer -${amount} supply`}
                     </button>
                   );
                   remaining = remaining.slice(first + fullMatch.length);

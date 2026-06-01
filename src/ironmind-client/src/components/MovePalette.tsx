@@ -196,11 +196,12 @@ interface Props {
   includeDelve?: boolean;
   onRollMove: (move: PaletteMove, statValue: number) => void;
   onNarrateMove: (moveName: string) => void;
+  onProgressMove?: (move: PaletteMove) => void;
   onJournal?: () => void;
   rightButtons?: React.ReactNode;
 }
 
-export function MovePalette({ character, disabled, includeDelve, onRollMove, onNarrateMove, onJournal, rightButtons }: Props) {
+export function MovePalette({ character, disabled, includeDelve, onRollMove, onNarrateMove, onProgressMove, onJournal, rightButtons }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [infoMove, setInfoMove] = useState<PaletteMove | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -216,7 +217,9 @@ export function MovePalette({ character, disabled, includeDelve, onRollMove, onN
 
   const handleMove = (move: PaletteMove) => {
     setOpen(null);
-    if (move.stat === 'none' || move.stat === 'progress') {
+    if (move.stat === 'progress' && onProgressMove) {
+      onProgressMove(move);
+    } else if (move.stat === 'none' || move.stat === 'progress') {
       onNarrateMove(move.name);
     } else {
       const statValue = move.stat === 'any' ? 2 : (character[move.stat] ?? 2);
@@ -278,6 +281,7 @@ export function MovePalette({ character, disabled, includeDelve, onRollMove, onN
                     onClick={() => handleMove(move)}
                     onContextMenu={(e) => { e.preventDefault(); setInfoMove(move); setOpen(null); }}
                     role="menuitem"
+                    title="Right-click to view details"
                   >
                     <span className="palette-move-name">{move.name}</span>
                     {move.stat !== 'none' && (

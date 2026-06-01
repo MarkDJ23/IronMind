@@ -232,6 +232,7 @@ export default function App() {
   const [activeJourney, setActiveJourney] = useState<ProgressTrack | null>(null);
   const [currentLocation, setCurrentLocation] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
+  const [mapJourneySidebar, setMapJourneySidebar] = useState(false);
   const [journeySuggestion, setJourneySuggestion] = useState<{ name: string; rank: string } | null>(null);
   const [combatPos, setCombatPos] = useState<{ x: number; y: number } | null>(null);
   const [progressPos, setProgressPos] = useState<{ x: number; y: number } | null>(null);
@@ -577,6 +578,11 @@ export default function App() {
   }, [campaignId, model]);
 
   const handlePaletteRollMove = useCallback((move: PaletteMove, statValue: number) => {
+    if (move.id === 'undertake_a_journey') {
+      setMapOpen(true);
+      setMapJourneySidebar(true);
+      return;
+    }
     setPendingMove({
       moveId: move.id,
       moveName: move.name,
@@ -681,6 +687,7 @@ export default function App() {
 
   const handleCreateJourney = useCallback((track: JournalTrack) => {
     if (!campaignId) return;
+    setActiveJourney({ id: track.id, name: track.name, rank: track.rank, progress: track.progress });
     handlePin(track);
     setProgressOpen(true);
   }, [campaignId, handlePin]);
@@ -814,6 +821,11 @@ export default function App() {
                   setCharacter(prev => ({ ...prev, momentum: newMom }));
                   if (campaignId) patchCharacter(campaignId, { momentum: newMom });
                 }}
+                onSupplyAdd={(delta) => {
+                  const newSupply = Math.max(0, Math.min(5, character.supply + delta));
+                  setCharacter(prev => ({ ...prev, supply: newSupply }));
+                  if (campaignId) patchCharacter(campaignId, { supply: newSupply });
+                }}
                 onOpenCombat={() => setCombatOpen(true)}
                 onFollowUp={(moveId, moveName, stat, _statValue) => {
                   const statMap: Record<string, number> = {
@@ -840,6 +852,15 @@ export default function App() {
             includeDelve={includeDelve}
             onRollMove={handlePaletteRollMove}
             onNarrateMove={handlePlayerMessage}
+            onProgressMove={(move) => {
+              if (move.id === 'end_the_fight' && activeCombat.length > 0) {
+                const foe = activeCombat[0];
+                const boxes = Math.floor(foe.progress / 4);
+                handlePaletteRollMove(move, boxes);
+              } else {
+                handlePlayerMessage(move.name);
+              }
+            }}
             onJournal={() => setJournalOpen(true)}
             rightButtons={campaignId ? (
               <>
@@ -986,9 +1007,46 @@ export default function App() {
           activeJourney={activeJourney}
           campaignId={campaignId}
           journeySuggestion={journeySuggestion}
-          onClose={() => { setMapOpen(false); setJourneySuggestion(null); }}
+          onClose={() => { setMapOpen(false); setJourneySuggestion(null); setMapJourneySidebar(false); }}
+          initialSidebarOpen={mapJourneySidebar}
           onCreateJourney={handleCreateJourney}
           onClearJourney={handleClearJourney}
+          onJourneySubmit={(rollResult, notes) => {
+            const move = ALL_MOVES_BY_NAME.get('undertake a journey');
+            if (!move || !campaignId) return;
+            const submission = { result: { ...rollResult, actionDie: rollResult.actionDie, challengeDice: rollResult.challengeDice }, commentary: '', notes };
+            handleRollSubmit({ ...move, moveId: move.id, moveName: move.name, stat: 'wits', statValue: rollResult.statValue, trigger: move.trigger, pendingContent: move.name }, submission);
+            const ptpNote = notes.find(n => n.startsWith('Pay the Price:'));
+            if (ptpNote) {
+              const statMap: Record<string, number> = { iron: character.iron, heart: character.heart };
+              if (/\bharmful\b/i.test(ptpNote)) {
+                setPendingMove({ moveId: 'endure_harm', moveName: 'Endure Harm', trigger: '', stat: 'iron', statValue: statMap.iron ?? 2, pendingContent: 'Endure Harm' });
+                setRollInit(null);
+              } else if (/\bstressful\b/i.test(ptpNote)) {
+                setPendingMove({ moveId: 'endure_stress', moveName: 'Endure Stress', trigger: '', stat: 'heart', statValue: statMap.heart ?? 2, pendingContent: 'Endure Stress' });
+                setRollInit(null);
+              }
+            }
+          }}
+          witsValue={character.wits}
+          characterName={character.name}
+          momentum={character.momentum}
+          momentumMax={character.momentumMax}
+          onMomentumAdd={(delta) => {
+            const newMom = Math.min(character.momentumMax, character.momentum + delta);
+            setCharacter(prev => ({ ...prev, momentum: newMom }));
+            if (campaignId) patchCharacter(campaignId, { momentum: newMom });
+          }}
+          onSupplyAdd={(delta) => {
+            const newSupply = Math.max(0, Math.min(5, character.supply + delta));
+            setCharacter(prev => ({ ...prev, supply: newSupply }));
+            if (campaignId) patchCharacter(campaignId, { supply: newSupply });
+          }}
+          onMarkProgress={async () => {
+            if (!activeJourney?.id || !campaignId) return;
+            const res = await tickProgress(campaignId, activeJourney.id);
+            setActiveJourney(prev => prev ? { ...prev, progress: res.progress } : prev);
+          }}
         />
       )}
 

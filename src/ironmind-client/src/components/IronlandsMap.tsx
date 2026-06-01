@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import type { ProgressTrack, MapLabel } from '../types/game';
-import { createProgressTrack, type JournalTrack } from '../services/api';
+import type { ProgressTrack, MapLabel, RollResult } from '../types/game';
+import { createProgressTrack, rollOracle, type JournalTrack } from '../services/api';
+import { MOVE_OUTCOMES } from '../data/moveOutcomes';
 import './IronlandsMap.css';
 
 interface Region {
@@ -96,9 +97,18 @@ interface Props {
   onClose: () => void;
   onCreateJourney?: (track: JournalTrack, route: JourneyRoute) => void;
   onClearJourney?: () => void;
+  onJourneySubmit?: (rollResult: RollResult, notes: string[]) => void;
+  witsValue?: number;
+  characterName?: string;
+  momentum?: number;
+  momentumMax?: number;
+  onMomentumAdd?: (delta: number) => void;
+  onSupplyAdd?: (delta: number) => void;
+  onMarkProgress?: () => void;
+  initialSidebarOpen?: boolean;
 }
 
-export function IronlandsMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney }: Props) {
+export function IronlandsMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney, onJourneySubmit, witsValue = 2, characterName, momentum = 2, momentumMax = 10, onMomentumAdd, onSupplyAdd, onMarkProgress, initialSidebarOpen }: Props) {
   const [showLabels, setShowLabels] = useState(true);
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
@@ -116,6 +126,8 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
   const [journeyRoute, setJourneyRoute] = useState<JourneyRoute | null>(() => loadRoute(campaignId));
   const [playerLabelId, setPlayerLabelId] = useState<string | null>(() => loadPlayerLabel(campaignId));
+
+  const [journeySidebarOpen, setJourneySidebarOpen] = useState(!!initialSidebarOpen && !!activeJourney);
 
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
   const [pendingRoute, setPendingRoute] = useState<{ fromId: string; toId: string } | null>(null);
@@ -268,14 +280,16 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
       } else if (selectedLabel === labelId) {
         setSelectedLabel(null);
       } else {
+        const from = labels.find(l => l.id === selectedLabel);
         const to = labels.find(l => l.id === labelId);
+        const fromName = (!playerLabelId || playerLabelId !== selectedLabel) ? 'Wilds' : (from?.text ?? '?');
         setPendingRoute({ fromId: selectedLabel, toId: labelId });
-        setJourneyName(to ? `Journey to ${to.text}` : '');
+        setJourneyName(to ? `${fromName} → ${to.text}` : '');
         setJourneyRank('dangerous');
         setSelectedLabel(null);
       }
     }
-  }, [tool, labels, selectedLabel]);
+  }, [tool, labels, selectedLabel, playerLabelId]);
 
   const handleLabelPointerDown = useCallback((labelId: string, e: React.PointerEvent) => {
     e.stopPropagation();
@@ -300,22 +314,45 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
     }
   }, [movingLabel, campaignId, labels]);
 
-  const handleClearRoute = useCallback(() => {
+  const [confirmAbandon, setConfirmAbandon] = useState(false);
+
+  const doClearRoute = useCallback(() => {
     if (journeyRoute) {
-      setPlayerLabelId(journeyRoute.toId);
-      savePlayerLabel(campaignId, journeyRoute.toId);
+      const progress = activeJourney?.progress ?? 0;
+      const boxes = Math.floor(progress / 4);
+      if (boxes >= 10) {
+        setPlayerLabelId(journeyRoute.toId);
+        savePlayerLabel(campaignId, journeyRoute.toId);
+      } else if (progress === 0) {
+        setPlayerLabelId(journeyRoute.fromId);
+        savePlayerLabel(campaignId, journeyRoute.fromId);
+      } else {
+        setPlayerLabelId(null);
+        savePlayerLabel(campaignId, null);
+      }
     }
     setJourneyRoute(null);
     saveRoute(campaignId, null);
     setSelectedLabel(null);
+    setConfirmAbandon(false);
     onClearJourney?.();
-  }, [campaignId, journeyRoute, onClearJourney]);
+  }, [campaignId, journeyRoute, activeJourney, onClearJourney]);
+
+  const handleClearRoute = useCallback(() => {
+    const progress = activeJourney?.progress ?? 0;
+    if (progress > 0 && Math.floor(progress / 4) < 10) {
+      setConfirmAbandon(true);
+    } else {
+      doClearRoute();
+    }
+  }, [activeJourney, doClearRoute]);
 
   const handleJourneyConfirm = useCallback(async () => {
     if (!pendingRoute || !onCreateJourney) return;
     const from = labels.find(l => l.id === pendingRoute.fromId);
     const to = labels.find(l => l.id === pendingRoute.toId);
-    const name = journeyName.trim() || `${from?.text ?? '?'} → ${to?.text ?? '?'}`;
+    const fromName = (!playerLabelId || playerLabelId !== pendingRoute.fromId) ? 'Wilds' : (from?.text ?? '?');
+    const name = journeyName.trim() || `${fromName} → ${to?.text ?? '?'}`;
     setCreatingJourney(true);
     try {
       const track = await createProgressTrack(campaignId, {
@@ -331,7 +368,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
     } finally {
       setCreatingJourney(false);
     }
-  }, [pendingRoute, journeyName, journeyRank, campaignId, labels, onCreateJourney]);
+  }, [pendingRoute, journeyName, journeyRank, campaignId, labels, playerLabelId, onCreateJourney]);
 
   const handleJourneyCancel = useCallback(() => {
     setPendingRoute(null);
@@ -492,6 +529,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
                 from={fromLabel}
                 to={toLabel}
                 journey={activeJourney}
+                characterName={characterName}
               />
             )}
 
@@ -514,7 +552,12 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
               const isFrom = journeyRoute?.fromId === label.id;
               const isTo = journeyRoute?.toId === label.id;
               const isSelected = selectedLabel === label.id;
-              const isPlayer = label.id === playerLabelId && !isFrom;
+              const journeyInProgress = activeJourney && journeyRoute;
+              const atStart = journeyInProgress && journeyProgress === 0;
+              const atEnd = journeyInProgress && Math.floor(journeyProgress / 4) >= 10;
+              const isPlayer = journeyInProgress
+                ? (isFrom && atStart) || (isTo && atEnd)
+                : label.id === playerLabelId;
               const textScale = Math.max(1, 1 / scale);
               return (
                 <div
@@ -526,6 +569,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
                     + (isFrom ? ' journey-from' : '')
                     + (isTo ? ' journey-to' : '')
                     + (isPlayer ? ' player-location' : '')
+                    + (!showLabels ? ' labels-hidden' : '')
                   }
                   style={{
                     left: `${label.x}%`,
@@ -536,7 +580,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
                   onPointerMove={handleLabelPointerMove}
                   onPointerUp={handleLabelPointerUp}
                 >
-                  <span className="map-label-orb" />
+                  <span className="map-label-orb" title={isPlayer && characterName ? characterName : undefined} />
                   <span
                     className="map-label-text"
                     style={{ transform: `scale(${textScale})` }}
@@ -590,23 +634,29 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
             <span className="map-journey-route">{fromLabel.text} → {toLabel.text}</span>
             <div className="map-journey-middle">
               {activeJourney ? (
-                <span className="map-journey-meta">
-                  {activeJourney.name} · <span className="map-journey-rank">{activeJourney.rank}</span>
-                </span>
+                <>
+                  <span className="map-journey-meta">
+                    {activeJourney.name} · <span className="map-journey-rank">{activeJourney.rank}</span>
+                  </span>
+                  <div className="map-journey-track">
+                    <div className="map-journey-boxes">
+                      {Array.from({ length: 10 }, (_, i) => (
+                        <div key={i} className={`map-journey-box${i < journeyBoxes ? ' filled' : ''}`} />
+                      ))}
+                    </div>
+                    <span className="map-journey-progress">{journeyBoxes}/10</span>
+                  </div>
+                </>
               ) : (
                 <span className="map-journey-meta faint">No active journey</span>
               )}
-              {activeJourney && (
-                <div className="map-journey-track">
-                  <div className="map-journey-boxes">
-                    {Array.from({ length: 10 }, (_, i) => (
-                      <div key={i} className={`map-journey-box${i < journeyBoxes ? ' filled' : ''}`} />
-                    ))}
-                  </div>
-                  <span className="map-journey-progress">{journeyBoxes}/10</span>
-                </div>
-              )}
             </div>
+            {activeJourney && onMarkProgress && (
+              <button className="map-journey-mark" onClick={onMarkProgress} title="Mark progress">Mark</button>
+            )}
+            {activeJourney && onJourneySubmit && (
+              <button className="map-journey-roll" onClick={() => setJourneySidebarOpen(o => !o)} title="Undertake a Journey">Journey</button>
+            )}
             <button className="map-journey-clear" onClick={handleClearRoute} title="Clear journey route">Clear</button>
           </div>
         )}
@@ -638,13 +688,37 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
           );
         })()}
 
+        {confirmAbandon && (
+          <div className="journey-modal-backdrop" onClick={() => setConfirmAbandon(false)}>
+            <div className="journey-modal" onClick={e => e.stopPropagation()} style={{ width: 340 }}>
+              <div className="journey-modal-header">
+                <div className="journey-modal-title">Abandon Journey</div>
+                <div className="journey-modal-route">
+                  Progress will be lost. You'll be stranded in the wilds.
+                </div>
+              </div>
+              <div className="journey-modal-divider" />
+              <div className="journey-modal-actions">
+                <button className="journey-modal-cancel" onClick={() => setConfirmAbandon(false)}>Cancel</button>
+                <button
+                  className="journey-modal-confirm"
+                  onClick={doClearRoute}
+                  style={{ background: 'var(--red)', borderColor: 'var(--red)' }}
+                >
+                  Abandon
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {pendingRoute && pendingFrom && pendingTo && (
           <div className="journey-modal-backdrop" onClick={handleJourneyCancel}>
             <div className="journey-modal" onClick={e => e.stopPropagation()}>
               <div className="journey-modal-header">
                 <div className="journey-modal-title">Undertake a Journey</div>
                 <div className="journey-modal-route">
-                  {pendingFrom.text} → {pendingTo.text}
+                  {(!playerLabelId || playerLabelId !== pendingRoute.fromId) ? 'Wilds' : pendingFrom.text} → {pendingTo.text}
                 </div>
               </div>
               <div className="journey-modal-divider" />
@@ -689,7 +763,239 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
             </div>
           </div>
         )}
+
+        {journeySidebarOpen && activeJourney && onJourneySubmit && (
+          <JourneySidebar
+            journey={activeJourney}
+            witsValue={witsValue}
+            momentum={momentum}
+            momentumMax={momentumMax}
+            onMomentumAdd={onMomentumAdd}
+            onSupplyAdd={onSupplyAdd}
+            onSubmit={(rollResult, notes) => {
+              onJourneySubmit(rollResult, notes);
+              setJourneySidebarOpen(false);
+              onClose();
+            }}
+            onClose={() => setJourneySidebarOpen(false)}
+          />
+        )}
       </div>
+    </div>
+  );
+}
+
+const OUTCOME_LABELS: Record<string, string> = {
+  strong_hit: 'Strong Hit',
+  weak_hit: 'Weak Hit',
+  miss: 'Miss',
+};
+
+const OUTCOME_COLORS: Record<string, string> = {
+  strong_hit: '#4caf50',
+  weak_hit: '#ff9800',
+  miss: '#f44336',
+};
+
+function JourneySidebar({ journey, witsValue, momentum, momentumMax, onMomentumAdd, onSupplyAdd, onSubmit, onClose }: {
+  journey: ProgressTrack;
+  witsValue: number;
+  momentum: number;
+  momentumMax: number;
+  onMomentumAdd?: (delta: number) => void;
+  onSupplyAdd?: (delta: number) => void;
+  onSubmit: (rollResult: RollResult, notes: string[]) => void;
+  onClose: () => void;
+}) {
+  const [adds, setAdds] = useState(0);
+  const [rolled, setRolled] = useState(false);
+  const [actionDie, setActionDie] = useState(0);
+  const [challenge1, setChallenge1] = useState(0);
+  const [challenge2, setChallenge2] = useState(0);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [momentumTaken, setMomentumTaken] = useState(false);
+  const [supplyTaken, setSupplyTaken] = useState(false);
+  const [burnedMomentum, setBurnedMomentum] = useState<number | null>(null);
+  const [ptpResult, setPtpResult] = useState<string | null>(null);
+  const [ptpRolling, setPtpRolling] = useState(false);
+
+  const statValue = witsValue;
+  const bonus = adds;
+  const actionScore = Math.min(10, actionDie + statValue + bonus);
+
+  const resolveOutcome = (score: number, c1: number, c2: number) => {
+    const beats0 = score > c1;
+    const beats1 = score > c2;
+    return beats0 && beats1 ? 'strong_hit' as const : !beats0 && !beats1 ? 'miss' as const : 'weak_hit' as const;
+  };
+
+  const rawOutcome = rolled ? resolveOutcome(actionScore, challenge1, challenge2) : null;
+  const burned = burnedMomentum !== null;
+  const currentOutcome = burned ? resolveOutcome(burnedMomentum!, challenge1, challenge2) : rawOutcome;
+  const isMatch = challenge1 === challenge2;
+
+  const canBurn = rolled && !burned && momentum > 0 && rawOutcome !== 'strong_hit' && (() => {
+    const burnedResult = resolveOutcome(momentum, challenge1, challenge2);
+    if (rawOutcome === 'miss' && (burnedResult === 'weak_hit' || burnedResult === 'strong_hit')) return true;
+    if (rawOutcome === 'weak_hit' && burnedResult === 'strong_hit') return true;
+    return false;
+  })();
+
+  const handleRoll = () => {
+    setActionDie(Math.ceil(Math.random() * 6));
+    setChallenge1(Math.ceil(Math.random() * 10));
+    setChallenge2(Math.ceil(Math.random() * 10));
+    setRolled(true);
+    setNotes([]);
+    setMomentumTaken(false);
+    setSupplyTaken(false);
+    setBurnedMomentum(null);
+    setPtpResult(null);
+    setPtpRolling(false);
+  };
+
+  const handleSubmit = () => {
+    if (!currentOutcome) return;
+    onSubmit({
+      actionDie,
+      challengeDice: [challenge1, challenge2],
+      statValue,
+      bonus,
+      outcome: currentOutcome,
+      isMatch,
+    }, notes);
+  };
+
+  const desc = currentOutcome ? MOVE_OUTCOMES.get('undertake a journey')?.[currentOutcome] ?? '' : '';
+
+  const boxes = Math.floor(journey.progress / 4);
+
+  return (
+    <div className="journey-sidebar">
+      <div className="journey-sidebar__header">
+        <span className="journey-sidebar__title">Undertake a Journey</span>
+        <button className="journey-sidebar__close" onClick={onClose}>✕</button>
+      </div>
+
+      <div className="journey-sidebar__info">
+        <span className="journey-sidebar__name">{journey.name}</span>
+        <span className="journey-sidebar__rank">{journey.rank} · {boxes}/10</span>
+      </div>
+
+      <div className="journey-sidebar__stat">
+        <span className="journey-sidebar__stat-label">Wits</span>
+        <span className="journey-sidebar__stat-value">{witsValue}</span>
+      </div>
+
+      <div className="journey-sidebar__adds">
+        <span>Adds</span>
+        <button className="journey-sidebar__adds-btn" onClick={() => setAdds(a => Math.max(0, a - 1))} disabled={adds <= 0}>-</button>
+        <span className="journey-sidebar__adds-value">{adds}</span>
+        <button className="journey-sidebar__adds-btn" onClick={() => setAdds(a => a + 1)}>+</button>
+      </div>
+
+      {!rolled ? (
+        <button className="journey-sidebar__roll-btn" onClick={handleRoll}>Roll +Wits</button>
+      ) : currentOutcome && (
+        <div className="journey-sidebar__result">
+          <div className="journey-sidebar__dice">
+            <div className="journey-sidebar__action-die">
+              <span className="journey-sidebar__die-label">Action</span>
+              <span className="journey-sidebar__die-value">{actionDie}</span>
+              <span className="journey-sidebar__die-total">= {actionScore}</span>
+            </div>
+            <span className="journey-sidebar__vs">vs</span>
+            <div className="journey-sidebar__challenge-dice">
+              <span className="journey-sidebar__c-die">{challenge1}</span>
+              <span className="journey-sidebar__c-die">{challenge2}</span>
+            </div>
+          </div>
+
+          <div className="journey-sidebar__outcome" style={{ color: OUTCOME_COLORS[currentOutcome] }}>
+            {OUTCOME_LABELS[currentOutcome]}
+            {isMatch && <span className="journey-sidebar__match"> Match!</span>}
+          </div>
+
+          {burned && (
+            <div className="journey-sidebar__burned">Burned momentum ({burnedMomentum})</div>
+          )}
+
+          <div className="journey-sidebar__desc">{desc.split(/(\bTake \+\d+ momentum\b)|(suffer -\d+ supply)|(Pay the Price)/i).map((part, i) => {
+            if (!part) return null;
+            const momMatch = part.match(/^Take \+(\d+) momentum$/);
+            if (momMatch) {
+              const amount = parseInt(momMatch[1], 10);
+              return (
+                <button key={i} className="irc-ptp-link" disabled={momentumTaken} onClick={() => {
+                  if (!momentumTaken) {
+                    onMomentumAdd?.(amount);
+                    setMomentumTaken(true);
+                    setNotes(prev => [...prev, `Took: +${amount} momentum`]);
+                  }
+                }}>
+                  {momentumTaken ? `Took +${amount} momentum` : `Take +${amount} momentum`}
+                </button>
+              );
+            }
+            const supMatch = part.match(/^suffer -(\d+) supply$/i);
+            if (supMatch) {
+              const amount = parseInt(supMatch[1], 10);
+              return (
+                <button key={i} className="irc-ptp-link" disabled={supplyTaken} onClick={() => {
+                  if (!supplyTaken) {
+                    onSupplyAdd?.(-amount);
+                    setSupplyTaken(true);
+                    setNotes(prev => [...prev, `Suffered: -${amount} supply`]);
+                  }
+                }}>
+                  {supplyTaken ? `Suffered -${amount} supply` : `Suffer -${amount} supply`}
+                </button>
+              );
+            }
+            if (/^Pay the Price$/i.test(part)) {
+              return (
+                <button key={i} className="irc-ptp-link" disabled={ptpRolling || !!ptpResult} onClick={async () => {
+                  setPtpRolling(true);
+                  try {
+                    const r = await rollOracle('pay_the_price');
+                    const result = `(${r.roll}) ${r.result}`;
+                    setPtpResult(result);
+                    setNotes(prev => {
+                      const filtered = prev.filter(n => !n.startsWith('Pay the Price:'));
+                      return [...filtered, `Pay the Price: ${result}`];
+                    });
+                  } catch {
+                    setPtpResult('Failed to roll');
+                  } finally {
+                    setPtpRolling(false);
+                  }
+                }}>
+                  Pay the Price
+                </button>
+              );
+            }
+            return <span key={i}>{part}</span>;
+          })}</div>
+
+          {ptpResult && (
+            <div className="journey-sidebar__ptp-result">{ptpResult}</div>
+          )}
+
+          <div className="journey-sidebar__actions">
+            <button className="journey-sidebar__reroll" onClick={handleRoll}>Re-Roll</button>
+            {canBurn && (
+              <button className="journey-sidebar__burn" onClick={() => {
+                setBurnedMomentum(momentum);
+                onMomentumAdd?.(-(momentum - 2));
+                setNotes(prev => [...prev, `Burned momentum (${momentum})`]);
+              }}>
+                Burn ({momentum})
+              </button>
+            )}
+            <button className="journey-sidebar__submit" onClick={handleSubmit}>Submit</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -702,9 +1008,10 @@ const TICKS_PER_RANK: Record<string, number> = {
   epic: 1,
 };
 
-function JourneyPath({ from, to, journey }: {
+function JourneyPath({ from, to, journey, characterName }: {
   from: { x: number; y: number }; to: { x: number; y: number };
   journey: ProgressTrack | null;
+  characterName?: string;
 }) {
   const ticksPerMark = journey ? (TICKS_PER_RANK[journey.rank] ?? 4) : 4;
   const totalTicks = 40;
@@ -731,15 +1038,20 @@ function JourneyPath({ from, to, journey }: {
           />
         );
       })}
-      {journey && filledTicks > 0 && (
-        <span
-          className="journey-marker"
-          style={{
-            left: `${from.x + dx * Math.min(filledTicks / totalTicks, 1)}%`,
-            top: `${from.y + dy * Math.min(filledTicks / totalTicks, 1)}%`,
-          }}
-        />
-      )}
+      {journey && (() => {
+        const filledDots = Math.min(Math.floor(filledTicks / ticksPerMark), dotCount);
+        const markerT = filledDots / (dotCount + 1);
+        return (
+          <span
+            className="journey-marker"
+            style={{
+              left: `${from.x + dx * markerT}%`,
+              top: `${from.y + dy * markerT}%`,
+            }}
+            title={characterName}
+          />
+        );
+      })()}
     </>
   );
 }

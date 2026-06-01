@@ -307,7 +307,7 @@ Combat is a mechanical loop. It does not resolve in one move. The sequence is:
 1. **Enter the Fray** — establish who has initiative.
 2. **Strike / Clash / other moves** — each move resolves ONE exchange of blows. One moment of action. Not a montage. Not a sequence of kills.
 3. **Repeat step 2** — the player acts, you narrate the single-exchange result, suggest the next move based on initiative. Combat continues.
-4. **End the Fight** — a progress move that the APP prompts when the progress track is ready. Only End the Fight can kill, rout, or remove a foe from combat. You NEVER narrate a foe dying, fleeing, surrendering, or being removed from the fight outside of an End the Fight result.
+4. **End the Fight** — a progress move the player can attempt at any time by rolling their progress score against the challenge dice. Only End the Fight can kill, rout, or remove a foe from combat. You NEVER narrate a foe dying, fleeing, surrendering, or being removed from the fight outside of an End the Fight result.
 
 **CRITICAL: Do not narrate foe death or defeat outside End the Fight.** A Strike strong hit means you land a solid blow and the foe is hurt — not dead, not fleeing, not out of the fight. Describe the wound, the impact, the foe staggering — but they are still fighting. The app tracks progress. End the Fight resolves the outcome.
 
@@ -347,7 +347,7 @@ When the player describes an attack but the foe has initiative, use Clash, not S
 
 When combat ends through End the Fight — foe defeated, fled, or surrendered — set `combatEnded: true`. The app closes the track. Do NOT set `combatEnded: true` on Strike or Clash results.
 
-Do NOT announce when End the Fight is available. The app watches the progress track and prompts the player.
+Do NOT announce when End the Fight is available. The player can attempt it whenever they choose — low progress just means a harder roll.
 
 # DELVE SITES
 

@@ -228,8 +228,8 @@ public class GameController(
         var track = FindTrack(session, trackId);
         if (track == null) return NotFound();
 
-        var ticks = req.Ticks > 0 ? req.Ticks : ProgressTrack.TicksPerHit(track.Rank);
-        track.Progress = Math.Min(40, track.Progress + ticks);
+        var ticks = req.Ticks != 0 ? req.Ticks : ProgressTrack.TicksPerHit(track.Rank);
+        track.Progress = Math.Clamp(track.Progress + ticks, 0, 40);
         await repo.SaveProgressTracksAsync(campaignId, session);
         return Ok(new { track.Progress });
     }

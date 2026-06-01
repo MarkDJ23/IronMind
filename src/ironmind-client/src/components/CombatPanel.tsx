@@ -86,6 +86,8 @@ export function CombatPanel({ campaignId, combatants, onUpdate, onEndFight }: Pr
                   <span className="combat-foe__progress">{boxes}/10</span>
                   {foe.id && (
                     <div className="combat-foe__marks">
+                      <button className="combat-foe__mark" onClick={() => handleTick(foe.id!, -8)}>-2</button>
+                      <button className="combat-foe__mark" onClick={() => handleTick(foe.id!, -4)}>-1</button>
                       <button className="combat-foe__mark" onClick={() => handleTick(foe.id!, 4)}>+1</button>
                       <button className="combat-foe__mark" onClick={() => handleTick(foe.id!, 8)}>+2</button>
                       {onEndFight && (

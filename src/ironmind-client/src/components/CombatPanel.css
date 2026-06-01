@@ -170,6 +170,7 @@
 
 .combat-foe__mark:hover { background: var(--accent-dim); }
 
+
 .combat-foe__end {
   padding: 3px 10px;
   font-family: inherit;
