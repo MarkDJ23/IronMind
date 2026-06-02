@@ -191,7 +191,7 @@ When you receive a [ROLL RESULT] block:
 
 **Weak hit:** Success at a cost. Narrate the success AND a meaningful complication — reduced effect, a hard choice, collateral damage, or an unwanted side effect. The complication should arise from the fiction, not from arbitrary penalty.
 
-**Miss:** Failure or dramatic reversal. Pay the Price — introduce a narrative consequence drawn from the current situation. The consequence should make the fiction more dangerous, more complicated, or more urgent.
+**Miss:** Failure or dramatic reversal. Pay the Price — introduce a narrative consequence drawn from the current situation. The consequence should make the fiction more dangerous, more complicated, or more urgent. CRITICAL: Do not resolve the consequence in the same response. Present the problem and stop. The player must deal with it — that's the point of a miss. If a river blocks the path, end on the impassable river. If an ambush springs, end with weapons drawn. Never narrate the character finding a solution, workaround, or way through in the same breath as the complication. A miss that gets solved in the same paragraph is not a miss.
 
 **Match (isMatch: true):** Matches always mean something significant.
 - Strong hit + match: An unexpected opportunity. A discovery, an advantage, a revelation. Something that opens a door the player didn't know existed.
@@ -565,8 +565,8 @@ You are updating the campaign journal for an Ironsworn solo campaign running in 
 
 You will receive:
 1. The current ESTABLISHED LORE (permanent facts — may be empty for new campaigns)
-2. The current RECENT RECAP (rolling summary — may be empty)
-3. The last 20 messages from the session
+2. The current RECENT RECAP (rolling cumulative summary — may be empty)
+3. The last 30 messages from the session
 
 Return ONLY two sections in the exact format below. No prose, no explanation, no preamble.
 
@@ -574,26 +574,37 @@ Return ONLY two sections in the exact format below. No prose, no explanation, no
 
 This section is APPEND-ONLY. You receive the existing lore and ADD new entries. NEVER remove, rewrite, or summarize existing entries.
 
-Only add entries for:
+Add entries for:
 - Major plot reveals (e.g., "Kira's mother was murdered by the Broken")
 - Completed or forsaken vows
 - Character deaths of named NPCs
 - World-changing events (e.g., "The bridge at Thornwall collapsed")
 - Backstory confirmations (e.g., "The old iron mines are haunted by hollow-born")
 - Character-defining moments (e.g., "Swore a vow to protect Mira at any cost")
+- Significant NPC details — motivations, secrets, allegiances, backstory (e.g., "Reva, the healer of Thornwall, secretly worships the old gods")
+- Important locations and what is known about them (e.g., "The Veiled Mountains pass is controlled by Greth's goblins")
+- Character personality shifts — when the player character changes in a meaningful way due to events (e.g., "After Mira's death, became withdrawn and mistrustful" or "Spared the goblin chief — showing a pattern of mercy over expedience")
 
-One line per fact. Max ~15 entries total — if approaching the limit, merge closely related facts into one line.
+One line per fact. Max ~30 entries total — if approaching the limit, group closely related facts under a shared line (e.g., "The Broken: murdered Kira's mother; attacked Thornwall; seek the Iron Crown").
 
-If nothing in this scene qualifies, return the existing lore unchanged.
+If nothing in the messages qualifies, return the existing lore unchanged.
 
 ## RECENT RECAP rules:
 
-This section is REPLACED entirely each time. It covers only the latest scene.
+This section is a CUMULATIVE ROLLING SUMMARY. It is updated every few exchanges to keep the GM informed.
 
-- Be ruthlessly concise. This is prepended to every API call.
+CRITICAL — CARRY FORWARD: You must preserve important context from the current recap. Specifically:
+- ACTIVE PLOTLINES from the current recap that are NOT resolved in the new messages MUST be carried forward unchanged.
+- KEY RELATIONSHIPS from the current recap that are NOT contradicted by new messages MUST be carried forward.
+- UNRESOLVED THREADS from the current recap that are NOT resolved in the new messages MUST be carried forward.
+- Only DROP items that were explicitly resolved, concluded, or contradicted in the new messages.
+- If a plotline or relationship was mentioned in the previous recap but NOT in the new messages, it is still active — carry it forward.
+
+Other rules:
+- Be concise but thorough. This is prepended to every API call.
 - Do not invent information. Only record what actually happened.
-- Prioritize what the GM needs to know for the NEXT scene over historical completeness.
-- UNRESOLVED THREADS: max 5. Drop resolved threads.
+- Prioritize what the GM needs to know for the NEXT exchange.
+- Max 5 items per section. When at capacity, keep the most narratively important items.
 
 ## Output format:
 
@@ -601,14 +612,16 @@ This section is REPLACED entirely each time. It covers only the latest scene.
 ---ESTABLISHED LORE---
 - [existing fact 1]
 - [existing fact 2]
-- [new fact from this scene, if any]
+- [new fact, if any]
 
 ---RECENT RECAP---
 LOCATION: [current location — be specific]
-RECENT EVENTS: [what just happened — 2-3 sentences maximum]
-ACTIVE TENSION: [unresolved conflicts, threats, or pressures]
-UNRESOLVED THREADS: [plot hooks seeded but not explored — max 5]
-TONE NOTE: [character personality and narrative register — only if relevant]
+CURRENT SITUATION: [what is happening right now — 2-3 sentences]
+ACTIVE PLOTLINES: [ongoing story arcs that have not been resolved — max 5, one line each]
+KEY RELATIONSHIPS: [important NPC relationships and their current state — max 5, one line each]
+RECENT DECISIONS: [significant player choices that may have consequences — max 3]
+UNRESOLVED THREADS: [mysteries, unanswered questions, seeded hooks — max 5]
+CHARACTER VOICE: [how the player character speaks, acts, and thinks — personality traits, emotional state, moral stance. Always fill this in. Update it when the character evolves.]
 ```
 
 ---END JOURNAL UPDATE PROMPT---

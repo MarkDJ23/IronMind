@@ -92,7 +92,7 @@ function PinnedTrackCard({
 
   return (
     <div className="pinned-card">
-      <span className="pinned-card-name">{track.name}</span>
+      <span className="pinned-card-name" title={track.name}>{track.name}</span>
       <div className="pinned-card-row">
         <span className="pinned-card-meta">{track.rank}</span>
         <button className="pinned-card-unpin" onClick={onUnpin} title="Unpin">✕</button>
@@ -137,9 +137,14 @@ function DraggablePanel({ title, width = 280, pos, anchorRef, onMove, onClose, c
 
   if (!pos && anchorRef.current) {
     const btn = anchorRef.current.getBoundingClientRect();
+    const openBelow = btn.top < window.innerHeight / 2;
     style.left = btn.right - width;
-    style.top = btn.top - 8;
-    style.transform = 'translateY(-100%)';
+    if (openBelow) {
+      style.top = btn.bottom + 8;
+    } else {
+      style.top = btn.top - 8;
+      style.transform = 'translateY(-100%)';
+    }
   }
 
   return (
@@ -811,6 +816,9 @@ export default function App() {
         campaignName={campaignName}
         onMeterChange={handleMeterChange}
         onMomentumChange={handleMomentumChange}
+        onOracle={() => { setOracleOpen(!oracleOpen); setOraclePos(null); }}
+        oracleOpen={oracleOpen}
+        oracleBtnRef={oracleBtnRef}
         onSettings={() => setSettingsOpen(true)}
         onBackToMenu={handleBackToMenu}
         tokenUsage={tokenUsage}
@@ -931,13 +939,6 @@ export default function App() {
                   onClick={() => { setStatusOpen(!statusOpen); setStatusPos(null); }}
                 >
                   Status{character.conditions.length > 0 ? ` (${character.conditions.length})` : ''}
-                </button>
-                <button
-                  ref={oracleBtnRef}
-                  className={`palette-action-btn${oracleOpen ? ' active' : ''}`}
-                  onClick={() => { setOracleOpen(!oracleOpen); setOraclePos(null); }}
-                >
-                  Oracle
                 </button>
                 <button
                   ref={oocBtnRef}

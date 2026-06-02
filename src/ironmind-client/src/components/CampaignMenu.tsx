@@ -70,6 +70,10 @@ export function CampaignMenu({ onSelect, onCreate, onSettings, onChronicles, isA
 
   return (
     <div className="campaign-menu">
+      <div className="campaign-menu__rulebook-badge">
+        <a href="https://tomkinpress.com/pages/ironsworn" target="_blank" rel="noopener noreferrer">Get the Ironsworn Rulebook free here.</a>
+        <a href="https://tomkinpress.com/pages/ironsworn-delve" target="_blank" rel="noopener noreferrer">Purchase Ironsworn: Delve here.</a>
+      </div>
       <div className="campaign-menu__top-bar">
         <button className="campaign-menu__admin-btn" onClick={onChronicles}>Chronicles</button>
         {isAdmin && onAdmin && (

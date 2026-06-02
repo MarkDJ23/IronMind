@@ -38,7 +38,7 @@ public class GameRepository(IConfiguration config)
             @"SELECT Id, Name, Role, Disposition, Notes, FirstSeen, IsAlive, LastSeenAt
               FROM Npcs
               WHERE CampaignId = @id AND IsAlive = TRUE
-                AND (LastSeenAt IS NULL OR LastSeenAt >= NOW() - INTERVAL '24 hours')
+                AND (LastSeenAt IS NULL OR LastSeenAt >= NOW() - INTERVAL '7 days')
               ORDER BY LastSeenAt DESC",
             new { id = campaignId });
 
@@ -286,6 +286,43 @@ public class GameRepository(IConfiguration config)
                     FirstSeen = firstSeen
                 });
         }
+    }
+
+    // ── Journal update tracking ────────────────────────────────
+
+    public async Task<int> GetIcMessageCountAsync(Guid campaignId)
+    {
+        using var db = Open();
+        return await db.QuerySingleAsync<int>(
+            "SELECT COUNT(*) FROM Messages WHERE CampaignId = @id AND IsOoc = FALSE",
+            new { id = campaignId });
+    }
+
+    public async Task<int> LoadLastJournalMessageCountAsync(Guid campaignId)
+    {
+        using var db = Open();
+        return await db.QuerySingleOrDefaultAsync<int>(
+            "SELECT LastJournalMessageCount FROM Campaigns WHERE Id = @id",
+            new { id = campaignId });
+    }
+
+    public async Task SaveLastJournalMessageCountAsync(Guid campaignId, int count)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE Campaigns SET LastJournalMessageCount = @Count WHERE Id = @Id",
+            new { Id = campaignId, Count = count });
+    }
+
+    public async Task<List<Message>> LoadMessagesForJournalAsync(Guid campaignId, int limit = 30)
+    {
+        using var db = Open();
+        var rows = await db.QueryAsync<MessageRow>(
+            @"SELECT Id, Role, Content, MoveTriggered, RollResult, CreatedAt
+              FROM Messages WHERE CampaignId = @id AND IsOoc = FALSE
+              ORDER BY CreatedAt DESC LIMIT @limit",
+            new { id = campaignId, limit });
+        return rows.Reverse().Select(MapMessage).ToList();
     }
 
     // ── Journal / Lore / Location ────────────────────────────

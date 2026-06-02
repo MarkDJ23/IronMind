@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type RefObject } from 'react';
 import type { CharacterState, ProgressTrack } from '../types/game';
 import type { TokenUsage } from '../services/api';
 import './StatBar.css';
@@ -9,6 +9,9 @@ interface Props {
   campaignName?: string | null;
   onMeterChange?: (meter: 'health' | 'spirit' | 'supply', value: number) => void;
   onMomentumChange?: (value: number) => void;
+  onOracle?: () => void;
+  oracleOpen?: boolean;
+  oracleBtnRef?: RefObject<HTMLButtonElement | null>;
   onSettings?: () => void;
   onBackToMenu?: () => void;
   tokenUsage?: TokenUsage;
@@ -117,7 +120,7 @@ function MomentumTrack({
   );
 }
 
-export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onSettings, onBackToMenu, tokenUsage }: Props) {
+export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onOracle, oracleOpen, oracleBtnRef, onSettings, onBackToMenu, tokenUsage }: Props) {
   const primaryFoe = activeCombat?.[0] ?? null;
   const combatBoxes = primaryFoe ? Math.floor(primaryFoe.progress / 4) : 0;
 
@@ -152,6 +155,7 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
               {fmtTokens(tokenUsage.input + tokenUsage.output)} tok
             </span>
           )}
+          {onOracle      && <button ref={oracleBtnRef} className={`statbar-btn${oracleOpen ? ' active' : ''}`} onClick={onOracle} title="Oracle" aria-label="Oracle">Oracle</button>}
           {onSettings    && <button className="statbar-btn" onClick={onSettings}    title="Settings"           aria-label="Settings">⚙</button>}
           {onBackToMenu  && <button className="statbar-btn" onClick={onBackToMenu}  title="Back to campaigns"              >← Campaigns</button>}
         </div>

@@ -602,10 +602,23 @@ public class GameController(
             }
         }
 
+        var journalFired = false;
         if (stateBlock?.NarrativeFlags?.SceneEnd == true)
         {
             await WriteEvent("journalUpdated", "", ct);
-            FireJournalUpdate(campaignId, session);
+            FireJournalUpdate(campaignId);
+            journalFired = true;
+        }
+
+        if (!journalFired)
+        {
+            var currentCount = await repo.GetIcMessageCountAsync(campaignId);
+            var lastCount = await repo.LoadLastJournalMessageCountAsync(campaignId);
+            if (currentCount - lastCount >= 10)
+            {
+                await WriteEvent("journalUpdated", "", ct);
+                FireJournalUpdate(campaignId);
+            }
         }
 
         await WriteEvent("done", "", ct);
@@ -613,7 +626,7 @@ public class GameController(
         return new EmptyResult();
     }
 
-    private void FireJournalUpdate(Guid campaignId, GameSession session)
+    private void FireJournalUpdate(Guid campaignId)
     {
         _ = Task.Run(async () =>
         {
@@ -625,9 +638,10 @@ public class GameController(
 
                 var currentLore = await journalRepo.LoadEstablishedLoreAsync(campaignId);
                 var currentRecap = await journalRepo.LoadJournalSummaryAsync(campaignId);
+                var journalMessages = await journalRepo.LoadMessagesForJournalAsync(campaignId, 30);
 
                 var update = await journalSvc.GenerateUpdateAsync(
-                    currentLore, currentRecap, session.Messages);
+                    currentLore, currentRecap, journalMessages);
 
                 if (update != null)
                 {
@@ -635,6 +649,10 @@ public class GameController(
                         campaignId,
                         update.RecentRecap ?? currentRecap,
                         update.EstablishedLore ?? currentLore);
+
+                    var messageCount = await journalRepo.GetIcMessageCountAsync(campaignId);
+                    await journalRepo.SaveLastJournalMessageCountAsync(campaignId, messageCount);
+
                     logger.LogInformation("Journal updated for campaign {CampaignId}", campaignId);
                 }
             }

@@ -138,6 +138,31 @@
   color: var(--bg);
 }
 
+.campaign-menu__rulebook-badge {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  z-index: 10;
+}
+
+.campaign-menu__rulebook-badge a {
+  color: var(--accent);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.campaign-menu__rulebook-badge a:hover {
+  text-decoration: underline;
+}
+
 .campaign-menu__top-bar {
   position: fixed;
   top: 12px;
