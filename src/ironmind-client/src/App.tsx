@@ -207,7 +207,7 @@ export default function App() {
     return saved;
   });
   const [model, setModel] = useState<string>(loadModel);
-  const [tokenUsage, setTokenUsage] = useState<TokenUsage>({ input: 0, output: 0 });
+  const [exchangeCount, setExchangeCount] = useState(0);
 
   function handleSizeChange(s: UiSize) {
     setUiSize(s);
@@ -236,6 +236,7 @@ export default function App() {
   const [pinnedTracks, setPinnedTracks] = useState<JournalTrack[]>([]);
   const [includeDelve, setIncludeDelve] = useState(false);
   const [activeJourney, setActiveJourney] = useState<ProgressTrack | null>(null);
+  const [activeDelve, setActiveDelve] = useState<ProgressTrack | null>(null);
   const [currentLocation, setCurrentLocation] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [mapJourneySidebar, setMapJourneySidebar] = useState(false);
@@ -334,9 +335,11 @@ export default function App() {
       setCharacter(state.character);
       setActiveCombat(state.activeCombat ?? []);
       setActiveJourney(state.activeJourney);
+      setActiveDelve(state.activeDelve);
       setActiveVows(state.activeVows ?? []);
       setCurrentLocation(state.currentLocation);
       setIncludeDelve(state.includeDelve ?? false);
+      setExchangeCount(state.exchangeCount ?? 0);
       if (state.messages?.length) {
         setMessages(state.messages.map(m => ({
           id: makeId(),
@@ -368,7 +371,7 @@ export default function App() {
     setActiveVows([]);
     setPinnedTracks([]);
     setCharacter(DEFAULT_CHARACTER);
-    setTokenUsage({ input: 0, output: 0 });
+    setExchangeCount(0);
     setOocOpen(false);
     setProgressOpen(false);
     setView('playing');
@@ -460,6 +463,7 @@ export default function App() {
         setCharacter(state.character);
         setActiveCombat(state.activeCombat ?? []);
         setActiveJourney(state.activeJourney);
+        setActiveDelve(state.activeDelve);
         setActiveVows(state.activeVows ?? []);
         if (state.currentLocation) setCurrentLocation(state.currentLocation);
         if (state.progressToast) {
@@ -467,10 +471,10 @@ export default function App() {
           setToastKey(k => k + 1);
         }
       },
-      onUsage: (u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output })),
+      onUsage: () => {},
       onModelDowngrade: () => { setToastMessage('Opus balance empty — using Sonnet'); setToastKey(k => k + 1); },
       onJournalUpdated: () => { setToastMessage('Context memory updated'); setToastKey(k => k + 1); },
-      onDone: () => { finalizeAssistantMessage(acc); setWaiting(false); },
+      onDone: () => { finalizeAssistantMessage(acc); setWaiting(false); setExchangeCount(c => c + 1); },
       onError: () => { finalizeAssistantMessage(acc || 'Connection error — is the API server running?'); setWaiting(false); },
     };
 
@@ -585,11 +589,11 @@ export default function App() {
             setToastKey(k => k + 1);
           }
         },
-        onUsage: (u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output })),
+        onUsage: () => {},
         onModelDowngrade: () => { setToastMessage('Opus balance empty — using Sonnet'); setToastKey(k => k + 1); },
         onJournalUpdated: () => { setToastMessage('Context memory updated'); setToastKey(k => k + 1); },
         onFollowUpMove: (m) => { followUp = m; },
-        onDone: resolve,
+        onDone: () => { setExchangeCount(c => c + 1); resolve(); },
         onError: () => resolve(),
       }, model);
     });
@@ -647,6 +651,18 @@ export default function App() {
     setJourneySuggestion(suggestion);
     setMapOpen(true);
   }, []);
+
+  const handleInlineSiteClick = useCallback(async (suggestion: { name: string; theme: string; domain: string; rank: string }) => {
+    if (!campaignId) return;
+    const track = await createProgressTrack(campaignId, {
+      type: 'delve',
+      name: suggestion.name,
+      rank: suggestion.rank,
+      theme: suggestion.theme,
+      domain: suggestion.domain,
+    });
+    setActiveDelve({ id: track.id, name: track.name, rank: track.rank, progress: track.progress, theme: suggestion.theme, domain: suggestion.domain });
+  }, [campaignId]);
 
   const handleMeterChange = useCallback((meter: 'health' | 'spirit' | 'supply', value: number) => {
     if (!campaignId) return;
@@ -821,7 +837,7 @@ export default function App() {
         oracleBtnRef={oracleBtnRef}
         onSettings={() => setSettingsOpen(true)}
         onBackToMenu={handleBackToMenu}
-        tokenUsage={tokenUsage}
+        exchangeCount={exchangeCount}
       />
 
       <div className="app-body">
@@ -833,6 +849,7 @@ export default function App() {
             onMoveClick={handleInlineMoveClick}
             onVowClick={handleInlineVowClick}
             onJourneyClick={handleInlineJourneyClick}
+            onSiteClick={handleInlineSiteClick}
             rollCard={pendingMove && rollInit && !waiting ? (
               <InlineRollCard
                 move={pendingMove}
@@ -984,7 +1001,7 @@ export default function App() {
             model={model}
             fontSize={oocFontSize}
             clearKey={oocClearKey}
-            onUsage={(u) => setTokenUsage(prev => ({ input: prev.input + u.input, output: prev.output + u.output }))}
+            onUsage={() => setExchangeCount(c => c + 1)}
           />
         </DraggablePanel>
       )}
@@ -1168,7 +1185,7 @@ export default function App() {
       )}
 
       {settingsOpen && (
-        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onPublish={campaignId ? () => setPublishOpen(true) : undefined} onClose={() => setSettingsOpen(false)} />
+        <SettingsPanel size={uiSize} onSizeChange={handleSizeChange} model={model} onModelChange={handleModelChange} campaignId={campaignId} authUser={authUser} onAuthUserUpdate={(patch) => setAuthUser(prev => prev ? { ...prev, ...patch } : prev)} onLogout={handleLogout} onPublish={campaignId ? () => setPublishOpen(true) : undefined} onClearCampaign={() => { setMessages([]); setExchangeCount(0); }} onClose={() => setSettingsOpen(false)} />
       )}
 
       {publishOpen && campaignId && (

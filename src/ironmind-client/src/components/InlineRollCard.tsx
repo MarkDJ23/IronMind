@@ -115,10 +115,6 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     if (etfChoice === 'initiative') all.unshift('Chose: Take initiative');
     if (clashChoice === 'momentum') all.unshift('Chose: +1 momentum');
     if (clashChoice === 'harm') all.unshift('Chose: +1 harm');
-    if (fdChoice === 'momentum') all.unshift('Chose: -1 momentum');
-    if (fdChoice === 'harm') all.unshift('Chose: Endure Harm (1)');
-    if (fdChoice === 'stress') all.unshift('Chose: Endure Stress (1)');
-    if (fdChoice === 'supply') all.unshift('Chose: -1 supply');
     return all;
   };
 

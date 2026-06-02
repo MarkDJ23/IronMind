@@ -20,6 +20,8 @@ export interface ProgressTrack {
   name: string;
   rank: string;
   progress: number; // 0–40
+  theme?: string;
+  domain?: string;
 }
 
 export interface GameStateResponse {
@@ -27,9 +29,11 @@ export interface GameStateResponse {
   messages: MessageDto[];
   activeCombat: ProgressTrack[];
   activeJourney: ProgressTrack | null;
+  activeDelve: ProgressTrack | null;
   activeVows: ProgressTrack[];
   currentLocation: string | null;
   includeDelve: boolean;
+  exchangeCount: number;
 }
 
 export interface MessageDto {
@@ -71,6 +75,7 @@ export interface StateDiffEvent {
   character: CharacterState;
   activeCombat: ProgressTrack[];
   activeJourney: ProgressTrack | null;
+  activeDelve: ProgressTrack | null;
   activeVows: ProgressTrack[];
   currentLocation: string | null;
   progressToast: string | null;

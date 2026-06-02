@@ -38,7 +38,10 @@ public class GameController(
     {
         if (!await VerifyOwnership(campaignId)) return Forbid();
         var session = await repo.LoadSessionAsync(campaignId);
-        return Ok(ToStateResponse(session));
+        var icCount = await repo.GetIcMessageCountAsync(campaignId);
+        var response = ToStateResponse(session);
+        response.ExchangeCount = icCount / 2;
+        return Ok(response);
     }
 
     [HttpPost("message")]
@@ -130,6 +133,8 @@ public class GameController(
             tracks.Add(ToTrackDto(c, "combat"));
         if (session.ActiveJourney != null)
             tracks.Add(ToTrackDto(session.ActiveJourney, "journey"));
+        if (session.ActiveDelve != null)
+            tracks.Add(ToTrackDto(session.ActiveDelve, "delve"));
         foreach (var conn in session.ActiveConnections)
             tracks.Add(ToTrackDto(conn, "connection"));
 
@@ -195,24 +200,30 @@ public class GameController(
     public async Task<IActionResult> CreateProgressTrack(Guid campaignId, [FromBody] CreateProgressTrackRequest req)
     {
         if (!await VerifyOwnership(campaignId)) return Forbid();
-        var validTypes = new HashSet<string> { "vow", "journey", "connection", "combat" };
+        var validTypes = new HashSet<string> { "vow", "journey", "connection", "combat", "delve" };
         if (!validTypes.Contains(req.Type))
-            return BadRequest("Type must be vow, journey, connection, or combat");
+            return BadRequest("Type must be vow, journey, connection, combat, or delve");
 
         var track = new ProgressTrack
         {
             Name = req.Name,
             Rank = req.Rank.ToLower(),
-            Progress = 0
+            Progress = 0,
+            Theme = req.Theme,
+            Domain = req.Domain
         };
 
         var session = await repo.LoadSessionAsync(campaignId);
+        if (req.Type == "delve" && !session.IncludeDelve)
+            return BadRequest("Delve is not enabled for this campaign");
         if (req.Type == "vow")
             session.ActiveVows.Add(track);
         else if (req.Type == "combat")
             session.ActiveCombat.Add(track);
         else if (req.Type == "journey")
             session.ActiveJourney = track;
+        else if (req.Type == "delve")
+            session.ActiveDelve = track;
         else if (req.Type == "connection")
             session.ActiveConnections.Add(track);
 
@@ -269,6 +280,7 @@ public class GameController(
     {
         return session.ActiveCombat.FirstOrDefault(c => c.Id == trackId)
             ?? (session.ActiveJourney?.Id == trackId ? session.ActiveJourney : null)
+            ?? (session.ActiveDelve?.Id == trackId ? session.ActiveDelve : null)
             ?? session.ActiveVows.FirstOrDefault(v => v.Id == trackId)
             ?? session.ActiveConnections.FirstOrDefault(c => c.Id == trackId);
     }
@@ -468,8 +480,18 @@ public class GameController(
         session.Character.Conditions = [];
         session.ActiveCombat.Clear();
         session.ActiveJourney = null;
+        session.ActiveDelve = null;
         await repo.SaveCharacterAsync(campaignId, session.Character);
         await repo.SaveProgressTracksAsync(campaignId, session);
+        return Ok();
+    }
+
+    [HttpPost("clear")]
+    public async Task<IActionResult> ClearCampaign(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        if (!User.IsAdmin()) return Forbid();
+        await repo.ClearCampaignAsync(campaignId);
         return Ok();
     }
 
@@ -576,6 +598,7 @@ public class GameController(
             Character = ToCharacterDto(session.Character),
             ActiveCombat = session.ActiveCombat.Select(c => ToTrackDto(c, "combat")).ToList(),
             ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
+            ActiveDelve = session.ActiveDelve != null ? ToTrackDto(session.ActiveDelve, "delve") : null,
             ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
             CurrentLocation = session.CurrentLocation,
             ProgressToast = progressToast
@@ -701,6 +724,7 @@ public class GameController(
         }).ToList(),
         ActiveCombat = session.ActiveCombat.Select(c => ToTrackDto(c, "combat")).ToList(),
         ActiveJourney = session.ActiveJourney != null ? ToTrackDto(session.ActiveJourney, "journey") : null,
+        ActiveDelve = session.ActiveDelve != null ? ToTrackDto(session.ActiveDelve, "delve") : null,
         ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
         CurrentLocation = session.CurrentLocation,
         IncludeDelve = session.IncludeDelve
@@ -721,6 +745,8 @@ public class GameController(
         Type = type,
         Name = t.Name,
         Rank = t.Rank,
-        Progress = t.Progress
+        Progress = t.Progress,
+        Theme = t.Theme,
+        Domain = t.Domain
     };
 }

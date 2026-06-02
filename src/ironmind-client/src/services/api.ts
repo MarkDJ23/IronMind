@@ -143,6 +143,10 @@ export async function resetSession(campaignId: string): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/reset`, { method: 'POST' });
 }
 
+export async function clearCampaign(campaignId: string): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/clear`, { method: 'POST' });
+}
+
 export async function truncateMessages(campaignId: string, deleteCount: number): Promise<{ ok: boolean; error?: string }> {
   const res = await authFetch(`${gameBase(campaignId)}/messages/truncate`, {
     method: 'POST',
@@ -274,7 +278,7 @@ export async function patchJournal(
 
 export async function createProgressTrack(
   campaignId: string,
-  req: { type: string; name: string; rank: string }
+  req: { type: string; name: string; rank: string; theme?: string; domain?: string }
 ): Promise<JournalTrack> {
   const res = await authFetch(`${gameBase(campaignId)}/progress`, {
     method: 'POST',

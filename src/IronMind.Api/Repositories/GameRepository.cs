@@ -66,12 +66,15 @@ public class GameRepository(IConfiguration config)
                 Id = row.Id,
                 Name = row.Name,
                 Rank = row.Rank,
-                Progress = row.Progress
+                Progress = row.Progress,
+                Theme = row.Theme,
+                Domain = row.Domain
             };
             switch (row.Type)
             {
-                case "combat":  session.ActiveCombat.Add(track); break;
-                case "journey": session.ActiveJourney = track; break;
+                case "combat":     session.ActiveCombat.Add(track); break;
+                case "journey":    session.ActiveJourney = track; break;
+                case "delve":      session.ActiveDelve = track; break;
                 case "vow":        session.ActiveVows.Add(track); break;
                 case "connection": session.ActiveConnections.Add(track); break;
             }
@@ -147,6 +150,13 @@ public class GameRepository(IConfiguration config)
             new { id = campaignId, count });
     }
 
+    public async Task ClearCampaignAsync(Guid campaignId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync("DELETE FROM Messages WHERE CampaignId = @id", new { id = campaignId });
+        await db.ExecuteAsync("UPDATE Campaigns SET JournalSummary = NULL, EstablishedLore = NULL, LastJournalMessageCount = 0 WHERE Id = @id", new { id = campaignId });
+    }
+
     public async Task<List<Message>> LoadOocMessagesAsync(Guid campaignId)
     {
         using var db = Open();
@@ -188,6 +198,7 @@ public class GameRepository(IConfiguration config)
             await SyncTrack(db, campaignId, combat, "combat");
 
         await SyncTrack(db, campaignId, session.ActiveJourney, "journey");
+        await SyncTrack(db, campaignId, session.ActiveDelve, "delve");
 
         foreach (var vow in session.ActiveVows)
             await SyncTrack(db, campaignId, vow, "vow");
@@ -381,8 +392,8 @@ public class GameRepository(IConfiguration config)
         {
             track.Id = Guid.NewGuid();
             await db.ExecuteAsync(
-                @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete)
-                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, FALSE)",
+                @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete, Theme, Domain)
+                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, FALSE, @Theme, @Domain)",
                 new
                 {
                     track.Id,
@@ -390,7 +401,9 @@ public class GameRepository(IConfiguration config)
                     Type = type,
                     track.Name,
                     track.Rank,
-                    track.Progress
+                    track.Progress,
+                    track.Theme,
+                    track.Domain
                 });
         }
         else
@@ -474,7 +487,7 @@ public class GameRepository(IConfiguration config)
 
     private record TrackRow(
         Guid Id, Guid CampaignId, string Type, string Name, string Rank, int Progress, bool IsComplete, DateTime CreatedAt,
-        string? Outcome = null, DateTime? CompletedAt = null);
+        string? Outcome = null, DateTime? CompletedAt = null, string? Theme = null, string? Domain = null);
 
     private record CampaignRow(string? WorldTruths, string? JournalSummary, string? EstablishedLore, string? CurrentLocation, bool IncludeDelve);
 

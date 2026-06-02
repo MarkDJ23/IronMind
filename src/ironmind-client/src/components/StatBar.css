@@ -91,12 +91,17 @@
 
 /* ── Token chip ─────────────────────────────────────────────── */
 .statbar-token-chip {
+  font-family: inherit;
   font-size: var(--text-xs);
-  color: var(--text-dim);
-  padding: 2px 7px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--surface-raise);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: default;
+  border-radius: 4px;
+  height: 28px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
   white-space: nowrap;
 }
 

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, type RefObject } from 'react';
 import type { CharacterState, ProgressTrack } from '../types/game';
-import type { TokenUsage } from '../services/api';
 import './StatBar.css';
 
 interface Props {
@@ -14,14 +13,9 @@ interface Props {
   oracleBtnRef?: RefObject<HTMLButtonElement | null>;
   onSettings?: () => void;
   onBackToMenu?: () => void;
-  tokenUsage?: TokenUsage;
+  exchangeCount?: number;
 }
 
-function fmtTokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
 
 function OrbMeter({
   label, value, max, onChange,
@@ -120,7 +114,7 @@ function MomentumTrack({
   );
 }
 
-export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onOracle, oracleOpen, oracleBtnRef, onSettings, onBackToMenu, tokenUsage }: Props) {
+export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onOracle, oracleOpen, oracleBtnRef, onSettings, onBackToMenu, exchangeCount }: Props) {
   const primaryFoe = activeCombat?.[0] ?? null;
   const combatBoxes = primaryFoe ? Math.floor(primaryFoe.progress / 4) : 0;
 
@@ -147,12 +141,9 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
         </div>
 
         <div className="statbar-actions">
-          {tokenUsage && (tokenUsage.input + tokenUsage.output) > 0 && (
-            <span
-              className="statbar-token-chip"
-              title={`Input: ${tokenUsage.input.toLocaleString()} · Output: ${tokenUsage.output.toLocaleString()}`}
-            >
-              {fmtTokens(tokenUsage.input + tokenUsage.output)} tok
+          {(exchangeCount ?? 0) > 0 && (
+            <span className="statbar-token-chip" title="Exchanges this session">
+              {exchangeCount} exchanges
             </span>
           )}
           {onOracle      && <button ref={oracleBtnRef} className={`statbar-btn${oracleOpen ? ' active' : ''}`} onClick={onOracle} title="Oracle" aria-label="Oracle">Oracle</button>}

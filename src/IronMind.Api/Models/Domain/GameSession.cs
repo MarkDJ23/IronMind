@@ -8,6 +8,7 @@ public class GameSession
     // Progress tracks
     public List<ProgressTrack> ActiveCombat { get; set; } = [];
     public ProgressTrack? ActiveJourney { get; set; }
+    public ProgressTrack? ActiveDelve { get; set; }
     public List<ProgressTrack> ActiveVows { get; set; } = [];
     public List<ProgressTrack> ActiveConnections { get; set; } = [];
 
@@ -36,6 +37,8 @@ public class ProgressTrack
     public string Name { get; set; } = string.Empty;
     public string Rank { get; set; } = string.Empty;  // troublesome/dangerous/formidable/extreme/epic
     public int Progress { get; set; } = 0;  // 0–40
+    public string? Theme { get; set; }
+    public string? Domain { get; set; }
     public string? Outcome { get; set; }
     public DateTime? CompletedAt { get; set; }
 

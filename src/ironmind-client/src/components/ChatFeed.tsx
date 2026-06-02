@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types/game';
 import type { PaletteMove } from './MovePalette';
-import { MessageBubble, type TrackSuggestion } from './MessageBubble';
+import { MessageBubble, type TrackSuggestion, type SiteSuggestion } from './MessageBubble';
 import './ChatFeed.css';
 
 interface Props {
@@ -12,9 +12,10 @@ interface Props {
   onMoveClick?: (move: PaletteMove, stat: string) => void;
   onVowClick?: (suggestion: TrackSuggestion) => void;
   onJourneyClick?: (suggestion: TrackSuggestion) => void;
+  onSiteClick?: (suggestion: SiteSuggestion) => void;
 }
 
-export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onMoveClick, onVowClick, onJourneyClick }: Props) {
+export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onMoveClick, onVowClick, onJourneyClick, onSiteClick }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
@@ -113,6 +114,7 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onM
                     onMoveClick={onMoveClick}
                     onVowClick={onVowClick}
                     onJourneyClick={onJourneyClick}
+                    onSiteClick={onSiteClick}
                   />
                 </div>
                 {canEdit && (

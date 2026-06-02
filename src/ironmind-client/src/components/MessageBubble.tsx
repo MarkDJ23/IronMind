@@ -27,14 +27,17 @@ const MOVE_PATTERN = MOVE_NAMES_SORTED.map(n => n.replace(/[.*+?^${}()|[\]\\]/g,
 const INLINE_RE = new RegExp(`(${MOVE_PATTERN})(?:\\s*${STAT_PATTERN})?`, 'gi');
 const VOW_RE = /<<vow:\s*(.+?)\s*\|\s*(troublesome|dangerous|formidable|extreme|epic)\s*>>/gi;
 const JOURNEY_RE = /<<journey:\s*(.+?)\s*\|\s*(troublesome|dangerous|formidable|extreme|epic)\s*>>/gi;
+const SITE_RE = /<<site:\s*(.+?)\s*\|\s*(\w[\w\s]*?)\s*\|\s*(\w[\w\s]*?)\s*\|\s*(troublesome|dangerous|formidable|extreme|epic)\s*>>/gi;
 
 export type TrackSuggestion = { name: string; rank: string };
+export type SiteSuggestion = { name: string; theme: string; domain: string; rank: string };
 
 type Segment =
   | { type: 'text'; text: string }
   | { type: 'move'; text: string; move: PaletteMove; stat: string }
   | { type: 'vow'; text: string; vow: TrackSuggestion }
-  | { type: 'journey'; text: string; journey: TrackSuggestion };
+  | { type: 'journey'; text: string; journey: TrackSuggestion }
+  | { type: 'site'; text: string; site: SiteSuggestion };
 
 function parseSegments(line: string): Segment[] {
   const markers: { start: number; end: number; segment: Segment }[] = [];
@@ -64,6 +67,14 @@ function parseSegments(line: string): Segment[] {
     });
   }
 
+  for (const match of line.matchAll(SITE_RE)) {
+    markers.push({
+      start: match.index!,
+      end: match.index! + match[0].length,
+      segment: { type: 'site', text: match[0], site: { name: match[1], theme: match[2].toLowerCase().trim(), domain: match[3].toLowerCase().trim(), rank: match[4].toLowerCase() } },
+    });
+  }
+
   markers.sort((a, b) => a.start - b.start);
 
   const segments: Segment[] = [];
@@ -86,9 +97,10 @@ interface Props {
   onMoveClick?: (move: PaletteMove, stat: string) => void;
   onVowClick?: (suggestion: TrackSuggestion) => void;
   onJourneyClick?: (suggestion: TrackSuggestion) => void;
+  onSiteClick?: (suggestion: SiteSuggestion) => void;
 }
 
-export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick }: Props) {
+export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick, onSiteClick }: Props) {
   const { role, content, rollResult } = message;
 
   const lines = useMemo(() => content.split('\n'), [content]);
@@ -139,8 +151,16 @@ export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick
                     >
                       🗺 Journey: {seg.journey.name} ({seg.journey.rank})
                     </button>
+                  ) : seg.type === 'site' && onSiteClick ? (
+                    <button
+                      key={j}
+                      className="bubble-journey-link"
+                      onClick={() => onSiteClick(seg.site)}
+                    >
+                      Discover: {seg.site.name} ({seg.site.theme} {seg.site.domain}, {seg.site.rank})
+                    </button>
                   ) : (
-                    <span key={j}>{seg.type === 'vow' || seg.type === 'journey' ? '' : seg.text}</span>
+                    <span key={j}>{seg.type === 'vow' || seg.type === 'journey' || seg.type === 'site' ? '' : seg.text}</span>
                   )
                 )
               : (line || ' ')

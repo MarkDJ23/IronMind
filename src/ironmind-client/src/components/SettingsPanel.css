@@ -470,3 +470,33 @@
   text-align: center;
   padding: 8px 16px;
 }
+
+.settings-danger-btn {
+  color: var(--red);
+  border-color: var(--red-border);
+}
+.settings-danger-btn:hover {
+  background: var(--red-bg);
+}
+
+.settings-clear-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--red-border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.settings-clear-warn {
+  font-size: var(--text-sm);
+  color: var(--red);
+  font-weight: 600;
+}
+
+.settings-clear-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}

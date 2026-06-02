@@ -201,6 +201,16 @@ public class ContextBuilder(IWebHostEnvironment env)
             }
         }
 
+        if (session.ActiveDelve != null && session.IncludeDelve)
+        {
+            sb.AppendLine();
+            sb.AppendLine("[DELVE SITE]");
+            sb.AppendLine($"Site: {session.ActiveDelve.Name}");
+            sb.AppendLine($"Theme: {session.ActiveDelve.Theme}  Domain: {session.ActiveDelve.Domain}");
+            var delveBoxes = session.ActiveDelve.Progress / 4;
+            sb.AppendLine($"Rank: {session.ActiveDelve.Rank}  Progress: {delveBoxes}/10 boxes");
+        }
+
         if (!string.IsNullOrWhiteSpace(session.CurrentLocation))
         {
             sb.AppendLine();

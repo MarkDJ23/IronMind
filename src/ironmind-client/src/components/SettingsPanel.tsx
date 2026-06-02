@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { fetchContextMemory, patchContextMemory } from '../services/api';
+import { fetchContextMemory, patchContextMemory, clearCampaign } from '../services/api';
 import type { UserInfo } from '../services/auth';
 import { AccountSettings } from './AccountSettings';
 import './SettingsPanel.css';
@@ -42,6 +42,7 @@ interface Props {
   onAuthUserUpdate?: (patch: Partial<UserInfo>) => void;
   onLogout?: () => void;
   onPublish?: () => void;
+  onClearCampaign?: () => void;
   onClose: () => void;
 }
 
@@ -158,9 +159,11 @@ function ContextMemoryModal({ campaignId, onClose }: { campaignId: string; onClo
   );
 }
 
-export function SettingsPanel({ size, onSizeChange, model, onModelChange, campaignId, authUser, onAuthUserUpdate, onLogout, onPublish, onClose }: Props) {
+export function SettingsPanel({ size, onSizeChange, model, onModelChange, campaignId, authUser, onAuthUserUpdate, onLogout, onPublish, onClearCampaign, onClose }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [contextMemoryOpen, setContextMemoryOpen] = useState(false);
+  const [clearConfirm, setClearConfirm] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -258,6 +261,38 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
               >
                 Share Campaign
               </button>
+            )}
+            {authUser?.isAdmin && onClearCampaign && (
+              !clearConfirm ? (
+                <button
+                  className="settings-account-btn settings-context-btn settings-danger-btn"
+                  onClick={() => setClearConfirm(true)}
+                >
+                  Clear Campaign
+                </button>
+              ) : (
+                <div className="settings-clear-confirm">
+                  <span className="settings-clear-warn">This will delete all messages and context memory. Are you sure?</span>
+                  <div className="settings-clear-actions">
+                    <button className="settings-account-btn" onClick={() => setClearConfirm(false)}>Cancel</button>
+                    <button
+                      className="settings-account-btn settings-danger-btn"
+                      disabled={clearing}
+                      onClick={async () => {
+                        setClearing(true);
+                        try {
+                          await clearCampaign(campaignId!);
+                          onClearCampaign();
+                          onClose();
+                        } catch { /* ignore */ }
+                        setClearing(false);
+                      }}
+                    >
+                      {clearing ? 'Clearing...' : 'Yes, Clear Everything'}
+                    </button>
+                  </div>
+                </div>
+              )
             )}
           </div>
         )}

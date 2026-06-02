@@ -32,9 +32,11 @@ public class GameStateResponse
     public List<MessageDto> Messages { get; set; } = [];
     public List<ProgressTrackDto> ActiveCombat { get; set; } = [];
     public ProgressTrackDto? ActiveJourney { get; set; }
+    public ProgressTrackDto? ActiveDelve { get; set; }
     public List<ProgressTrackDto> ActiveVows { get; set; } = [];
     public string? CurrentLocation { get; set; }
     public bool IncludeDelve { get; set; }
+    public int ExchangeCount { get; set; }
 }
 
 public class CharacterStateDto
@@ -79,6 +81,8 @@ public class ProgressTrackDto
     public string Name { get; set; } = string.Empty;
     public string Rank { get; set; } = string.Empty;
     public int Progress { get; set; }
+    public string? Theme { get; set; }
+    public string? Domain { get; set; }
 }
 
 public class CharacterAssetDto
@@ -131,6 +135,8 @@ public class CreateProgressTrackRequest
     public string Type { get; set; } = "vow";
     public string Name { get; set; } = string.Empty;
     public string Rank { get; set; } = "dangerous";
+    public string? Theme { get; set; }
+    public string? Domain { get; set; }
 }
 
 public class TickProgressRequest
@@ -149,6 +155,7 @@ public class StateDiffEvent
     public CharacterStateDto Character { get; set; } = new();
     public List<ProgressTrackDto> ActiveCombat { get; set; } = [];
     public ProgressTrackDto? ActiveJourney { get; set; }
+    public ProgressTrackDto? ActiveDelve { get; set; }
     public List<ProgressTrackDto> ActiveVows { get; set; } = [];
     public string? CurrentLocation { get; set; }
     public string? ProgressToast { get; set; }

@@ -7,6 +7,7 @@ public class ProgressEngine
 {
     private static readonly HashSet<string> CombatProgressMoves = ["strike", "clash"];
     private static readonly HashSet<string> JourneyProgressMoves = ["undertake_a_journey"];
+    private static readonly HashSet<string> DelveProgressMoves = ["delve_the_depths"];
     private static readonly HashSet<string> InitiativeMoves = [
         "enter_the_fray", "strike", "clash", "secure_an_advantage", "face_danger"
     ];
@@ -55,6 +56,20 @@ public class ProgressEngine
                 var filled = new string('█', boxes);
                 var empty = new string('░', 10 - boxes);
                 toast = $"🗺 Waypoint reached — {session.ActiveJourney.Name} [{filled}{empty}] {boxes}/10";
+            }
+        }
+
+        // Auto-mark delve site progress on Delve the Depths
+        if (DelveProgressMoves.Contains(moveId) && session.ActiveDelve != null)
+        {
+            if (block.MoveOutcome is "strong_hit" or "weak_hit")
+            {
+                var ticks = ProgressTrack.TicksPerHit(session.ActiveDelve.Rank);
+                session.ActiveDelve.Progress = Math.Min(40, session.ActiveDelve.Progress + ticks);
+                var boxes = session.ActiveDelve.Progress / 4;
+                var filled = new string('█', boxes);
+                var empty = new string('░', 10 - boxes);
+                toast = $"Site progress — {session.ActiveDelve.Name} [{filled}{empty}] {boxes}/10";
             }
         }
 

@@ -1,23 +1,257 @@
-[Undertake a Journey — wits (2)]
-
-Pay the Price: (84) A surprising development complicates your quest
-
-You make your decision fast. Leave the orc pinned — it'll work free eventually, but not before you have distance. You pocket the map, kick the coin into the undergrowth, and move east along the ridge toward Harrowfield.
+Thorn crosses his arms. A habit when he's thinking, you've noticed. Not defensive — calculating.
 
 
-The first hours go well enough. You follow the ravine east until it opens into a broad valley, then pick up what might be a game trail heading northeast. The ground is firm. The night is clear. You make good time.
+"Three months ago," he says. "A requisition came across my desk. Unusual — a request for access to the harbor authority's oldest records. Tide charts, mostly. Historical surveys of the coastline going back a century." He pauses. "Whoever filed it used a temporary factor's license. Legitimate paperwork, properly stamped. I approved it without thinking."
 
 
-Then, near dawn, the trail dies at a river crossing that shouldn't be there.
+He looks at the jaw mark on the nearest crate.
 
 
-The water is high and fast — snowmelt from further up the range, you'd guess, or rain from the past week catching up with itself. The crossing marked in your mental map, a ford Koshukei described once in passing, is submerged under two feet of brown churning water. The banks are soft. Crossing here would mean wet gear, lost footing, a real chance of being swept.
+"The license was issued to a surveying concern. Voss Orren Reclamation." He says the words like he's tasting something unpleasant. "I looked into them afterward — after the inspections started, when I was trying to find the thread. They're registered in the capital. Small outfit. Salvage and historical survey work, officially." A pause. "Their office address is a mail drop. No one has seen their principals."
 
 
-You work north along the bank looking for a better spot. An hour. Two. The river doesn't cooperate.
+Cassin makes a sound. Not quite a laugh. Almost.
 
 
-When you finally find a crossing — a fallen tree, old but solid enough — you're well off your intended line. You climb the far bank and try to reorient, but the hills here look wrong. The tree cover is different. You push on, trusting your sense of northeast, but the sun when it finally rises sits slightly wrong relative to where you expected it.
+You look at him.
 
 
-You're not lost. But you're not where you intended to be either. And somewhere behind you, an orc is working itself free from under a dead ash tree.
+"You know them," you say.
+
+
+"I know of them," he says carefully. The distinction matters to him. "They found the site before we did. Marked it. Took measurements." His jaw tightens. "They're the reason we had to move quickly."
+
+
+"Move quickly," you repeat. "Move the iron before Voss Orren Reclamation could."
+
+
+Cassin says nothing.
+
+
+Which is confirmation enough.
+
+Faust summarizes the information clearly in his head.
+
+The shape of it comes together clean.
+
+
+Murkbeard found ancient iron — black-ore, dense, centuries old — and sealed it in a tidal vault beneath Redwater harbor. Not just stored it. *Sealed* something with it. The iron isn't the treasure. The iron is the mechanism. Specific ingots, specific arrangement, at a specific site accessible only at dead low tide through a half-mile of subterranean channel.
+
+
+Three parties have been chasing this.
+
+
+Voss Orren Reclamation found the site first. Registered surveyors, capital money, false address. They spent weeks mapping it — the tide charts, the historical surveys, Thorn's harbor records. They marked the jawstone with their initials weeks ago. They knew what the iron was before anyone else in this warehouse did. And tonight, while Cassin's column was hitting the front and you were in the passage, they went through the channel, knocked Torren cold, and took four crates.
+
+
+They needed specific ingots. They knew which ones.
+
+
+Cassin's employer — still unnamed, still unknown — learned about the site after Voss Orren and moved fast. Forged Thorn's seal. Placed operatives in the harbor. Began moving the iron three nights a week off unmarked boats. Racing to get the full haul before V.O.R. could act.
+
+
+They were too slow by four crates.
+
+
+And you.
+
+
+You came in sideways and took the middle ground and now you're sitting on twenty-eight crates of a key that doesn't work anymore.
+
+
+The tide is still rising.
+
+Then here's what we do. I take half the ingots with me. Thorn keeps half. Neither of us have the entire key the VOS need. I sail out to find the last four crates. Thorn can handle this guy however he wants.
+
+Thorn listens. Nods once, slowly, the way he nods when he's already run the numbers and arrived at the same place.
+
+
+"Fourteen crates each," he says. "I keep mine secured in the governor's vault. You keep yours aboard the Dreadwake." He glances at Cassin. "Neither of us can be robbed of the whole key in a single move."
+
+
+"And if someone comes for yours," you say, "they still need mine."
+
+
+"Leverage," Thorn says. Not disapprovingly.
+
+
+Cassin is watching this exchange with that professional attentiveness. Still kneeling. Still unhurried. When your eyes find him he speaks without being asked.
+
+
+"You're assuming Voss Orren needs all thirty-two."
+
+
+The warehouse goes quiet.
+
+
+"They took four specific crates," he says. "Not four random ones. They knew the manifests. They knew the weight stamps." He looks at the remaining stack. "I don't know how many ingots open the seal. Neither do you."
+
+
+He lets that sit.
+
+
+It's the most he's volunteered. Which means he wants you thinking about it. Which means it serves him somehow.
+
+
+Reva appears at your shoulder, voice low. "Tide's got maybe forty minutes before that channel closes. If you want to know what's at the end of that passage before it seals—"
+
+
+She doesn't finish the sentence. She doesn't need to.
+
+True enough. I head in and search the rest of the passage.
+
+Reva catches your arm as you turn toward the passage door.
+
+
+"Forty minutes," she says. Flat. Factual. Not a warning — a parameter. "Channel closes and you're sealed in until next low tide. Six hours minimum."
+
+
+"I know."
+
+
+"Torren's got a head wound."
+
+
+"He stays." You look at your big man. He doesn't argue, which tells you the wound is worse than he's letting on. "Kael. Doss. With me."
+
+
+Thorn says nothing. Cassin says nothing.
+
+
+You take the maintained lantern from the hook at the top of the staircase and descend.
+
+
+The stone steps are the same as before — ancient, sure-footed, the craftsmanship of people who built things to last. The salt smell thickens as you go down. Your lantern throws orange light across the vaulted ceiling of the chamber, the iron mooring rings, the dark water moving through the inlet with slow, purposeful weight.
+
+
+The tide has risen maybe eight inches since you were last here. The jawmark on the bedrock is half-submerged now, V.O.R.'s initials just breaking the surface.
+
+
+The channel runs south. Toward open water. Toward whatever Murkbeard sealed.
+
+
+The boat the Shadow Governor's men used to move crates is still moored to one of the iron rings — small, flat-bottomed, designed for exactly this passage.
+
+
+Kael holds the lantern while you untie it.
+
+
+If you want what's at the end of that channel, you'll need to move now.
+
+
+You could try to navigate the tidal passage — Face Danger +wits, reading the current and the ceiling clearance as the tide climbs, or +edge if you push hard for speed.
+
+Miss (Match!)
+[6 + 2 = 8] vs [8, 8]
+[Face Danger — edge (2)]
+
+Pay the Price: (23) Your action has an unintended effect
+
+The first quarter mile is fast. Too fast.
+
+
+You read the current wrong — what felt like a navigable flow is a channeled tide surge, water funneling through ancient stone with more force than you anticipated. The flat-bottomed boat catches it and accelerates and suddenly you're not navigating, you're *riding*, the ceiling dropping toward you in the lantern light, Kael hauling the light down against the gunwale as the clearance shrinks to inches.
+
+
+Doss shouts something. You can't hear it over the water.
+
+
+The channel bends hard left and you drag the oar to compensate and the boat scrapes stone and *spins* — one full rotation in the dark — and then the current spits you out into open space.
+
+
+A cave. Large. The lantern light doesn't reach the far wall.
+
+
+You're here.
+
+
+But the boat hit something in the spin. A crack along the port side, low, near the waterline. Thin at first. Then less thin. Water is threading in — cold, black, unhurried.
+
+
+Kael is already bailing with his hands. Doss has his knife out looking for something to plug it with.
+
+
+You have minutes before the boat becomes a liability. Maybe less.
+
+
+And somewhere in this cave, in the darkness beyond your lantern's reach, something is moving.
+
+
+Not water. Not stone settling.
+
+
+Something else.
+
+While they try to save the boat, Faust stands still and watches the water. He slowly draws his blade.
+
+You stand at the bow and let your eyes adjust past the lantern's immediate circle.
+
+
+The cave is enormous. The ceiling vaults thirty feet overhead at least, natural stone worn smooth by centuries of tidal breath. Iron rings here too — older than the ones in the chamber below the warehouse, crusted with salt and age, set into the walls at intervals. Murkbeard knew this place. Worked it. Made it useful.
+
+
+The water is black and still except where your boat disturbed it. The disturbance is settling.
+
+
+There.
+
+
+A shape at the far edge of the lantern light. Low in the water. A second boat — smaller than yours, flat-bottomed, same design. Moored to one of the ancient rings.
+
+
+Empty.
+
+
+Someone is already here.
+
+
+You track the cave walls with your eyes. A narrow ledge runs along the eastern wall above the waterline, wide enough to walk single-file. It leads toward a dark mass at the cave's far end — a structure of some kind, or a formation. Hard to tell from here. The lantern doesn't reach it.
+
+
+Then a sound. Stone on stone. Deliberate. From the direction of the ledge.
+
+
+A voice, flat and unhurried, carrying easily across the water.
+
+
+"Captain Faust." A pause. "We wondered when you'd arrive."
+
+
+Not threatening. Almost conversational.
+
+
+Whoever it is, they knew your name before you got here.
+
+"You know me, but I don't know you. Let's parlay." I say slowly.
+
+A long pause. The sound of water threading into your boat. Kael's hands working steadily behind you.
+
+
+Then footsteps on the ledge. Measured. One person, by the sound — though that means nothing in a cave this size.
+
+
+A figure steps into the edge of your lantern light.
+
+
+Woman. Older than you by perhaps ten years, lean in the way of people who move constantly and eat when they can. Salt-bleached hair pulled back tight. She's dressed for work — no armor, no weapons visible, though that too means nothing. In her left hand she carries a lantern of her own, shuttered down to almost nothing. In her right, a rolled document.
+
+
+She stops at the ledge's edge, six feet above the waterline. Looks down at you with the expression of someone doing a calculation.
+
+
+"Maren Voss," she says. "Senior principal, Voss Orren Reclamation." A slight incline of her head. Not a bow. An acknowledgment. "You held the warehouse longer than Cassin's people expected. That was useful to us."
+
+
+She says it simply. No flattery in it.
+
+
+Her eyes go to your sword. Then back to your face.
+
+
+"I have the four crates," she says. "You have twenty-eight, split with Thorn." Another pause. "Neither of us has enough to open it alone."
+
+
+She holds up the rolled document.
+
+
+"But I have something you don't."
