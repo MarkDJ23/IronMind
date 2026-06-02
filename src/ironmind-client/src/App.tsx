@@ -844,24 +844,32 @@ export default function App() {
                 onSubmitOnly={(submission) => handleRollSubmitOnly(pendingMove, submission)}
                 onBurnMomentum={() => handleMomentumChange(character.momentumReset)}
                 onMomentumAdd={(delta) => {
-                  const newMom = Math.min(character.momentumMax, character.momentum + delta);
-                  setCharacter(prev => ({ ...prev, momentum: newMom }));
-                  if (campaignId) patchCharacter(campaignId, { momentum: newMom });
+                  setCharacter(prev => {
+                    const newMom = Math.min(prev.momentumMax, prev.momentum + delta);
+                    if (campaignId) patchCharacter(campaignId, { momentum: newMom });
+                    return { ...prev, momentum: newMom };
+                  });
                 }}
                 onSupplyAdd={(delta) => {
-                  const newSupply = Math.max(0, Math.min(5, character.supply + delta));
-                  setCharacter(prev => ({ ...prev, supply: newSupply }));
-                  if (campaignId) patchCharacter(campaignId, { supply: newSupply });
+                  setCharacter(prev => {
+                    const newSupply = Math.max(0, Math.min(5, prev.supply + delta));
+                    if (campaignId) patchCharacter(campaignId, { supply: newSupply });
+                    return { ...prev, supply: newSupply };
+                  });
                 }}
                 onHealthAdd={(delta) => {
-                  const newHealth = Math.max(0, Math.min(5, character.health + delta));
-                  setCharacter(prev => ({ ...prev, health: newHealth }));
-                  if (campaignId) patchCharacter(campaignId, { health: newHealth });
+                  setCharacter(prev => {
+                    const newHealth = Math.max(0, Math.min(5, prev.health + delta));
+                    if (campaignId) patchCharacter(campaignId, { health: newHealth });
+                    return { ...prev, health: newHealth };
+                  });
                 }}
                 onSpiritAdd={(delta) => {
-                  const newSpirit = Math.max(0, Math.min(5, character.spirit + delta));
-                  setCharacter(prev => ({ ...prev, spirit: newSpirit }));
-                  if (campaignId) patchCharacter(campaignId, { spirit: newSpirit });
+                  setCharacter(prev => {
+                    const newSpirit = Math.max(0, Math.min(5, prev.spirit + delta));
+                    if (campaignId) patchCharacter(campaignId, { spirit: newSpirit });
+                    return { ...prev, spirit: newSpirit };
+                  });
                 }}
                 onOpenCombat={() => setCombatOpen(true)}
                 onFollowUp={(moveId, moveName, stat, _statValue) => {
@@ -1088,14 +1096,18 @@ export default function App() {
           momentum={character.momentum}
           momentumMax={character.momentumMax}
           onMomentumAdd={(delta) => {
-            const newMom = Math.min(character.momentumMax, character.momentum + delta);
-            setCharacter(prev => ({ ...prev, momentum: newMom }));
-            if (campaignId) patchCharacter(campaignId, { momentum: newMom });
+            setCharacter(prev => {
+              const newMom = Math.min(prev.momentumMax, prev.momentum + delta);
+              if (campaignId) patchCharacter(campaignId, { momentum: newMom });
+              return { ...prev, momentum: newMom };
+            });
           }}
           onSupplyAdd={(delta) => {
-            const newSupply = Math.max(0, Math.min(5, character.supply + delta));
-            setCharacter(prev => ({ ...prev, supply: newSupply }));
-            if (campaignId) patchCharacter(campaignId, { supply: newSupply });
+            setCharacter(prev => {
+              const newSupply = Math.max(0, Math.min(5, prev.supply + delta));
+              if (campaignId) patchCharacter(campaignId, { supply: newSupply });
+              return { ...prev, supply: newSupply };
+            });
           }}
           onMarkProgress={async () => {
             if (!activeJourney?.id || !campaignId) return;

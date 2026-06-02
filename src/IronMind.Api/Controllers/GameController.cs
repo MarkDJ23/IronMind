@@ -486,6 +486,7 @@ public class GameController(
 
         await repo.DeleteNewestMessagesAsync(campaignId, req.DeleteCount);
         await exchangeGuard.RecordEditAsync(userId, User.GetTier(), User.IsAdmin());
+        FireJournalUpdate(campaignId);
         return Ok();
     }
 
