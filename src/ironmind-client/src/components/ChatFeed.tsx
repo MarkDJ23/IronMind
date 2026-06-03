@@ -22,6 +22,7 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onR
   const [editText, setEditText] = useState('');
   const [editWidth, setEditWidth] = useState<number | null>(null);
   const [confirmPending, setConfirmPending] = useState(false);
+  const [rerollPending, setRerollPending] = useState<{ index: number; rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean } } | null>(null);
   const editRef = useRef<HTMLTextAreaElement>(null);
   const bubbleRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
@@ -124,7 +125,7 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onR
                       className="bubble-action-btn"
                       onClick={() => {
                         if (msg.rollResult && onRerollMessage) {
-                          onRerollMessage(i, msg.rollResult);
+                          setRerollPending({ index: i, rollResult: msg.rollResult });
                         } else {
                           startEdit(i, msg.content);
                         }
@@ -171,6 +172,24 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onR
             <div className="edit-confirm__actions">
               <button className="edit-confirm__cancel" onClick={cancelEdit}>Cancel</button>
               <button className="edit-confirm__proceed" onClick={confirmSubmit}>Confirm</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {rerollPending && (
+        <div className="edit-confirm-overlay" onClick={() => setRerollPending(null)}>
+          <div className="edit-confirm-modal" onClick={e => e.stopPropagation()}>
+            <div className="edit-confirm__title">Re-Roll</div>
+            <p className="edit-confirm__text">
+              All messages after this roll will be cleared and the move will be re-rolled. This cannot be undone.
+            </p>
+            <div className="edit-confirm__actions">
+              <button className="edit-confirm__cancel" onClick={() => setRerollPending(null)}>Cancel</button>
+              <button className="edit-confirm__proceed" onClick={() => {
+                onRerollMessage!(rerollPending.index, rerollPending.rollResult);
+                setRerollPending(null);
+              }}>Re-Roll</button>
             </div>
           </div>
         </div>

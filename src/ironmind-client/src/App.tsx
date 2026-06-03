@@ -731,24 +731,6 @@ export default function App() {
     submission: RollSubmission
   ) => {
     if (!campaignId) return;
-    if (priorMove) {
-      const prior = priorMove;
-      setPriorMove(null);
-      const priorInit = prior.init;
-      const score = priorInit.actionDie + prior.move.statValue + priorInit.adds;
-      const b0 = score > priorInit.challenge1;
-      const b1 = score > priorInit.challenge2;
-      const outcome = (b0 && b1 ? 'strong_hit' : !b0 && !b1 ? 'miss' : 'weak_hit') as 'strong_hit' | 'weak_hit' | 'miss';
-      const priorResult = {
-        actionDie: priorInit.actionDie,
-        challengeDice: [priorInit.challenge1, priorInit.challenge2] as [number, number],
-        statValue: prior.move.statValue,
-        bonus: priorInit.adds,
-        outcome,
-        isMatch: priorInit.challenge1 === priorInit.challenge2,
-      };
-      handleRollSubmitOnly(prior.move, { result: priorResult, commentary: '', notes: submission.notes.filter(n => n.startsWith('Chose:')) });
-    }
     setPendingMove(null); setRollInit(null);
     setWaiting(true);
 
@@ -1177,9 +1159,6 @@ export default function App() {
                     shadow: character.shadow, wits: character.wits,
                     health: character.health, spirit: character.spirit, supply: character.supply,
                   };
-                  if (pendingMove && rollInit) {
-                    setPriorMove({ move: pendingMove, init: rollInit });
-                  }
                   setPendingMove({
                     moveId, moveName,
                     trigger: '',
@@ -1190,14 +1169,8 @@ export default function App() {
                   setRollInit(null);
                 }}
                 onDismiss={() => {
-                  if (priorMove) {
-                    setPendingMove(priorMove.move);
-                    setRollInit(priorMove.init);
-                    setPriorMove(null);
-                  } else {
-                    setPendingMove(null);
-                    setRollInit(null);
-                  }
+                  setPendingMove(null);
+                  setRollInit(null);
                 }}
               />
             ) : undefined}
@@ -1207,7 +1180,13 @@ export default function App() {
             disabled={paletteDisabled}
             includeDelve={includeDelve}
             onRollMove={handlePaletteRollMove}
-            onNarrateMove={handlePlayerMessage}
+            onNarrateMove={(moveName) => {
+              if (moveName === 'Discover a Site') {
+                handlePlayerMessage(`${character.name} discovers a site.`);
+              } else {
+                handlePlayerMessage(moveName);
+              }
+            }}
             onProgressMove={(move) => {
               if (move.id === 'end_the_fight' && activeCombat.length > 0) {
                 const foe = activeCombat[0];
