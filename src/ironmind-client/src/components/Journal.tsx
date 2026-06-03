@@ -882,6 +882,126 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
                                 </div>
                               </div>
                             )}
+                            {a.name === 'Lightbearer' && (
+                              <div className="journal-essence-track">
+                                <div className="journal-essence-header">
+                                  <span className="journal-essence-label">Light</span>
+                                  <div className="journal-essence-controls">
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) - 1)}
+                                      disabled={(a.essence ?? 0) <= 0}
+                                    >-</button>
+                                    <span className="journal-essence-value">{a.essence ?? 0}</span>
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) + 1)}
+                                      disabled={(a.essence ?? 0) >= 6}
+                                    >+</button>
+                                    <span className="journal-essence-max">/ 6</span>
+                                  </div>
+                                </div>
+                                <div className="journal-essence-boxes">
+                                  {Array.from({ length: 6 }, (_, i) => (
+                                    <div
+                                      key={i}
+                                      className={`journal-essence-box${i < (a.essence ?? 0) ? ' filled' : ''}`}
+                                      onClick={() => handleEssenceChange(a.name, i < (a.essence ?? 0) ? i : i + 1)}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {a.name === 'Commander' && (
+                              <div className="journal-essence-track">
+                                <div className="journal-essence-header">
+                                  <span className="journal-essence-label">Strength</span>
+                                  <div className="journal-essence-controls">
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) - 1)}
+                                      disabled={(a.essence ?? 0) <= 0}
+                                    >-</button>
+                                    <span className="journal-essence-value">{a.essence ?? 0}</span>
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) + 1)}
+                                      disabled={(a.essence ?? 0) >= 4}
+                                    >+</button>
+                                    <span className="journal-essence-max">/ 4</span>
+                                  </div>
+                                </div>
+                                <div className="journal-essence-boxes">
+                                  {Array.from({ length: 4 }, (_, i) => (
+                                    <div
+                                      key={i}
+                                      className={`journal-essence-box${i < (a.essence ?? 0) ? ' filled' : ''}`}
+                                      onClick={() => handleEssenceChange(a.name, i < (a.essence ?? 0) ? i : i + 1)}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {a.name === 'Awakening' && (
+                              <div className="journal-essence-track">
+                                <div className="journal-essence-header">
+                                  <span className="journal-essence-label">Simulacrum</span>
+                                  <div className="journal-essence-controls">
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) - 1)}
+                                      disabled={(a.essence ?? 0) <= 0}
+                                    >-</button>
+                                    <span className="journal-essence-value">{a.essence ?? 0}</span>
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) + 1)}
+                                      disabled={(a.essence ?? 0) >= 6}
+                                    >+</button>
+                                    <span className="journal-essence-max">/ 6</span>
+                                  </div>
+                                </div>
+                                <div className="journal-essence-boxes">
+                                  {Array.from({ length: 6 }, (_, i) => (
+                                    <div
+                                      key={i}
+                                      className={`journal-essence-box${i < (a.essence ?? 0) ? ' filled' : ''}`}
+                                      onClick={() => handleEssenceChange(a.name, i < (a.essence ?? 0) ? i : i + 1)}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {a.name === 'Fortune Hunter' && (
+                              <div className="journal-essence-track">
+                                <div className="journal-essence-header">
+                                  <span className="journal-essence-label">Wealth</span>
+                                  <div className="journal-essence-controls">
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) - 1)}
+                                      disabled={(a.essence ?? 0) <= 0}
+                                    >-</button>
+                                    <span className="journal-essence-value">{a.essence ?? 0}</span>
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) + 1)}
+                                      disabled={(a.essence ?? 0) >= 5}
+                                    >+</button>
+                                    <span className="journal-essence-max">/ 5</span>
+                                  </div>
+                                </div>
+                                <div className="journal-essence-boxes">
+                                  {Array.from({ length: 5 }, (_, i) => (
+                                    <div
+                                      key={i}
+                                      className={`journal-essence-box${i < (a.essence ?? 0) ? ' filled' : ''}`}
+                                      onClick={() => handleEssenceChange(a.name, i < (a.essence ?? 0) ? i : i + 1)}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                             <button
                               className="journal-asset-row-toggle remove"
                               onClick={() => handleRemoveAsset(a.name)}
