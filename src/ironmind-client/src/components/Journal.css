@@ -19,15 +19,27 @@
 /* ── Header with tabs ──────────────────────────────────────── */
 .journal-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
   padding: 0 16px;
 }
 
+.journal-tabs-rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
 .journal-tabs {
   display: flex;
   gap: 0;
+}
+
+.journal-tabs--delve {
+  border-top: 1px solid var(--border);
+  justify-content: center;
 }
 
 .journal-tab {
@@ -54,6 +66,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  padding-top: 10px;
 }
 
 .journal-close {
@@ -953,5 +966,240 @@
   padding: 1px 6px;
   margin-top: 3px;
   white-space: nowrap;
+}
+
+/* ── Threat advance result ─────────────────────────────────── */
+.threat-advance-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: var(--text-xs);
+}
+
+.threat-advance-roll {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.threat-advance-desc {
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.threat-advance-achieved {
+  color: var(--red);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── Essence track (Invoke asset) ──────────────────────────── */
+.journal-essence-track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--accent-dim);
+  border-radius: 6px;
+}
+
+.journal-essence-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.journal-essence-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.journal-essence-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.journal-essence-value {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 16px;
+  text-align: center;
+}
+
+.journal-essence-max {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.journal-essence-boxes {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.journal-essence-box {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--accent-dim);
+  border-radius: 4px;
+  background: var(--accent-bg);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.journal-essence-box:hover {
+  transform: scale(1.1);
+}
+
+.journal-essence-box.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.journal-essence-roll-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.journal-essence-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-dim);
+  border-radius: 4px;
+  font-size: var(--text-xs);
+}
+
+.journal-essence-result-die {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.journal-essence-result-info {
+  color: var(--text);
+}
+
+/* ── Site creation form ──────────────────────────────────── */
+.site-create-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.site-create-form .journal-input {
+  width: 100%;
+  text-align: center;
+}
+
+.site-create-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.site-create-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.site-create-select {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-raise);
+  color: var(--accent);
+  text-transform: capitalize;
+  cursor: pointer;
+  outline: none;
+  min-width: 180px;
+  text-align: center;
+}
+
+.site-create-select:focus {
+  border-color: var(--accent-dim);
+}
+
+.site-create-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.site-create-pill {
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-raise);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-transform: capitalize;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.site-create-pill:hover {
+  color: var(--text);
+  border-color: var(--accent-dim);
+}
+
+.site-create-pill.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.site-create-begin {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 8px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.site-create-begin:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.site-create-begin:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 

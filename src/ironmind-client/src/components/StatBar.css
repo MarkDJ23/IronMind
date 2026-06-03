@@ -90,6 +90,11 @@
 .statbar-btn:hover { color: var(--text); border-color: var(--accent-dim); }
 
 /* ── Token chip ─────────────────────────────────────────────── */
+.statbar-fail-ready {
+  color: var(--accent) !important;
+  border-color: var(--accent-dim) !important;
+}
+
 .statbar-token-chip {
   font-family: inherit;
   font-size: var(--text-xs);

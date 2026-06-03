@@ -3,11 +3,20 @@ import { createPortal } from 'react-dom';
 import {
   fetchJournal, patchJournal,
   createProgressTrack, tickProgress, completeProgress, setProgress, deleteProgressTrack,
+  createThreat, advanceThreat, resolveThreat, takeHiatus,
   type JournalData, type JournalTrack, type CharacterAsset, type BondEntry, type CompletedVow,
 } from '../services/api';
+import type { Threat, AdvanceThreatResult } from '../types/game';
 import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
 import './Journal.css';
 import './DiceOverlay.css';
+
+interface SiteSuggestion {
+  name: string;
+  theme: string;
+  domain: string;
+  rank: string;
+}
 
 interface Props {
   campaignId: string;
@@ -15,9 +24,22 @@ interface Props {
   onPin: (track: JournalTrack) => void;
   onUnpin: (trackId: string) => void;
   onClose: () => void;
+  includeDelve?: boolean;
+  onSiteCreated?: (track: JournalTrack & { theme?: string; domain?: string }) => void;
+  onSiteRemoved?: () => void;
+  onSiteUpdated?: (progress: number, rank?: string) => void;
+  siteSuggestion?: SiteSuggestion | null;
 }
 
-type Tab = 'character' | 'assets' | 'vows' | 'journeys' | 'bonds';
+type Tab = 'character' | 'assets' | 'vows' | 'journeys' | 'bonds' | 'sites' | 'threats';
+
+const DELVE_THEMES = ['ancient', 'corrupted', 'fortified', 'hallowed', 'haunted', 'infested', 'ravaged', 'wild'] as const;
+const DELVE_DOMAINS = ['barrow', 'cavern', 'frozen cavern', 'icereach', 'mine', 'pass', 'ruin', 'sea cave', 'shadowfen', 'stronghold', 'tanglewood', 'underkeep'] as const;
+const THREAT_CATEGORIES = [
+  'Burgeoning Conflict', 'Cursed Site', 'Environmental Calamity',
+  'Malignant Plague', 'Rampaging Creature', 'Ravaging Horde',
+  'Scheming Leader', 'Power-Hungry Mystic', 'Zealous Cult',
+] as const;
 
 const RANKS = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'] as const;
 
@@ -297,8 +319,8 @@ function TrackCard({
   );
 }
 
-export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Props) {
-  const [tab, setTab] = useState<Tab>('character');
+export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includeDelve, onSiteCreated, onSiteRemoved, onSiteUpdated, siteSuggestion }: Props) {
+  const [tab, setTab] = useState<Tab>(siteSuggestion ? 'sites' : 'character');
   const [data, setData] = useState<JournalData | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
@@ -343,6 +365,24 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   const [newRank, setNewRank] = useState('dangerous');
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // Site creation state
+  const [showSiteCreate, setShowSiteCreate] = useState(false);
+  const [siteName, setSiteName] = useState('');
+  const [siteTheme, setSiteTheme] = useState<string>(DELVE_THEMES[0]);
+  const [siteDomain, setSiteDomain] = useState<string>(DELVE_DOMAINS[0]);
+  const [siteRank, setSiteRank] = useState('dangerous');
+
+  // Threats state
+  const [threats, setThreats] = useState<Threat[]>([]);
+  const [showThreatCreate, setShowThreatCreate] = useState(false);
+  const [threatName, setThreatName] = useState('');
+  const [threatCategory, setThreatCategory] = useState<string>(THREAT_CATEGORIES[0]);
+  const [advanceResults, setAdvanceResults] = useState<Record<string, AdvanceThreatResult>>({});
+  const [hiatusConfirm, setHiatusConfirm] = useState(false);
+
+  // Essence roll state
+  const [essenceRoll, setEssenceRoll] = useState<{ actionDie: number; wits: number } | null>(null);
+
   const xpAvailable = xpEarned - xpSpent;
 
   useEffect(() => {
@@ -358,6 +398,17 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
       setCompletedVows(d.completedVows ?? []);
     }).catch(() => {});
   }, [campaignId]);
+
+  useEffect(() => {
+    if (siteSuggestion) {
+      setTab('sites');
+      setShowSiteCreate(true);
+      setSiteName(siteSuggestion.name);
+      setSiteTheme(siteSuggestion.theme);
+      setSiteDomain(siteSuggestion.domain);
+      setSiteRank(siteSuggestion.rank);
+    }
+  }, [siteSuggestion]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -394,7 +445,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
   };
 
   const handleAddAsset = (name: string) => {
-    const newAsset: CharacterAsset = { name, abilities: [true, false, false] };
+    const newAsset: CharacterAsset = { name, abilities: [true, false, false], essence: 0 };
     const next = [...assets, newAsset];
     setAssets(next);
     if (xpAvailable >= NEW_ASSET_COST) {
@@ -437,6 +488,15 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     }
   };
 
+  const handleEssenceChange = (assetName: string, newEssence: number) => {
+    const clamped = Math.max(0, Math.min(6, newEssence));
+    const nextAssets = assets.map(a =>
+      a.name === assetName ? { ...a, essence: clamped } : a
+    );
+    setAssets(nextAssets);
+    patchJournal(campaignId, { assets: nextAssets });
+  };
+
   const handleAddBond = () => {
     const name = newBondName.trim();
     if (!name || bonds.some(b => b.name.toLowerCase() === name.toLowerCase())) return;
@@ -471,7 +531,57 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
     setShowCreate(false);
   };
 
+  const handleCreateSite = async () => {
+    if (!siteName.trim()) return;
+    const track = await createProgressTrack(campaignId, {
+      type: 'delve',
+      name: siteName.trim(),
+      rank: siteRank,
+      theme: siteTheme,
+      domain: siteDomain,
+    });
+    setData(prev => prev ? { ...prev, progressTracks: [...prev.progressTracks, track] } : prev);
+    onSiteCreated?.({ ...track, theme: siteTheme, domain: siteDomain });
+    setSiteName('');
+    setShowSiteCreate(false);
+  };
+
+  const handleAddThreat = async () => {
+    if (!threatName.trim()) return;
+    const t = await createThreat(campaignId, threatName.trim(), threatCategory);
+    setThreats(prev => [...prev, t]);
+    setThreatName('');
+    setShowThreatCreate(false);
+  };
+
+  const handleAdvanceThreat = async (threatId: string) => {
+    const result = await advanceThreat(campaignId, threatId);
+    setAdvanceResults(prev => ({ ...prev, [threatId]: result }));
+    setThreats(prev => prev.map(t => t.id === threatId ? { ...t, menace: result.menace } : t));
+  };
+
+  const handleResolveThreat = async (threatId: string) => {
+    await resolveThreat(campaignId, threatId);
+    setThreats(prev => prev.filter(t => t.id !== threatId));
+    setAdvanceResults(prev => {
+      const next = { ...prev };
+      delete next[threatId];
+      return next;
+    });
+  };
+
+  const handleHiatus = async () => {
+    const result = await takeHiatus(campaignId);
+    for (const tid of result.activeThreats) {
+      const res = await advanceThreat(campaignId, tid);
+      setAdvanceResults(prev => ({ ...prev, [tid]: res }));
+      setThreats(prev => prev.map(t => t.id === tid ? { ...t, menace: res.menace } : t));
+    }
+    setHiatusConfirm(false);
+  };
+
   const handleTrackUpdate = (id: string, progress: number, rank?: string) => {
+    const updated = data?.progressTracks.find(t => t.id === id);
     setData(prev => {
       if (!prev) return prev;
       return {
@@ -481,9 +591,11 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
         ),
       };
     });
+    if (updated?.type === 'delve') onSiteUpdated?.(progress, rank);
   };
 
   const handleTrackRemove = (id: string) => {
+    const removed = data?.progressTracks.find(t => t.id === id);
     setData(prev => {
       if (!prev) return prev;
       return {
@@ -491,19 +603,27 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
         progressTracks: prev.progressTracks.filter(t => t.id !== id),
       };
     });
+    if (removed?.type === 'delve') onSiteRemoved?.();
   };
 
   const vowTracks = data?.progressTracks.filter(t => t.type === 'vow' || t.type === 'combat') ?? [];
   const journeyTracks = data?.progressTracks.filter(t => t.type === 'journey') ?? [];
   const bondCount = bonds.filter(b => b.bonded).length;
 
-  const TABS: { id: Tab; label: string }[] = [
+  const CORE_TABS: { id: Tab; label: string }[] = [
     { id: 'character', label: 'Character' },
     { id: 'assets', label: 'Assets' },
     { id: 'vows', label: 'Vows' },
     { id: 'journeys', label: 'Journeys' },
     { id: 'bonds', label: 'Bonds' },
   ];
+
+  const DELVE_TABS: { id: Tab; label: string }[] = [
+    { id: 'sites', label: 'Sites' },
+    { id: 'threats', label: 'Threats' },
+  ];
+
+  const delveTracks = data?.progressTracks.filter(t => t.type === 'delve') ?? [];
 
   return (<>
     <div
@@ -512,16 +632,31 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
       style={pos ? { position: 'fixed', left: pos.x, top: pos.y, transform: 'none' } : undefined}
     >
         <div className="journal-header" onMouseDown={handleDragStart} style={{ cursor: 'grab' }}>
-          <div className="journal-tabs">
-            {TABS.map(t => (
-              <button
-                key={t.id}
-                className={`journal-tab${tab === t.id ? ' active' : ''}`}
-                onClick={() => setTab(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
+          <div className="journal-tabs-rows">
+            <div className="journal-tabs">
+              {CORE_TABS.map(t => (
+                <button
+                  key={t.id}
+                  className={`journal-tab${tab === t.id ? ' active' : ''}`}
+                  onClick={() => setTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {includeDelve && (
+              <div className="journal-tabs journal-tabs--delve">
+                {DELVE_TABS.map(t => (
+                  <button
+                    key={t.id}
+                    className={`journal-tab${tab === t.id ? ' active' : ''}`}
+                    onClick={() => setTab(t.id)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="journal-header-actions">
             <button className="journal-close" onClick={onClose} aria-label="Close journal">✕</button>
@@ -689,6 +824,64 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                                 );
                               })}
                             </ol>
+                            {a.name === 'Invoke' && (
+                              <div className="journal-essence-track">
+                                <div className="journal-essence-header">
+                                  <span className="journal-essence-label">Essence</span>
+                                  <div className="journal-essence-controls">
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) - 1)}
+                                      disabled={(a.essence ?? 0) <= 0}
+                                    >-</button>
+                                    <span className="journal-essence-value">{a.essence ?? 0}</span>
+                                    <button
+                                      className="journal-xp-btn"
+                                      onClick={() => handleEssenceChange(a.name, (a.essence ?? 0) + 1)}
+                                      disabled={(a.essence ?? 0) >= 6}
+                                    >+</button>
+                                    <span className="journal-essence-max">/ 6</span>
+                                  </div>
+                                </div>
+                                <div className="journal-essence-boxes">
+                                  {Array.from({ length: 6 }, (_, i) => (
+                                    <div
+                                      key={i}
+                                      className={`journal-essence-box${i < (a.essence ?? 0) ? ' filled' : ''}`}
+                                      onClick={() => handleEssenceChange(a.name, i < (a.essence ?? 0) ? i : i + 1)}
+                                    />
+                                  ))}
+                                </div>
+                                <div className="journal-essence-roll-section">
+                                  <button
+                                    className="journal-track-btn mark"
+                                    onClick={() => {
+                                      const actionDie = Math.ceil(Math.random() * 6);
+                                      setEssenceRoll({ actionDie, wits: 0 });
+                                    }}
+                                  >
+                                    Roll Essence (+wits)
+                                  </button>
+                                  {essenceRoll && (
+                                    <div className="journal-essence-result">
+                                      <span className="journal-essence-result-die">Action die: {essenceRoll.actionDie}</span>
+                                      <span className="journal-essence-result-info">
+                                        +{essenceRoll.actionDie} essence (max 6)
+                                      </span>
+                                      <button
+                                        className="journal-track-btn complete"
+                                        onClick={() => {
+                                          handleEssenceChange(a.name, Math.min(6, (a.essence ?? 0) + essenceRoll.actionDie));
+                                          setEssenceRoll(null);
+                                        }}
+                                      >
+                                        Apply
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
                             <button
                               className="journal-asset-row-toggle remove"
                               onClick={() => handleRemoveAsset(a.name)}
@@ -822,7 +1015,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 </div>
               )}
             </div>
-          ) : (
+          ) : tab === 'bonds' ? (
             <div className="journal-section">
               <div className="journal-progress-header">
                 <label className="journal-field-label">
@@ -872,7 +1065,166 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 </div>
               )}
             </div>
-          )}
+          ) : tab === 'sites' ? (
+            <div className="journal-section">
+              <div className="journal-progress-header">
+                <label className="journal-field-label">Delve Sites</label>
+                <button
+                  className="journal-add-btn"
+                  onClick={() => setShowSiteCreate(s => !s)}
+                >
+                  {showSiteCreate ? 'Cancel' : 'Discover a Site'}
+                </button>
+              </div>
+
+              {showSiteCreate && (
+                <div className="site-create-form">
+                  <input
+                    className="journal-input"
+                    value={siteName}
+                    onChange={e => setSiteName(e.target.value)}
+                    placeholder="Site name..."
+                    onKeyDown={e => e.key === 'Enter' && handleCreateSite()}
+                    autoFocus
+                  />
+                  <div className="site-create-section">
+                    <label className="site-create-label">Theme</label>
+                    <select className="site-create-select" value={siteTheme} onChange={e => setSiteTheme(e.target.value)}>
+                      {DELVE_THEMES.map(t => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </div>
+                  <div className="site-create-section">
+                    <label className="site-create-label">Domain</label>
+                    <select className="site-create-select" value={siteDomain} onChange={e => setSiteDomain(e.target.value)}>
+                      {DELVE_DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </div>
+                  <div className="site-create-section">
+                    <label className="site-create-label">Rank</label>
+                    <select className="site-create-select" value={siteRank} onChange={e => setSiteRank(e.target.value)}>
+                      {RANKS.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </div>
+                  <button className="site-create-begin" onClick={handleCreateSite} disabled={!siteName.trim()}>
+                    Begin Delve
+                  </button>
+                </div>
+              )}
+
+              {delveTracks.length === 0 && !showSiteCreate ? (
+                <p className="journal-empty">No active sites. Discover a site to begin delving.</p>
+              ) : (
+                <div className="journal-track-list">
+                  {delveTracks.map(t => (
+                    <TrackCard
+                      key={t.id}
+                      track={t}
+                      campaignId={campaignId}
+                      isPinned={pinnedIds.includes(t.id)}
+                      onUpdate={handleTrackUpdate}
+                      onRemove={handleTrackRemove}
+                      onTogglePin={(track) => {
+                        if (pinnedIds.includes(track.id)) {
+                          onUnpin(track.id);
+                        } else {
+                          onPin(track);
+                        }
+                      }}
+                      onXpGain={() => {}}
+                      onVowCompleted={() => {}}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : tab === 'threats' ? (
+            <div className="journal-section">
+              <div className="journal-progress-header">
+                <label className="journal-field-label">Threats</label>
+                <div className="journal-progress-header-actions">
+                  <button
+                    className="journal-add-btn"
+                    onClick={() => setHiatusConfirm(true)}
+                  >
+                    Take a Hiatus
+                  </button>
+                  <button
+                    className="journal-add-btn"
+                    onClick={() => setShowThreatCreate(s => !s)}
+                  >
+                    {showThreatCreate ? 'Cancel' : '+ Add Threat'}
+                  </button>
+                </div>
+              </div>
+
+              {showThreatCreate && (
+                <div className="journal-create-form">
+                  <div className="journal-create-row">
+                    <input
+                      className="journal-input"
+                      value={threatName}
+                      onChange={e => setThreatName(e.target.value)}
+                      placeholder="Threat name..."
+                      onKeyDown={e => e.key === 'Enter' && handleAddThreat()}
+                    />
+                  </div>
+                  <div className="journal-create-row">
+                    <select className="journal-select" value={threatCategory} onChange={e => setThreatCategory(e.target.value)} style={{ flex: 1 }}>
+                      {THREAT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    <button className="journal-create-btn" onClick={handleAddThreat} disabled={!threatName.trim()}>
+                      Add
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {threats.length === 0 && !showThreatCreate ? (
+                <p className="journal-empty">No active threats.</p>
+              ) : (
+                <div className="journal-track-list">
+                  {threats.map(t => {
+                    const menaceBoxes = Math.floor(t.menace / 4);
+                    const result = advanceResults[t.id];
+                    return (
+                      <div key={t.id} className="journal-track">
+                        <div className="journal-track-header">
+                          <span className="journal-track-name">{t.name}</span>
+                        </div>
+                        <span className="journal-track-meta">{t.category}</span>
+                        <div className="journal-progress" style={{ width: '100%', marginTop: 4 }}>
+                          <div className="journal-progress-boxes" style={{ flex: 1 }}>
+                            {Array.from({ length: 10 }, (_, i) => (
+                              <div
+                                key={i}
+                                className={`journal-pbox${i < menaceBoxes ? ' filled' : ''}`}
+                              />
+                            ))}
+                          </div>
+                          <span className="journal-progress-label">{menaceBoxes}/10</span>
+                        </div>
+                        {result && (
+                          <div className="threat-advance-result">
+                            <span className="threat-advance-roll">Roll: {result.roll}</span>
+                            <span className="threat-advance-desc">{result.result}</span>
+                            {result.achieved && <span className="threat-advance-achieved">Threat achieved!</span>}
+                          </div>
+                        )}
+                        <div className="journal-track-actions">
+                          <button className="journal-track-btn mark" onClick={() => handleAdvanceThreat(t.id)}>
+                            Advance
+                          </button>
+                          <button className="journal-track-btn complete" onClick={() => handleResolveThreat(t.id)}>
+                            Resolve
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : null}
         </div>
     </div>
 
@@ -892,6 +1244,24 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose }: Prop
                 setCompletedVows(prev => prev.filter(v => v.id !== deleteHistoryTarget.id));
                 setDeleteHistoryTarget(null);
               }}>Delete</button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {hiatusConfirm && createPortal(
+        <div className="dice-overlay" onClick={() => setHiatusConfirm(false)}>
+          <div className="dice-panel" onClick={e => e.stopPropagation()}>
+            <div className="dice-title">
+              <span className="dice-move-name">Take a Hiatus</span>
+            </div>
+            <p className="fulfill-xp-info">
+              Full recovery, but all threats advance. Are you sure?
+            </p>
+            <div className="dice-actions">
+              <button className="dice-btn dice-btn--roll" onClick={() => setHiatusConfirm(false)}>Cancel</button>
+              <button className="dice-btn dice-btn--burn" onClick={handleHiatus}>Take Hiatus</button>
             </div>
           </div>
         </div>,

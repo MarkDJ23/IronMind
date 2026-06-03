@@ -117,6 +117,8 @@ public class GameController(
         if (req.Supply.HasValue)   c.Supply   = Math.Clamp(req.Supply.Value,   0, 5);
         if (req.Conditions != null) c.SetConditions(req.Conditions);
         if (req.Momentum.HasValue) c.Momentum = Math.Clamp(req.Momentum.Value, -6, c.MomentumMax);
+        if (req.FailureProgress.HasValue) c.FailureProgress = Math.Clamp(req.FailureProgress.Value, 0, 40);
+        if (req.ExperienceEarned.HasValue) c.ExperienceEarned = Math.Max(0, req.ExperienceEarned.Value);
         await repo.SaveCharacterAsync(campaignId, c);
         return Ok(ToCharacterDto(c));
     }
@@ -156,7 +158,8 @@ public class GameController(
             Assets = session.Character.Assets.Select(a => new CharacterAssetDto
             {
                 Name = a.Name,
-                Abilities = a.Abilities
+                Abilities = a.Abilities,
+                Essence = a.Essence
             }).ToList(),
             Bonds = session.Character.Bonds.Select(b => new BondDto
             {
@@ -182,7 +185,8 @@ public class GameController(
             session.Character.Assets = req.Assets.Select(a => new CharacterAsset
             {
                 Name = a.Name,
-                Abilities = a.Abilities
+                Abilities = a.Abilities,
+                Essence = a.Essence
             }).ToList();
         if (req.Bonds != null)
             session.Character.Bonds = req.Bonds.Select(b => new Bond
@@ -486,6 +490,86 @@ public class GameController(
         return Ok();
     }
 
+    [HttpPost("threats")]
+    public async Task<IActionResult> CreateThreat(Guid campaignId, [FromBody] CreateThreatRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        if (!session.IncludeDelve) return BadRequest("Delve is not enabled for this campaign");
+        var threat = await repo.CreateThreatAsync(campaignId, req.Name, req.Category);
+        return Ok(new ThreatDto { Id = threat.Id, Name = threat.Name, Category = threat.Category, Menace = threat.Menace });
+    }
+
+    [HttpPost("threats/{threatId}/advance")]
+    public async Task<IActionResult> AdvanceThreat(Guid campaignId, Guid threatId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        var threat = session.ActiveThreats.FirstOrDefault(t => t.Id == threatId);
+        if (threat == null) return NotFound();
+
+        var roll = Random.Shared.Next(1, 101);
+        int menaceBoxes;
+        string result;
+        bool preventable;
+        if (roll <= 30)
+        {
+            menaceBoxes = 1;
+            preventable = true;
+            result = "The threat readies its next step, or a new danger looms. If you act to prevent it, Reach a Milestone instead of marking menace.";
+        }
+        else if (roll <= 70)
+        {
+            menaceBoxes = 1;
+            preventable = false;
+            result = "The threat works subtly to advance toward its goal, or the danger escalates. Mark menace.";
+        }
+        else
+        {
+            menaceBoxes = 2;
+            preventable = false;
+            result = "The threat makes a dramatic and immediate move, or a major event reveals new complications. Mark menace twice.";
+        }
+
+        var isMatch = roll % 11 == 0;
+        if (!preventable)
+        {
+            threat.Menace = Math.Min(40, threat.Menace + menaceBoxes * 4);
+            await repo.SaveThreatMenaceAsync(threatId, threat.Menace);
+        }
+
+        var achieved = threat.Menace >= 40;
+        if (achieved) await repo.ResolveThreatAsync(threatId);
+
+        return Ok(new { roll, result, isMatch, preventable, menaceBoxes, menace = threat.Menace, achieved });
+    }
+
+    [HttpPost("threats/{threatId}/resolve")]
+    public async Task<IActionResult> ResolveThreat(Guid campaignId, Guid threatId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        await repo.ResolveThreatAsync(threatId);
+        return Ok();
+    }
+
+    [HttpPost("hiatus")]
+    public async Task<IActionResult> TakeHiatus(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        if (!session.IncludeDelve) return BadRequest("Delve is not enabled");
+
+        var c = session.Character;
+        c.Health = 5;
+        c.Spirit = 5;
+        c.Supply = 5;
+        c.Momentum = c.MomentumReset;
+        c.SetConditions([]);
+        await repo.SaveCharacterAsync(campaignId, c);
+
+        return Ok(new { activeThreats = session.ActiveThreats.Select(t => t.Id).ToList() });
+    }
+
     [HttpPost("clear")]
     public async Task<IActionResult> ClearCampaign(Guid campaignId)
     {
@@ -736,7 +820,8 @@ public class GameController(
         Edge = c.Edge, Heart = c.Heart, Iron = c.Iron, Shadow = c.Shadow, Wits = c.Wits,
         Health = c.Health, Spirit = c.Spirit, Supply = c.Supply,
         Momentum = c.Momentum, MomentumMax = c.MomentumMax, MomentumReset = c.MomentumReset,
-        Conditions = c.Conditions
+        Conditions = c.Conditions,
+        FailureProgress = c.FailureProgress
     };
 
     private static ProgressTrackDto ToTrackDto(ProgressTrack t, string type = "") => new()

@@ -11,6 +11,8 @@ interface Props {
   onOracle?: () => void;
   oracleOpen?: boolean;
   oracleBtnRef?: RefObject<HTMLButtonElement | null>;
+  includeDelve?: boolean;
+  onLearnFailures?: () => void;
   onSettings?: () => void;
   onBackToMenu?: () => void;
   exchangeCount?: number;
@@ -114,7 +116,7 @@ function MomentumTrack({
   );
 }
 
-export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onOracle, oracleOpen, oracleBtnRef, onSettings, onBackToMenu, exchangeCount }: Props) {
+export function StatBar({ character: c, activeCombat, campaignName, onMeterChange, onMomentumChange, onOracle, oracleOpen, oracleBtnRef, includeDelve, onLearnFailures, onSettings, onBackToMenu, exchangeCount }: Props) {
   const primaryFoe = activeCombat?.[0] ?? null;
   const combatBoxes = primaryFoe ? Math.floor(primaryFoe.progress / 4) : 0;
 
@@ -141,6 +143,16 @@ export function StatBar({ character: c, activeCombat, campaignName, onMeterChang
         </div>
 
         <div className="statbar-actions">
+          {includeDelve && c.failureProgress > 0 && (
+            <button
+              className={`statbar-btn${Math.floor(c.failureProgress / 4) >= 6 ? ' statbar-fail-ready' : ''}`}
+              onClick={onLearnFailures}
+              disabled={Math.floor(c.failureProgress / 4) < 6}
+              title={`Failure track: ${Math.floor(c.failureProgress / 4)}/10 boxes${Math.floor(c.failureProgress / 4) >= 6 ? ' — Learn from Your Failures available' : ''}`}
+            >
+              Failures {Math.floor(c.failureProgress / 4)}/10
+            </button>
+          )}
           {(exchangeCount ?? 0) > 0 && (
             <span className="statbar-token-chip" title="Exchanges this session">
               {exchangeCount} exchanges

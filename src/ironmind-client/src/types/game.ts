@@ -12,6 +12,7 @@ export interface CharacterState {
   momentumMax: number;
   momentumReset: number;
   conditions: string[];
+  failureProgress: number;
 }
 
 export interface ProgressTrack {
@@ -87,6 +88,23 @@ export type ChatMessage = {
   content: string;
   rollResult?: RollResult;
 };
+
+export interface Threat {
+  id: string;
+  name: string;
+  category: string;
+  menace: number;
+}
+
+export interface AdvanceThreatResult {
+  roll: number;
+  result: string;
+  isMatch: boolean;
+  preventable: boolean;
+  menaceBoxes: number;
+  menace: number;
+  achieved: boolean;
+}
 
 export interface MapLabel {
   id: string;

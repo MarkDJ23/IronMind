@@ -54,6 +54,7 @@ public class CharacterStateDto
     public int MomentumMax { get; set; }
     public int MomentumReset { get; set; }
     public List<string> Conditions { get; set; } = [];
+    public int FailureProgress { get; set; }
 }
 
 public class MessageDto
@@ -89,6 +90,7 @@ public class CharacterAssetDto
 {
     public string Name { get; set; } = string.Empty;
     public bool[] Abilities { get; set; } = [true, false, false];
+    public int Essence { get; set; }
 }
 
 public class BondDto
@@ -142,6 +144,20 @@ public class CreateProgressTrackRequest
 public class TickProgressRequest
 {
     public int Ticks { get; set; } = 0;
+}
+
+public class ThreatDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public int Menace { get; set; }
+}
+
+public class CreateThreatRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
 }
 
 public class SetProgressRequest

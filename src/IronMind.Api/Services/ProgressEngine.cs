@@ -8,6 +8,10 @@ public class ProgressEngine
     private static readonly HashSet<string> CombatProgressMoves = ["strike", "clash"];
     private static readonly HashSet<string> JourneyProgressMoves = ["undertake_a_journey"];
     private static readonly HashSet<string> DelveProgressMoves = ["delve_the_depths"];
+    private static readonly HashSet<string> ProgressMoves = [
+        "fulfill_your_vow", "reach_your_destination", "locate_your_objective",
+        "end_the_fight", "write_your_epilogue", "learn_from_your_failures"
+    ];
     private static readonly HashSet<string> InitiativeMoves = [
         "enter_the_fray", "strike", "clash", "secure_an_advantage", "face_danger"
     ];
@@ -93,6 +97,13 @@ public class ProgressEngine
         {
             session.ActiveCombat.Clear();
             session.PlayerHasInitiative = null;
+        }
+
+        // Mark failure track on miss (Delve only)
+        if (session.IncludeDelve && block.MoveOutcome == "miss")
+        {
+            var ticks = ProgressMoves.Contains(moveId) ? 2 : 1;
+            session.Character.FailureProgress = Math.Min(40, session.Character.FailureProgress + ticks);
         }
 
         return toast;

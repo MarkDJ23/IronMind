@@ -9,13 +9,14 @@ interface Props {
   streamingText: string;
   rollCard?: React.ReactNode;
   onEditMessage?: (text: string, messageIndex: number) => void;
+  onRerollMessage?: (messageIndex: number, rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean }) => void;
   onMoveClick?: (move: PaletteMove, stat: string) => void;
   onVowClick?: (suggestion: TrackSuggestion) => void;
   onJourneyClick?: (suggestion: TrackSuggestion) => void;
   onSiteClick?: (suggestion: SiteSuggestion) => void;
 }
 
-export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onMoveClick, onVowClick, onJourneyClick, onSiteClick }: Props) {
+export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onRerollMessage, onMoveClick, onVowClick, onJourneyClick, onSiteClick }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
@@ -121,8 +122,14 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onM
                   <div className="bubble-action-row user">
                     <button
                       className="bubble-action-btn"
-                      onClick={() => startEdit(i, msg.content)}
-                      title="Edit and resend"
+                      onClick={() => {
+                        if (msg.rollResult && onRerollMessage) {
+                          onRerollMessage(i, msg.rollResult);
+                        } else {
+                          startEdit(i, msg.content);
+                        }
+                      }}
+                      title={msg.rollResult ? "Re-roll this move" : "Edit and resend"}
                     >
                       <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M11.5 1.5l3 3-9 9H2.5v-3z" />

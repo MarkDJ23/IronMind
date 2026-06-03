@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS Threats (
+    Id UUID PRIMARY KEY,
+    CampaignId UUID NOT NULL REFERENCES Campaigns(Id),
+    Name VARCHAR(200) NOT NULL,
+    Category VARCHAR(100) NOT NULL,
+    Menace INT NOT NULL DEFAULT 0,
+    IsResolved BOOLEAN NOT NULL DEFAULT FALSE,
+    CreatedAt TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_threats_campaign ON Threats(CampaignId);

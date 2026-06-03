@@ -129,7 +129,7 @@ export async function sendRoll(campaignId: string, req: RollRequest, callbacks: 
 
 export async function patchCharacter(
   campaignId: string,
-  patch: { health?: number; spirit?: number; supply?: number; momentum?: number; conditions?: string[] }
+  patch: { health?: number; spirit?: number; supply?: number; momentum?: number; conditions?: string[]; failureProgress?: number; experienceEarned?: number }
 ): Promise<CharacterState> {
   const res = await authFetch(`${gameBase(campaignId)}/character`, {
     method: 'PATCH',
@@ -141,6 +141,32 @@ export async function patchCharacter(
 
 export async function resetSession(campaignId: string): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/reset`, { method: 'POST' });
+}
+
+export async function createThreat(campaignId: string, name: string, category: string): Promise<{ id: string; name: string; category: string; menace: number }> {
+  const res = await authFetch(`${gameBase(campaignId)}/threats`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, category }),
+  });
+  if (!res.ok) throw new Error('Failed to create threat');
+  return res.json();
+}
+
+export async function advanceThreat(campaignId: string, threatId: string): Promise<{ roll: number; result: string; isMatch: boolean; preventable: boolean; menaceBoxes: number; menace: number; achieved: boolean }> {
+  const res = await authFetch(`${gameBase(campaignId)}/threats/${threatId}/advance`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to advance threat');
+  return res.json();
+}
+
+export async function resolveThreat(campaignId: string, threatId: string): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/threats/${threatId}/resolve`, { method: 'POST' });
+}
+
+export async function takeHiatus(campaignId: string): Promise<{ activeThreats: string[] }> {
+  const res = await authFetch(`${gameBase(campaignId)}/hiatus`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to take hiatus');
+  return res.json();
 }
 
 export async function clearCampaign(campaignId: string): Promise<void> {
@@ -224,6 +250,7 @@ export interface JournalTrack {
 export interface CharacterAsset {
   name: string;
   abilities: boolean[];
+  essence: number;
 }
 
 export interface BondEntry {

@@ -80,6 +80,14 @@ public class GameRepository(IConfiguration config)
             }
         }
 
+        var threatRows = await db.QueryAsync<ThreatRow>(
+            "SELECT Id, Name, Category, Menace FROM Threats WHERE CampaignId = @id AND IsResolved = FALSE",
+            new { id = campaignId });
+        session.ActiveThreats = threatRows.Select(r => new Threat
+        {
+            Id = r.Id, Name = r.Name, Category = r.Category, Menace = r.Menace
+        }).ToList();
+
         session.Npcs = npcRows.Select(MapNpc).ToList();
 
         if (session.ActiveCombat.Count > 0)
@@ -176,6 +184,7 @@ public class GameRepository(IConfiguration config)
                 Momentum = @Momentum, MomentumMax = @MomentumMax, MomentumReset = @MomentumReset,
                 Conditions = @Conditions, Assets = @Assets, Bonds = @Bonds,
                 ExperienceEarned = @ExperienceEarned, ExperienceSpent = @ExperienceSpent,
+                FailureProgress = @FailureProgress,
                 Inventory = @Inventory, Description = @Description, Notes = @Notes
               WHERE CampaignId = @CampaignId",
             new
@@ -185,6 +194,7 @@ public class GameRepository(IConfiguration config)
                 Assets = JsonSerializer.Serialize(c.Assets),
                 Bonds = JsonSerializer.Serialize(c.Bonds),
                 c.ExperienceEarned, c.ExperienceSpent,
+                c.FailureProgress,
                 c.Inventory, c.Description, c.Notes,
                 CampaignId = campaignId
             });
@@ -297,6 +307,30 @@ public class GameRepository(IConfiguration config)
                     FirstSeen = firstSeen
                 });
         }
+    }
+
+    // ── Threat methods ────────────────────────────────────────
+
+    public async Task<Threat> CreateThreatAsync(Guid campaignId, string name, string category)
+    {
+        using var db = Open();
+        var threat = new Threat { Id = Guid.NewGuid(), Name = name, Category = category, Menace = 0 };
+        await db.ExecuteAsync(
+            "INSERT INTO Threats (Id, CampaignId, Name, Category, Menace, IsResolved) VALUES (@Id, @CampaignId, @Name, @Category, 0, FALSE)",
+            new { threat.Id, CampaignId = campaignId, threat.Name, threat.Category });
+        return threat;
+    }
+
+    public async Task SaveThreatMenaceAsync(Guid threatId, int menace)
+    {
+        using var db = Open();
+        await db.ExecuteAsync("UPDATE Threats SET Menace = @Menace WHERE Id = @Id", new { Id = threatId, Menace = menace });
+    }
+
+    public async Task ResolveThreatAsync(Guid threatId)
+    {
+        using var db = Open();
+        await db.ExecuteAsync("UPDATE Threats SET IsResolved = TRUE WHERE Id = @Id", new { Id = threatId });
     }
 
     // ── Journal update tracking ────────────────────────────────
@@ -429,6 +463,7 @@ public class GameRepository(IConfiguration config)
             : [],
         ExperienceEarned = r.ExperienceEarned,
         ExperienceSpent = r.ExperienceSpent,
+        FailureProgress = r.FailureProgress,
         Inventory = r.Inventory,
         Description = r.Description,
         Notes = r.Notes
@@ -479,7 +514,8 @@ public class GameRepository(IConfiguration config)
         int Health, int Spirit, int Supply, int Momentum, int MomentumMax, int MomentumReset,
         string? Assets, string? Conditions,
         int ExperienceEarned, int ExperienceSpent,
-        string? Inventory, string? Description, string? Bonds, string? Notes);
+        string? Inventory, string? Description, string? Bonds, string? Notes,
+        int FailureProgress = 0);
 
     private record MessageRow(
         Guid Id, string Role, string Content,
@@ -494,4 +530,6 @@ public class GameRepository(IConfiguration config)
     private record NpcRow(
         Guid Id, string Name, string? Role, string? Disposition,
         string? Notes, string? FirstSeen, bool IsAlive, DateTime? LastSeenAt);
+
+    private record ThreatRow(Guid Id, string Name, string Category, int Menace);
 }

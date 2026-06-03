@@ -4,6 +4,7 @@ public class CharacterAsset
 {
     public string Name { get; set; } = string.Empty;
     public bool[] Abilities { get; set; } = [true, false, false];
+    public int Essence { get; set; }
 }
 
 public class Bond
@@ -39,6 +40,8 @@ public class CharacterState
     public int ExperienceAvailable => ExperienceEarned - ExperienceSpent;
 
     public List<Bond> Bonds { get; set; } = [];
+
+    public int FailureProgress { get; set; }
 
     public string? Inventory { get; set; }
     public string? Description { get; set; }

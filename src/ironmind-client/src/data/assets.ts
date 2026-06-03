@@ -20,7 +20,7 @@ export const ASSETS: AssetDef[] = [
     name: 'Bind',
     category: 'Ritual',
     abilities: [
-      'When you wear an animal pelt and dance in moonlight, roll +wits. On a hit, you or an ally may wear the pelt and add +1 when making moves with the related stat (wolf-edge; bear-iron; deer-heart; fox-shadow; boar-wits). If the wearer rolls a 1 on their action die while making a move using the pelt, the magic is spent. On a weak hit, as above, but the wilds call as you dance; Endure Stress (2 stress).',
+      'When you wear an animal pelt and dance in moonlight, roll +wits. On a strong hit, you or an ally may wear the pelt and add +1 when making moves with the related stat (wolf-edge; bear-iron; deer-heart; fox-shadow; boar-wits). If the wearer rolls a 1 on their action die while making a move using the pelt, the magic is spent. On a weak hit, as above, but the wilds call as you dance; Endure Stress (2 stress).',
       'As above, and you may instead perform this ritual wearing the pelt of a beast. When you do, name the related stat and add +2 instead of +1.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
@@ -29,7 +29,7 @@ export const ASSETS: AssetDef[] = [
     name: 'Communion',
     category: 'Ritual',
     abilities: [
-      'When you surround the remains of a recently deceased intelligent creature with lit candles, and summon its spirit, roll +heart. Add +1 if you share a bond. On a hit, the spirit appears and you may converse for a few minutes. Make moves as appropriate (add +1). On a weak hit, the spirit also delivers troubling news unrelated to your purpose; envision what it tells you (Ask the Oracle if unsure) and Endure Stress (1 stress).',
+      'When you surround the remains of a recently deceased intelligent creature with lit candles, and summon its spirit, roll +heart. Add +1 if you share a bond. On a strong hit, the spirit appears and you may converse for a few minutes. Make moves as appropriate (add +1). On a weak hit, as above, but the spirit also delivers troubling news unrelated to your purpose. Envision what it tells you (Ask the Oracle if unsure) and Endure Stress (1 stress).',
       'As above, and you may also commune with the long-dead.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
@@ -38,7 +38,7 @@ export const ASSETS: AssetDef[] = [
     name: 'Divination',
     category: 'Ritual',
     abilities: [
-      'When you take a drop of blood from a willing subject (not yourself) and cast the rune-carved stones, roll +heart. On a hit, you may Gather Information about that person and people close to them (including insight you and the subject have no knowledge of) by reading the runes. When you do, add +1. On a weak hit, the answers are revealed only with extra time and focus; suffer -2 momentum.',
+      'When you take a drop of blood from a willing subject (not yourself) and cast the rune-carved stones, roll +heart. On a strong hit, you may read the runes to gain insight about the subject and people close to them, including information you and the subject have no knowledge of. If you use the reading to Gather Information, Compel, or Forge a Bond, add +1. On a weak hit, as above, but the runes reveal their secrets only with extra time and focus; suffer -2 momentum.',
       'As above, and your divination can also reveal information about this person\'s future.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
@@ -65,8 +65,8 @@ export const ASSETS: AssetDef[] = [
     name: 'Shadow-Walk',
     category: 'Ritual',
     abilities: [
-      'When you cloak yourself with the gossamer veil of the shadow realms, roll +shadow. On a hit, take +1 momentum. Then, reroll any dice (one time only) when you make a move by ambushing, hiding, sneaking, or observing from concealment. On a weak hit, the shadows lead you astray; you must first Face Danger to find your way.',
-      'As above, and you may also travel along the hidden paths of the shadow realms and can Undertake a Journey using +shadow. When you do, Endure Stress (1 stress). On a strong hit, mark one extra unit of progress.',
+      'When you cloak yourself with the gossamer veil of the shadow realms, roll +shadow. On a strong hit, take +1 momentum. Then, reroll any dice (one time only) when you make a move by ambushing, hiding, or sneaking. On a weak hit, as above, but the shadows try to lead you astray. You must first Face Danger to find your way.',
+      'As above, and you may also travel along the hidden paths of the shadow realms to Undertake a Journey using +shadow (instead of +wits). If you do, Endure Stress (1 stress) and mark progress twice on a strong hit.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
   },
@@ -74,7 +74,7 @@ export const ASSETS: AssetDef[] = [
     name: 'Sway',
     category: 'Ritual',
     abilities: [
-      'When you speak a person\'s name three times to the night wind, roll +wits. On a hit, the wind whispers of this person\'s need. Envision what you hear (Ask the Oracle if unsure). If you use this information or fulfill this need when you Compel them, you may reroll any dice (one time only). On a weak hit, this person\'s need creates a troubling dilemma or complication; Endure Stress (1 stress).',
+      'When you speak a person\'s name three times to the wind, roll +wits. On a hit, the wind whispers of this person\'s need. Envision what you hear (Ask the Oracle if unsure). If you use this information or fulfill this need when you Compel them, you may reroll any dice (one time only). On a weak hit, this person\'s need creates a troubling dilemma or complication; Endure Stress (1 stress).',
       'As above, and if you roll a strong hit when you Compel, you may also reroll any dice (one time only) when you Gather Information from this person.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
@@ -110,7 +110,7 @@ export const ASSETS: AssetDef[] = [
     name: 'Awakening',
     category: 'Ritual',
     abilities: [
-      'When you create a simulacrum, envision your process and materials. Then, roll +heart. On a strong hit, your creation is given unnatural life. If you make a move using the simulacrum to assault or overcome an obstacle through strength or intimidation, add +2. It has 3 health and suffers harm as appropriate, but is not a companion and may not be healed. At 0 health, it is dead. On a weak hit, as above, but if you roll a 1 on your action die when aided by your simulacrum, it will betray you or turn on you (as at least a formidable foe).',
+      'When you create a simulacrum, roll +heart. On a strong hit, your creation is given unnatural life. If it aids you as you make a move to assault or overcome an obstacle through strength, add +2. It has 3 health and suffers harm as appropriate, but is not a companion and may not be healed. At 0 health, it is dead. On a weak hit, as above, but if you roll a 1 on your action die when aided by your creation, you must Face Danger +heart to keep it from turning on you (as a formidable foe).',
       'Your simulacrum has 6 health.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
@@ -121,6 +121,42 @@ export const ASSETS: AssetDef[] = [
     abilities: [
       'When you fashion a charm, envision it and name the specific person or creature it protects against. Then roll +wits. On a strong hit, when the wearer opposes the target through a move, add +2. If a 1 is rolled on the action die while making a move using the charm, the magic is spent. On a weak hit, the wearer adds +1 instead of +2.',
       'As above, and you may instead fashion a charm which aids the wearer against all supernatural threats, such as mystic rituals or horrors.',
+      'When you perform this ritual, add +1 and take +1 momentum on a hit.',
+    ],
+  },
+  {
+    name: 'Invoke',
+    category: 'Ritual',
+    abilities: [
+      'When you consume the mystical essence of your surroundings, roll +wits. On a strong hit, add the value of your action die to your essence track (max 6). You may then Secure an Advantage or Face Danger +essence to create minor mystical effects or illusions. If you do, suffer -1 essence and take +1 momentum on a hit. On a weak hit, as above, but capturing these energies is harrowing; Endure Stress (2 stress).',
+      'You may Compel +essence (and suffer -1 essence) through a show of power.',
+      'When you perform this ritual, add +1 and take +1 essence on a hit.',
+    ],
+  },
+  {
+    name: 'Leech',
+    category: 'Ritual',
+    abilities: [
+      'When you mark a blood rune on your body or weapon, roll +iron. On a hit, one time only, when you inflict harm you may reroll any dice and inflict +2 harm. For each point of harm inflicted, take +1 health or +1 momentum. On a weak hit, as above, but the blood rune takes its toll; you suffer a debility until you quench the rune.',
+      'As above, and an ally or companion may take any remaining points you choose not to take.',
+      'When you perform this ritual, add +1 and take +1 momentum on a hit.',
+    ],
+  },
+  {
+    name: 'Lightbearer',
+    category: 'Ritual',
+    abilities: [
+      'When you capture the light of the sun or moon, roll +wits. On a strong hit, set your light track to 6. On a weak hit, set your light track to 3. You may then add +2 when you make a move in darkness, and suffer -1 light.',
+      'You may Strike or Clash +light against creatures of darkness. When you do, your harm is 1 + the amount of light you unleash (suffer that amount of -light).',
+      'When you perform this ritual, add +1 and take +1 momentum on a hit.',
+    ],
+  },
+  {
+    name: 'Tether',
+    category: 'Ritual',
+    abilities: [
+      'When you commune with the spirits of a place, roll +heart. Add +1 if you share a bond with someone here. On a hit, you are tethered. When you Undertake a Journey to return to this place, add +spirit or +heart. When you Reach Your Destination, take +2 momentum. The tether is lost if you perform this ritual elsewhere, or if you Face Desolation. On a weak hit, as above, but the spirits exact a toll; Endure Stress (2 stress).',
+      'When you Sojourn in a place where you are tethered, you may reroll any dice.',
       'When you perform this ritual, add +1 and take +1 momentum on a hit.',
     ],
   },
@@ -162,7 +198,7 @@ export const ASSETS: AssetDef[] = [
     flavor: 'Your raven heeds your call.',
     abilities: [
       'Sly: When you Secure an Advantage or Face Danger using your raven to perform trickery (such as creating a distraction or stealing a small object), add +1 and take +1 momentum on a hit.',
-      'Knowing: When you Face Death, add +2.',
+      'Knowing: When you Face Death, add +2 and take +1 momentum on a hit.',
       'Diligent: When your raven carries messages for you, you may Secure an Advantage, Gather Information, or Compel from a distance.',
     ],
   },
@@ -171,7 +207,7 @@ export const ASSETS: AssetDef[] = [
     category: 'Companion',
     flavor: 'Your wyvern won\'t devour you. For now.',
     abilities: [
-      'Insatiable: When you Undertake a Journey and score a hit, you may suffer -1 supply in exchange for +1 momentum.',
+      'Insatiable: When you Undertake a Journey and score a hit, you may suffer -1 supply in exchange for +2 momentum.',
       'Indomitable: When you make the Companion Endure Harm move for your wyvern, add +2 and take +1 momentum on a hit.',
       'Savage: When you Strike by summoning your wyvern to attack, roll +heart. Your wyvern inflicts 3 harm on a hit.',
     ],
@@ -186,6 +222,42 @@ export const ASSETS: AssetDef[] = [
       'Bonded: Once you Forge a Bond with your companion, add +1 when you Face Desolation in their presence.',
     ],
   },
+  {
+    name: 'Cave Lion',
+    category: 'Companion',
+    abilities: [
+      'Eager: When you Resupply, add +edge. On a strong hit, take +1 supply and +1 momentum.',
+      'Inescapable: When you Enter the Fray or Strike +edge, take +2 momentum on a hit.',
+      'Protective: When you Make Camp, take +1 spirit if you choose to relax, or +1 momentum if you choose to focus.',
+    ],
+  },
+  {
+    name: 'Giant Spider',
+    category: 'Companion',
+    abilities: [
+      'Discreet: When you Secure an Advantage by sending your spider to scout, add +1 and take +1 momentum on a hit.',
+      'Soul-Piercing: When you Face Danger +shadow to study someone using your spider\'s unnerving gaze, you may use what you learn to Gather Information and reroll any dice.',
+      'Ensnaring: When you Enter the Fray +shadow, add +1. On a strong hit, inflict +2 harm.',
+    ],
+  },
+  {
+    name: 'Mammoth',
+    category: 'Companion',
+    abilities: [
+      'Lumbering: When you Undertake a Journey, add +2. Then, suffer -1 momentum.',
+      'Beast of Burden: You may roll +your mammoth\'s health (instead of +supply) when you make a move to Resupply or manage resources.',
+      'Overpowering: When you Strike or Clash while riding your mammoth against a pack of foes, add +1 and inflict +1 harm on a hit.',
+    ],
+  },
+  {
+    name: 'Owl',
+    category: 'Companion',
+    abilities: [
+      'Nocturnal: When you Resupply at night, take +2 momentum. When you Enter the Fray +wits in darkness, add +1 and take +1 momentum on a hit.',
+      'Sage: When you perform a ritual, add +1 or take +1 momentum on a hit.',
+      'Embodying: When you Face Death, you may take your owl\'s remaining health as +momentum.',
+    ],
+  },
 
   // ── Combat Talent ─────────────────────────────────────────────
   {
@@ -195,7 +267,7 @@ export const ASSETS: AssetDef[] = [
     abilities: [
       'When you Face Danger using your shield as cover, add +1. When you Clash in close quarters, take +1 momentum on a strong hit.',
       'When you bear a shield painted with a meaningful symbol, and you Endure Stress as you face off against a fearsome foe, add +1 and take +1 momentum on a hit.',
-      'When forced to Endure Harm in a fight, you may instead sacrifice your shield and ignore all harm. If you do, your shield is destroyed or will require extensive repair; suffer -2 momentum.',
+      'When forced to Endure Harm in a fight, you may instead sacrifice your shield and ignore all harm. If you do, the shield is destroyed. Once per fight, you also take initiative when you sacrifice your shield to avoid harm.',
     ],
   },
   {
@@ -203,9 +275,9 @@ export const ASSETS: AssetDef[] = [
     category: 'Combat Talent',
     flavor: 'When you wield a staff...',
     abilities: [
-      'In your hands, a humble staff is a deadly weapon. You may inflict 2 harm (instead of 1).',
-      'When you Strike or Clash, you may roll +edge (instead of +iron). When you do, inflict 1 less harm in exchange for +1 momentum on a hit.',
-      'When you Secure an Advantage using your staff to disarm, trip, shove, or stun your foe, you may roll +edge (instead of +iron) and take +1 momentum on a hit.',
+      'In your hands, a humble staff is a deadly weapon (2 harm). When you instead use it as a simple weapon (1 harm), you may Strike or Clash +edge (instead of iron). If you do, add +1 and take +1 momentum on a hit.',
+      'When you Secure an Advantage +edge using your staff to disarm, trip, shove, or stun your foe, add +1 and take +1 momentum on a hit.',
+      'When you Undertake a Journey and score a strong hit, or if you accompany an ally who scores a strong hit on that move, your staff provides support and comfort in your travels; take +1 momentum.',
     ],
   },
   {
@@ -263,7 +335,7 @@ export const ASSETS: AssetDef[] = [
     category: 'Combat Talent',
     flavor: 'When you wield a bow...',
     abilities: [
-      'When you Secure an Advantage +wits by taking a moment to aim, envision where you intend to land your shot. Then, add +1 and take +1 momentum on a hit.',
+      'When you Secure an Advantage by taking a moment to aim, choose your approach and add +1. Trust your instincts: Roll +wits, and take +2 momentum on a strong hit. Line up your shot: Roll +edge, and take +1 momentum on a hit.',
       'Once per fight, when you Strike or Clash, you may take extra shots and suffer -1 supply. When you do, reroll any dice. On a hit, inflict +2 harm and take +1 momentum.',
       'When you Resupply by hunting, add +1 and take +1 momentum on a hit.',
     ],
@@ -273,7 +345,7 @@ export const ASSETS: AssetDef[] = [
     category: 'Combat Talent',
     flavor: 'When you are unarmed or fighting with a non-deadly weapon...',
     abilities: [
-      'When you Secure an Advantage +iron by engaging in close-quarters brawling (such as hitting, tripping, or smashing), and score a hit, you may also inflict 1 harm.',
+      'When you Secure an Advantage +iron by engaging in close-quarters brawling (such as punching, tripping, or grappling), and score a hit, you may also inflict 1 harm.',
       'When you Strike or Clash, you may inflict 2 harm (instead of 1) if you suffer -1 momentum (decide before rolling).',
       'When you Face Danger or Clash against a brawling attack (such as punches, kicks, slams, trips, or grapples), add +1.',
     ],
@@ -294,8 +366,27 @@ export const ASSETS: AssetDef[] = [
     flavor: 'When you wield a mighty hammer...',
     abilities: [
       'When you Face Danger, Secure an Advantage, or Compel by hitting or breaking an inanimate object, add +1 and take +1 momentum on a hit.',
-      'When you Strike a foe and score a strong hit, take +1 momentum as you also knock them back, stun them, or put them off-balance.',
-      'When you Turn the Tide to Strike with all the power you can muster, you may reroll any dice. If you do (decide before making your first roll), inflict +1 harm on a strong hit, but count a weak hit as a miss.',
+      'When you Strike a foe to knock them back, stun them, or put them off balance, inflict 1 harm (instead of 2) and take +2 momentum on a hit. On a strong hit, you also create an opening and add +1 on your next move.',
+      'When you Turn the Tide, you may Strike with all the fury and power you can muster. If you do (decide before rolling), you may reroll any dice and inflict +2 harm on a strong hit, but count a weak hit as a miss.',
+    ],
+  },
+  {
+    name: 'Berserker',
+    category: 'Combat Talent',
+    flavor: 'If you are clad only in animal pelts...',
+    abilities: [
+      'When you Secure an Advantage or Compel by embodying your wild nature, add +1 and take +1 momentum on a hit.',
+      'When you Strike or Clash and unleash your rage, inflict +1 harm on a hit. Then, choose one: Endure Harm (1 harm) or Endure Stress (1 stress).',
+      'When you Endure Harm in a fight and are above 0 health, you may embrace the pain. On a strong hit, take +momentum equal to your remaining health. On a weak hit, it counts as a miss.',
+    ],
+  },
+  {
+    name: 'Fletcher',
+    category: 'Combat Talent',
+    abilities: [
+      'When you Secure an Advantage by crafting arrows, add +1 and take +1 supply or +1 momentum on a hit.',
+      'When you Resupply by recovering arrows after a battle, add +2.',
+      'When you craft a special arrow, roll +wits. On a strong hit, choose two: Seeker (you may reroll any dice on your next Strike) or Ravager (inflict +1d6 harm on your next Strike). On a weak hit, choose one.',
     ],
   },
 
@@ -315,9 +406,9 @@ export const ASSETS: AssetDef[] = [
     category: 'Path',
     flavor: 'When you are maimed...',
     abilities: [
-      'You focus your energies. Reduce your edge or iron stat by 1 and add up to +2 to wits or heart, or +1 to each (neither stat should exceed +4).',
-      'You overcome your limitations. Reduce your maximum health or spirit by 1 and ignore the max momentum penalty for being maimed.',
-      'You have stared down death before. When you are reduced to 0 health, take +1 momentum. When you Face Death, add +1.',
+      'You focus your energies: Reduce your edge or iron by 1 and add +2 to wits or heart, or +1 to each (to a maximum of +4).',
+      'You overcome your limitations: Reduce your maximum health by 1. Maimed no longer counts as a debility, and does not reduce your maximum momentum or reset value. When you Endure Stress +heart, take +1 momentum on a strong hit.',
+      'You have stared down death before: When you are at 0 health and Endure Harm, you may roll +wits or +heart (instead of +health or +iron). If you do, take +1 momentum on a hit.',
     ],
   },
   {
@@ -345,7 +436,7 @@ export const ASSETS: AssetDef[] = [
     category: 'Path',
     flavor: 'When you mark a bond with elves, and are gifted a mask of precious elderwood...',
     abilities: [
-      'Choose your mask\'s material: Thunderwood (Edge/Health), Bloodwood (Iron/Health), Ghostwood (Shadow/Spirit), or Whisperwood (Wits/Spirit). When you wear the mask and make a move which uses its stat, add +1. If you roll a 10 on either challenge die, suffer -1 to the associated track.',
+      'Choose your mask\'s material: Thunderwood (Edge/Health), Bloodwood (Iron/Health), Ghostwood (Shadow/Spirit), or Whisperwood (Wits/Spirit). When you wear the mask and make a move which uses its stat, add +1. If you roll a 1 on your action die, suffer -1 to the associated track (in addition to any other outcome of the move).',
       'As above, and you may instead add +2 and suffer -2 (decide before rolling).',
       'When you Face Death or Face Desolation while wearing the mask, you may roll +its stat (instead of +heart).',
     ],
@@ -412,7 +503,7 @@ export const ASSETS: AssetDef[] = [
     abilities: [
       'When you Turn the Tide, envision how your vows give you strength in this moment. Then, add +2 (instead of +1) when you make your move.',
       'When you Secure an Advantage or Compel by telling a hard truth, add +1 and take +1 momentum on a hit. On a weak hit or miss, envision how this truth complicates your current situation.',
-      'When you Fulfill Your Vow and score a weak hit or miss, you may reroll any dice as you Swear an Iron Vow to set things right. On a hit, take +2 momentum.',
+      'When you Fulfill Your Vow and score a miss, you may reroll one challenge die. If you score a miss again, reduce your maximum spirit by 1. You may recover this lost spirit when you next Fulfill Your Vow and score a strong hit.',
     ],
   },
   {
@@ -430,14 +521,14 @@ export const ASSETS: AssetDef[] = [
     abilities: [
       'When you Face Danger, Secure an Advantage, or Compel by lying, bluffing, stealing, or cheating, add +1.',
       'When you Gather Information by investigating a devious scheme, you may roll +shadow instead of +wits. If you do, take +2 momentum on a hit.',
-      'When you confess a lie as you Forge a Bond, you risk rejection for the chance of a stronger bond. On a strong hit, take +1 momentum and mark one more tick. A weak hit counts as a miss.',
+      'When you Forge a Bond for a relationship founded on a lie, choose one. Keep your secret: Roll +shadow (instead of +heart). Reveal the truth: Roll +heart. On a strong hit, mark a bond twice and take 1 experience. A weak hit counts as a miss.',
     ],
   },
   {
     name: 'Wayfinder',
     category: 'Path',
     abilities: [
-      'When you Undertake a Journey and burn momentum to improve your result, envision how you reorient yourself. Then, take +2 momentum after you reset.',
+      'When you Undertake a Journey, take +1 momentum on a strong hit. If you burn momentum to improve your result, also take +1 momentum after you reset.',
       'When you Secure an Advantage or Gather Information by carefully surveying the landscape or scouting ahead, add +1 and take +1 momentum on a hit.',
       'When you Swear an Iron Vow to safely guide someone on a perilous journey, you may reroll any dice. When you Fulfill Your Vow and mark experience, take +1 experience.',
     ],
@@ -474,7 +565,7 @@ export const ASSETS: AssetDef[] = [
     name: 'Veteran',
     category: 'Path',
     abilities: [
-      'When you burn momentum to improve your result in combat, envision how your hard-won fighting experience gives you advantage in this moment. Then, take +1 momentum after you reset.',
+      'When you burn momentum to improve your result in combat, envision how your hard-won fighting experience gives you the upper hand. Then, take +1 momentum after you reset, and add +1 when you make your next move. Once per fight, you also take initiative when burning momentum to improve a miss to a weak hit.',
       'When you Swear an Iron Vow to someone who fought beside you, or Forge a Bond with them, add +2 and take +2 momentum on a hit.',
       'When you Resupply by looting the dead in a field of battle, add +1 and take +1 momentum on a hit.',
     ],
@@ -513,7 +604,7 @@ export const ASSETS: AssetDef[] = [
     flavor: 'If you are with your horse companion...',
     abilities: [
       'When you Heal your horse, or when you Face Danger to calm or encourage it, add +1 and take +1 momentum on a hit.',
-      'When you Undertake a Journey, and your action score is equal to one or both challenge dice, you may push your horse harder and add +1. If you do, make the Companion Endure Harm move (1 harm).',
+      'When you Undertake a Journey, you may push your horse harder and add +1 (after rolling). If you do, make the Companion Endure Harm move (1 harm).',
       'When you Secure an Advantage +wits by sizing up a perilous situation from the saddle, you are one with your horse\'s instincts. Add +1 and take +1 momentum on a hit.',
     ],
   },
@@ -524,6 +615,114 @@ export const ASSETS: AssetDef[] = [
       'When you Face Danger, Gather Information, or Secure an Advantage related to your knowledge of watercraft, water travel, or aquatic environments or creatures, add +1 and take +1 momentum on a hit.',
       'When you Undertake a Journey by boat or ship, add +1. On a strong hit, also choose one: The wind is at your back (mark one extra unit of progress), Find safe anchor (Make Camp now and reroll any dice), or Reap the bounty (Resupply now and reroll any dice).',
       'When you Enter the Fray aboard a boat or ship, reroll any dice.',
+    ],
+  },
+  {
+    name: 'Alchemist',
+    category: 'Path',
+    abilities: [
+      'When you create an elixir, choose a stat it will bolster and suffer -1 supply. Then, roll +wits. On a strong hit, you create a single dose. When consumed, the drinker adds +1 to the chosen stat when making a move (one time only). On a weak hit, as above, but the concoction costs extra; suffer an additional -1 supply.',
+      'As above, and you may choose two stat effects, or create two doses of the same effect.',
+      'When you create an elixir, add +1 and take +1 momentum on a hit.',
+    ],
+  },
+  {
+    name: 'Animal Kin',
+    category: 'Path',
+    abilities: [
+      'When you make a move to interact with, pacify, or command an animal (or an animal companion), add +1 and take +1 momentum on a hit.',
+      'Your bond with animals is extraordinary. Companion asset upgrades cost 1 less experience. When you Forge a Bond with an animal companion, it is automatically a strong hit.',
+      'Once per fight, when you leverage a companion ability, you may reroll any dice. On a hit, take +1 momentum.',
+    ],
+  },
+  {
+    name: 'Bonded',
+    category: 'Path',
+    abilities: [
+      'When you make a move which gives you an add for sharing a bond, add +1 more.',
+      'When you completely fill a bond progress box, take 1 experience and +2 momentum.',
+      'When you roll a miss on a crucial move, you may reroll any dice by drawing on the strength of your bonds. If you get another miss, you are shaken or corrupted (your choice).',
+    ],
+  },
+  {
+    name: 'Commander',
+    category: 'Path',
+    abilities: [
+      'When you lead a warband, it has +4 strength. When you Face Danger, Secure an Advantage, Compel, or Battle at the head of your warband, roll +strength. You may suffer -1 strength as a cost on any move. When you Make Camp or Sojourn and score a hit, take +1 strength.',
+      'When you send scouts ahead, you may Gather Information or Resupply using +strength.',
+      'When you Forge a Bond with someone you fought alongside, add +1 and take +1 momentum on a hit.',
+    ],
+  },
+  {
+    name: 'Dancer',
+    category: 'Path',
+    abilities: [
+      'When you Secure an Advantage +edge by dancing, add +1 and take +2 momentum on a hit. If you perform before an audience, take an additional +2 momentum on an interaction move that follows.',
+      'When you Face Danger +edge by moving nimbly, add +1 and take +1 momentum on a hit.',
+      'When you score a hit on a progress move, you may dance to celebrate or inspire. Roll +edge; on a hit, you and your allies take +1 momentum and +1 spirit.',
+    ],
+  },
+  {
+    name: 'Empowered',
+    category: 'Path',
+    abilities: [
+      'When you Sojourn and score a weak hit or miss, you may claim hospitality by your title or position. Reroll and add +1, but on a miss your demands cause trouble.',
+      'When you Compel using your title or position of power, add +1 and take +1 momentum on a hit.',
+      'When you Forge a Bond as an equal or in service to someone of lower station, add +1 and take +1 momentum or +1 spirit on a hit.',
+    ],
+  },
+  {
+    name: 'Fated',
+    category: 'Path',
+    abilities: [
+      'When you Face Death or Face Desolation while your background vow is unfulfilled, it is automatically a strong hit. Your background vow counts as a debility until you Reach a Milestone.',
+      'When you Reach a Milestone on your background vow, take +2 momentum or +1 spirit.',
+      'Your background vow earns 1 experience per two progress boxes filled. When you Fulfill Your Vow, envision a final sacrifice and you may reroll any dice.',
+    ],
+  },
+  {
+    name: 'Fortune Hunter',
+    category: 'Path',
+    abilities: [
+      'When you Swear an Iron Vow to do someone\'s bidding for payment, add +1. When you Fulfill Your Vow, take +wealth equal to the rank of the quest. You may add +wealth when you make a move to acquire or provision, and suffer -1 wealth.',
+      'You may suffer -1 wealth to immediately take +2 supply.',
+      'When you Resupply and score a strong hit with a match, take +1 supply and +1 wealth.',
+    ],
+  },
+  {
+    name: 'Infiltrator',
+    category: 'Path',
+    abilities: [
+      'When you make a move to breach, traverse, or hide within an enemy area or stronghold, add +1 and take +1 momentum on a hit.',
+      'When you Gather Information or Secure an Advantage within an enemy area or stronghold, roll +shadow and take +1 momentum on a hit.',
+      'When you Resupply within an enemy area or stronghold, roll +shadow and take +1 momentum or +1 supply on a hit.',
+    ],
+  },
+  {
+    name: 'Lorekeeper',
+    category: 'Path',
+    abilities: [
+      'When you Secure an Advantage or Gather Information using your knowledge of history, mysticism, or the old ways, add +1 (or +2 if you have time to consult your records) and take +1 momentum on a hit.',
+      'When you Swear an Iron Vow to recover lost knowledge or a relic of the past, you may reroll any dice. When you Fulfill Your Vow, take +1 experience.',
+      'One time only, you may browse the forbidden depths of your lore. If you do, add +1 to wits (permanent). But roll your action die; on a 1-3, you are corrupted, or you must Face Desolation.',
+    ],
+  },
+  {
+    name: 'Oathbreaker',
+    category: 'Path',
+    abilities: [
+      'This counts as a debility. When you Swear an Iron Vow (extreme or greater) to redeem yourself, take +2 momentum on each milestone you reach.',
+      'When you Secure an Advantage or Compel by reaffirming your commitment to your redemption quest, add +1 and take +1 momentum on a hit.',
+      'When you Fulfill Your Vow on your marked quest and score a hit, your redemption is complete. Take +1 to a stat of your choice and discard this asset.',
+    ],
+  },
+  {
+    name: 'Spirit-Bound',
+    category: 'Path',
+    abilities: [
+      'When you consult your spirit for insight, you may Secure an Advantage or Gather Information; add +1 and take +2 momentum on a hit. On a weak hit, you must also Endure Stress (1 stress).',
+      'When you Face Death, your spirit guides you. Add +1. On a strong hit, take 1 experience.',
+      'When you Fulfill Your Vow (formidable or greater) in service to your spirit, choose one: Let the spirit go (take 2 experience per ability marked on this asset) or Deepen your connection (add +1 more when consulting your spirit).',
     ],
   },
 ];

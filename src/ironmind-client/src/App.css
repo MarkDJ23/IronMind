@@ -326,3 +326,136 @@
   transition: opacity 0.15s, background 0.15s;
 }
 .pinned-card-tick:hover { background: var(--accent-dim); }
+
+/* ── Active Site Bar ──────────────────────────────────────── */
+.site-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.site-bar-name {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.site-bar-badges {
+  display: flex;
+  gap: 6px;
+}
+
+.site-bar-badge {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: capitalize;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.site-bar-badge--theme {
+  background: rgba(138, 79, 255, 0.15);
+  color: #b48cff;
+  border: 1px solid rgba(138, 79, 255, 0.3);
+}
+
+.site-bar-badge--domain {
+  background: rgba(79, 180, 255, 0.15);
+  color: #6cc4ff;
+  border: 1px solid rgba(79, 180, 255, 0.3);
+}
+
+.site-bar-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.site-bar-box {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border-light);
+  border-radius: 3px;
+  background: var(--surface-raise);
+  transition: background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.site-bar-box.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.site-bar-progress {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  margin-left: 4px;
+}
+
+.site-bar-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.site-bar-btn {
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-raise);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  white-space: nowrap;
+}
+
+.site-bar-btn--mark {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.site-bar-btn--mark:hover {
+  background: var(--accent-dim);
+  color: #fff;
+}
+
+.site-bar-btn--locate {
+  color: var(--gold, #c8601a);
+  border-color: var(--accent-dim);
+}
+
+.site-bar-btn--locate:hover {
+  background: var(--accent-dim);
+  color: #fff;
+}
+
+.site-bar-btn--escape {
+  color: var(--text-muted);
+  font-style: italic;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.site-bar-btn--clear {
+  color: var(--text-muted);
+}
+
+.site-bar-btn--clear:hover {
+  color: var(--red);
+  border-color: var(--red-border);
+  background: var(--red-bg);
+}

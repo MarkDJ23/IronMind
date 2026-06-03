@@ -8,7 +8,7 @@ import type {
 import {
   fetchState, sendMessage, sendRoll,
   createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
-  deleteProgressTrack, rollOracle, askOracle,
+  deleteProgressTrack, rollOracle, askOracle, patchJournal, completeProgress,
   type StreamCallbacks, type TokenUsage, type JournalTrack,
 } from './services/api';
 import { refreshTokens, logout as authLogout } from './services/auth';
@@ -65,7 +65,213 @@ const DEFAULT_CHARACTER: CharacterState = {
   health: 5, spirit: 5, supply: 5,
   momentum: 2, momentumMax: 10, momentumReset: 2,
   conditions: [],
+  failureProgress: 0,
 };
+
+const FAILURE_XP: Record<string, number> = { strong_hit: 3, weak_hit: 2, miss: 1 };
+
+const RANK_ORDER = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'];
+
+function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel }: {
+  activeDelve: ProgressTrack;
+  campaignId: string;
+  onComplete: () => void;
+  onCancel: () => void;
+}) {
+  const [c1, setC1] = useState<number | null>(null);
+  const [c2, setC2] = useState<number | null>(null);
+  const progressScore = Math.floor(activeDelve.progress / 4);
+
+  const roll = () => {
+    setC1(Math.ceil(Math.random() * 10));
+    setC2(Math.ceil(Math.random() * 10));
+  };
+
+  const outcome = c1 != null && c2 != null
+    ? (progressScore > c1 && progressScore > c2 ? 'strong_hit'
+      : progressScore > c1 || progressScore > c2 ? 'weak_hit'
+      : 'miss')
+    : null;
+
+  const isMatch = c1 != null && c2 != null && c1 === c2;
+
+  const handleStrongHit = async () => {
+    if (activeDelve.id) await completeProgress(campaignId, activeDelve.id, 'strong_hit');
+    onComplete();
+  };
+
+  const handleWeakHit = async () => {
+    if (activeDelve.id) await completeProgress(campaignId, activeDelve.id, 'weak_hit');
+    onComplete();
+  };
+
+  const handleMiss = async () => {
+    if (activeDelve.id) {
+      const currentIdx = RANK_ORDER.indexOf(activeDelve.rank);
+      const newRank = currentIdx < RANK_ORDER.length - 1 ? RANK_ORDER[currentIdx + 1] : activeDelve.rank;
+      await setProgress(campaignId, activeDelve.id, 4, newRank);
+    }
+    onCancel();
+  };
+
+  return (
+    <div className="dice-overlay" onClick={onCancel}>
+      <div className="dice-panel" onClick={e => e.stopPropagation()}>
+        <button className="dice-close" onClick={onCancel}>✕</button>
+        <div className="dice-title">
+          <span className="dice-move-name">Locate Your Objective</span>
+          <p className="dice-trigger">{activeDelve.name}</p>
+        </div>
+        <div className="dice-stat-badge">
+          <span className="dice-stat-label">Progress</span>
+          <span className="dice-stat-value">{progressScore}</span>
+        </div>
+        <div className="dice-area">
+          {c1 != null && c2 != null ? (
+            <>
+              <div className="dice-challenge-row">
+                <div className="die score-die">
+                  <span className="die-label">Progress</span>
+                  <span className="die-value">{progressScore}</span>
+                </div>
+                <span className="dice-vs">vs</span>
+                <div className={`die challenge-die${progressScore > c1 ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{c1}</span>
+                </div>
+                <div className={`die challenge-die${progressScore > c2 ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{c2}</span>
+                </div>
+              </div>
+              {outcome && (
+                <div className={`dice-outcome dice-outcome--${outcome}`}>
+                  {outcome === 'strong_hit' ? 'Strong Hit' : outcome === 'weak_hit' ? 'Weak Hit' : 'Miss'}
+                  {isMatch && <span className="dice-match">Match!</span>}
+                </div>
+              )}
+              <p className="fulfill-xp-info">
+                {outcome === 'strong_hit' && 'You locate your objective and the site is cleared. Choose: +1 momentum, or make another move with +1.'}
+                {outcome === 'weak_hit' && 'You locate your objective, but a complication or danger stands in your way.'}
+                {outcome === 'miss' && 'Your objective falls out of reach. Clear all but one progress and raise the rank by one.'}
+              </p>
+            </>
+          ) : (
+            <p className="dice-prompt">Roll the challenge dice against your delve progress.</p>
+          )}
+        </div>
+        <div className="dice-actions">
+          {c1 != null ? (
+            <>
+              <button className="dice-btn dice-btn--roll" onClick={roll}>Re-Roll</button>
+              {outcome === 'strong_hit' && (
+                <button className="dice-btn dice-btn--submit" onClick={handleStrongHit}>
+                  Complete Site
+                </button>
+              )}
+              {outcome === 'weak_hit' && (
+                <button className="dice-btn dice-btn--submit" onClick={handleWeakHit}>
+                  Complete Site
+                </button>
+              )}
+              {outcome === 'miss' && (
+                <button className="dice-btn dice-btn--burn" onClick={handleMiss}>
+                  Clear Progress
+                </button>
+              )}
+            </>
+          ) : (
+            <button className="dice-btn dice-btn--roll" onClick={roll}>Roll Progress</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LearnFromFailuresModal({ failureProgress, onComplete, onCancel }: {
+  failureProgress: number;
+  onComplete: (xp: number) => void;
+  onCancel: () => void;
+}) {
+  const [c1, setC1] = useState<number | null>(null);
+  const [c2, setC2] = useState<number | null>(null);
+  const progressScore = Math.floor(failureProgress / 4);
+
+  const roll = () => {
+    setC1(Math.ceil(Math.random() * 10));
+    setC2(Math.ceil(Math.random() * 10));
+  };
+
+  const outcome = c1 != null && c2 != null
+    ? (progressScore > c1 && progressScore > c2 ? 'strong_hit'
+      : progressScore > c1 || progressScore > c2 ? 'weak_hit'
+      : 'miss')
+    : null;
+
+  const isMatch = c1 != null && c2 != null && c1 === c2;
+  const xp = outcome ? FAILURE_XP[outcome] : 0;
+
+  return (
+    <div className="dice-overlay" onClick={onCancel}>
+      <div className="dice-panel" onClick={e => e.stopPropagation()}>
+        <button className="dice-close" onClick={onCancel}>✕</button>
+        <div className="dice-title">
+          <span className="dice-move-name">Learn from Your Failures</span>
+          <p className="dice-trigger">Reflect on your hardships and missteps.</p>
+        </div>
+        <div className="dice-stat-badge">
+          <span className="dice-stat-label">Failures</span>
+          <span className="dice-stat-value">{progressScore}</span>
+        </div>
+        <div className="dice-area">
+          {c1 != null && c2 != null ? (
+            <>
+              <div className="dice-challenge-row">
+                <div className="die score-die">
+                  <span className="die-label">Progress</span>
+                  <span className="die-value">{progressScore}</span>
+                </div>
+                <span className="dice-vs">vs</span>
+                <div className={`die challenge-die${progressScore > c1 ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{c1}</span>
+                </div>
+                <div className={`die challenge-die${progressScore > c2 ? ' beaten' : ' beats'}`}>
+                  <span className="die-value">{c2}</span>
+                </div>
+              </div>
+              {outcome && (
+                <div className={`dice-outcome dice-outcome--${outcome}`}>
+                  {outcome === 'strong_hit' ? 'Strong Hit' : outcome === 'weak_hit' ? 'Weak Hit' : 'Miss'}
+                  {isMatch && <span className="dice-match">Match!</span>}
+                </div>
+              )}
+              <p className="fulfill-xp-info">
+                {outcome === 'strong_hit' && `You commit to a dramatic change. Take ${xp} experience.`}
+                {outcome === 'weak_hit' && `You learn from your mistakes. Take ${xp} experience.`}
+                {outcome === 'miss' && `You've learned the wrong lessons. Take ${xp} experience.`}
+              </p>
+            </>
+          ) : (
+            <p className="dice-prompt">Roll the challenge dice against your failure progress.</p>
+          )}
+        </div>
+        <div className="dice-actions">
+          {c1 != null ? (
+            <>
+              <button className="dice-btn dice-btn--roll" onClick={roll}>Re-Roll</button>
+              {outcome && (
+                <button className="dice-btn dice-btn--submit" onClick={() => onComplete(xp)}>
+                  Clear Failures (+{xp} XP)
+                </button>
+              )}
+            </>
+          ) : (
+            <button className="dice-btn dice-btn--roll" onClick={roll}>Roll Progress</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function PinnedTrackCard({
   track, campaignId, onUnpin, onUpdate,
@@ -193,6 +399,8 @@ export default function App() {
   const [campaignId, setCampaignId] = useState<string | null>(null);
   const [campaignName, setCampaignName] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [learnFailuresOpen, setLearnFailuresOpen] = useState(false);
+  const [locateObjectiveOpen, setLocateObjectiveOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [combatOpen, setCombatOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
@@ -241,6 +449,7 @@ export default function App() {
   const [mapOpen, setMapOpen] = useState(false);
   const [mapJourneySidebar, setMapJourneySidebar] = useState(false);
   const [journeySuggestion, setJourneySuggestion] = useState<{ name: string; rank: string } | null>(null);
+  const [siteSuggestion, setSiteSuggestion] = useState<{ name: string; theme: string; domain: string; rank: string } | null>(null);
   const [combatPos, setCombatPos] = useState<{ x: number; y: number } | null>(null);
   const [progressPos, setProgressPos] = useState<{ x: number; y: number } | null>(null);
   const [oraclePos, setOraclePos] = useState<{ x: number; y: number } | null>(null);
@@ -652,17 +861,10 @@ export default function App() {
     setMapOpen(true);
   }, []);
 
-  const handleInlineSiteClick = useCallback(async (suggestion: { name: string; theme: string; domain: string; rank: string }) => {
-    if (!campaignId) return;
-    const track = await createProgressTrack(campaignId, {
-      type: 'delve',
-      name: suggestion.name,
-      rank: suggestion.rank,
-      theme: suggestion.theme,
-      domain: suggestion.domain,
-    });
-    setActiveDelve({ id: track.id, name: track.name, rank: track.rank, progress: track.progress, theme: suggestion.theme, domain: suggestion.domain });
-  }, [campaignId]);
+  const handleInlineSiteClick = useCallback((suggestion: { name: string; theme: string; domain: string; rank: string }) => {
+    setSiteSuggestion(suggestion);
+    setJournalOpen(true);
+  }, []);
 
   const handleMeterChange = useCallback((meter: 'health' | 'spirit' | 'supply', value: number) => {
     if (!campaignId) return;
@@ -688,6 +890,39 @@ export default function App() {
     setMessages(prev => prev.slice(0, messageIndex));
     handlePlayerMessage(text);
   }, [campaignId, messages.length, handlePlayerMessage]);
+
+  const handleRerollMessage = useCallback(async (messageIndex: number, rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean }) => {
+    if (!campaignId) return;
+    const msg = messages[messageIndex];
+    if (!msg) return;
+    const deleteCount = messages.length - messageIndex;
+    const result = await truncateMessages(campaignId, deleteCount);
+    if (!result.ok) {
+      setToastMessage(result.error ?? 'Edit failed.');
+      setToastKey(k => k + 1);
+      return;
+    }
+    setMessages(prev => prev.slice(0, messageIndex));
+    const moveMatch = msg.content.match(/^\[(.+?)\s*—/);
+    const moveName = moveMatch?.[1]?.trim().toLowerCase();
+    const move = moveName ? ALL_MOVES_BY_NAME.get(moveName) : null;
+    if (move) {
+      setPendingMove({
+        moveId: move.id,
+        moveName: move.name,
+        trigger: move.trigger,
+        stat: move.stat,
+        statValue: rollResult.statValue,
+        pendingContent: move.name,
+      });
+      setRollInit({
+        adds: rollResult.bonus,
+        actionDie: Math.ceil(Math.random() * 6),
+        challenge1: Math.ceil(Math.random() * 10),
+        challenge2: Math.ceil(Math.random() * 10),
+      });
+    }
+  }, [campaignId, messages]);
 
   const handleConditionsChange = useCallback((conditions: string[]) => {
     if (!campaignId) return;
@@ -835,10 +1070,56 @@ export default function App() {
         onOracle={() => { setOracleOpen(!oracleOpen); setOraclePos(null); }}
         oracleOpen={oracleOpen}
         oracleBtnRef={oracleBtnRef}
+        includeDelve={includeDelve}
+        onLearnFailures={() => setLearnFailuresOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onBackToMenu={handleBackToMenu}
         exchangeCount={exchangeCount}
       />
+
+      {activeDelve && campaignId && (
+        <div className="site-bar">
+          <span className="site-bar-name">{activeDelve.name}</span>
+          <div className="site-bar-badges">
+            {activeDelve.theme && <span className="site-bar-badge site-bar-badge--theme">{activeDelve.theme}</span>}
+            {activeDelve.domain && <span className="site-bar-badge site-bar-badge--domain">{activeDelve.domain}</span>}
+          </div>
+          <div className="site-bar-track">
+            {Array.from({ length: 10 }, (_, i) => (
+              <div
+                key={i}
+                className={`site-bar-box${i < Math.floor(activeDelve.progress / 4) ? ' filled' : ''}`}
+              />
+            ))}
+            <span className="site-bar-progress">{Math.floor(activeDelve.progress / 4)}/10</span>
+          </div>
+          <div className="site-bar-actions">
+            <button className="site-bar-btn site-bar-btn--mark" onClick={async () => {
+              if (!activeDelve?.id || !campaignId) return;
+              const res = await tickProgress(campaignId, activeDelve.id);
+              setActiveDelve(prev => prev ? { ...prev, progress: res.progress } : prev);
+            }}>Mark</button>
+            <button className="site-bar-btn site-bar-btn--mark" onClick={() => {
+              const move = ALL_MOVES_BY_NAME.get('delve the depths');
+              if (move) {
+                const statValue = move.stat === 'any' ? 2 : (character[move.stat as keyof CharacterState] as number ?? 2);
+                handlePaletteRollMove(move, statValue);
+              }
+            }}>Delve</button>
+            <button className="site-bar-btn site-bar-btn--locate" onClick={() => setLocateObjectiveOpen(true)}>Locate</button>
+            <span className="site-bar-btn site-bar-btn--escape">Escape</span>
+            <button
+              className="site-bar-btn site-bar-btn--clear"
+              onClick={async () => {
+                if (activeDelve.id) await completeProgress(campaignId, activeDelve.id);
+                setActiveDelve(null);
+              }}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="app-body">
         <div className="ic-panel">
@@ -846,6 +1127,7 @@ export default function App() {
             messages={messages}
             streamingText={streaming}
             onEditMessage={(text, index) => handleEditMessage(text, index)}
+            onRerollMessage={handleRerollMessage}
             onMoveClick={handleInlineMoveClick}
             onVowClick={handleInlineVowClick}
             onJourneyClick={handleInlineJourneyClick}
@@ -1140,7 +1422,15 @@ export default function App() {
           pinnedIds={pinnedTracks.map(t => t.id)}
           onPin={handlePin}
           onUnpin={handleUnpin}
-          onClose={() => setJournalOpen(false)}
+          onClose={() => { setJournalOpen(false); setSiteSuggestion(null); }}
+          includeDelve={includeDelve}
+          siteSuggestion={siteSuggestion}
+          onSiteRemoved={() => setActiveDelve(null)}
+          onSiteUpdated={(progress, rank) => setActiveDelve(prev => prev ? { ...prev, progress, ...(rank ? { rank } : {}) } : prev)}
+          onSiteCreated={(track) => {
+            setActiveDelve({ id: track.id, name: track.name, rank: track.rank, progress: track.progress, theme: track.theme, domain: track.domain });
+            setSiteSuggestion(null);
+          }}
         />
       )}
 
@@ -1190,6 +1480,35 @@ export default function App() {
 
       {publishOpen && campaignId && (
         <PublishModal campaignId={campaignId} onClose={() => setPublishOpen(false)} />
+      )}
+
+      {locateObjectiveOpen && activeDelve && campaignId && (
+        <LocateObjectiveModal
+          activeDelve={activeDelve}
+          campaignId={campaignId}
+          onComplete={() => {
+            setActiveDelve(null);
+            setLocateObjectiveOpen(false);
+          }}
+          onCancel={() => setLocateObjectiveOpen(false)}
+        />
+      )}
+
+      {learnFailuresOpen && campaignId && (
+        <LearnFromFailuresModal
+          failureProgress={character.failureProgress}
+          onComplete={(xp) => {
+            setCharacter(prev => ({ ...prev, failureProgress: 0 }));
+            patchCharacter(campaignId, { failureProgress: 0 });
+            if (xp > 0) {
+              fetchJournal(campaignId).then(j => {
+                patchJournal(campaignId, { experienceEarned: j.experienceEarned + xp });
+              });
+            }
+            setLearnFailuresOpen(false);
+          }}
+          onCancel={() => setLearnFailuresOpen(false)}
+        />
       )}
     </div>
   );

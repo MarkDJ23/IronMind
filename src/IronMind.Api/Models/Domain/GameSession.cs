@@ -11,6 +11,7 @@ public class GameSession
     public ProgressTrack? ActiveDelve { get; set; }
     public List<ProgressTrack> ActiveVows { get; set; } = [];
     public List<ProgressTrack> ActiveConnections { get; set; } = [];
+    public List<Threat> ActiveThreats { get; set; } = [];
 
     // +1 forward from Secure an Advantage
     public int ForwardBonus { get; set; } = 0;
