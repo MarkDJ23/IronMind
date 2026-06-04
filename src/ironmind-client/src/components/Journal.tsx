@@ -28,6 +28,7 @@ interface Props {
   onSiteCreated?: (track: JournalTrack & { theme?: string; domain?: string }) => void;
   onSiteRemoved?: () => void;
   onSiteUpdated?: (progress: number, rank?: string) => void;
+  onRiskZonesChange?: (value: boolean) => void;
   siteSuggestion?: SiteSuggestion | null;
 }
 
@@ -319,7 +320,7 @@ function TrackCard({
   );
 }
 
-export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includeDelve, onSiteCreated, onSiteRemoved, onSiteUpdated, siteSuggestion }: Props) {
+export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includeDelve, onSiteCreated, onSiteRemoved, onSiteUpdated, onRiskZonesChange, siteSuggestion }: Props) {
   const [tab, setTab] = useState<Tab>(siteSuggestion ? 'sites' : 'character');
   const [data, setData] = useState<JournalData | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -377,6 +378,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
     'Rare (94-95)', 'Rare (96-97)', 'Rare (98-99)', 'Unforeseen (00)',
   ];
   const [siteDenizens, setSiteDenizens] = useState<string[]>(Array(12).fill(''));
+  const [siteRiskZones, setSiteRiskZones] = useState(false);
 
   // Threats state
   const [threats, setThreats] = useState<Threat[]>([]);
@@ -554,8 +556,10 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
     }
     setData(prev => prev ? { ...prev, progressTracks: [...prev.progressTracks, track] } : prev);
     onSiteCreated?.({ ...track, theme: siteTheme, domain: siteDomain, denizenMatrix: filledDenizens.length > 0 ? filledDenizens.map(d => ({ ...d, floor: 0, ceiling: 0, label: DENIZEN_LABELS[d.slotIndex] })) : undefined });
+    onRiskZonesChange?.(siteRiskZones);
     setSiteName('');
     setSiteDenizens(Array(12).fill(''));
+    setSiteRiskZones(false);
     setShowSiteCreate(false);
   };
 
@@ -1258,6 +1262,10 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
                       ))}
                     </div>
                   </details>
+                  <label className="site-riskzones-toggle">
+                    <input type="checkbox" checked={siteRiskZones} onChange={e => setSiteRiskZones(e.target.checked)} />
+                    Use Risk Zones
+                  </label>
                   <button className="site-create-begin" onClick={handleCreateSite} disabled={!siteName.trim()}>
                     Begin Delve
                   </button>

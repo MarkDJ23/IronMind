@@ -1198,6 +1198,15 @@
   color: var(--bg);
 }
 
+.site-riskzones-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
 .site-create-begin:disabled {
   opacity: 0.4;
   cursor: default;
@@ -1210,31 +1219,40 @@
 .site-denizen-grid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   margin-top: 6px;
 }
 
 .site-denizen-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .site-denizen-label {
   font-size: var(--text-xs);
   color: var(--text-muted);
-  min-width: 130px;
+  width: 140px;
   flex-shrink: 0;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .site-denizen-input {
   flex: 1;
   font-family: inherit;
   font-size: var(--text-xs);
-  padding: 3px 8px;
-  border: 1px solid var(--border-light);
+  padding: 4px 8px;
+  border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-raise);
   color: var(--text);
+  min-width: 0;
 }
+
+.site-denizen-input:focus {
+  border-color: var(--accent-dim);
+  outline: none;
+}
+
 

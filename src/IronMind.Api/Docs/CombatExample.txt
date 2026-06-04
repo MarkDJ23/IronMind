@@ -1,44 +1,52 @@
+[Reveal a Danger] — narrate what Sielco Cercya encounters.
+
+The tracks were a distraction.
+
+
+You're halfway down the ravine wall, picking handholds in the frost-cracked granite, when the smell hits you full — not from below but from above and to your left, where a ledge cuts into the rock face. You glance up.
+
+
+The thing is already moving.
+
+
+It drops before you can react. Not falling — leaping, controlled, with the ease of something that has done this a thousand times on terrain exactly like this. It lands on the ravine wall three feet above you, claws finding purchase in the stone like the granite is soft clay, and for a moment you see it clearly.
+
+
+A great cat. But wrong. The fur is pale as birchbark, almost translucent at the edges, and the eyes are solid white — no pupil, no iris, just white. Too large. Ribs visible through the hide, but not from starvation. From something else. The cold has gotten into it somehow, made it part of itself.
+
+
+It doesn't growl. It watches you with those blank white eyes, utterly silent, one massive paw raised and ready.
+
+
+You are on a cliff face with no footing to fight from and nowhere to go but down — and down is forty feet of open air above frozen stone.
+
+Strong Hit (Match!)
+[6 + 1 = 7] vs [4, 4]
+[Enter the Fray — heart (1)]
+
+Took: +2 momentum
+
+Added Great Cat at dangerous rank
+
 Weak Hit
-[2 + 2 = 4] vs [8, 2]
-[Heal — wits (2)]
+[3 + 2 = 5] vs [6, 3]
+[Strike — edge (2)]
 
-Ryu kneels down to treat his wounds.
+Sielco stares at it for a moment, then launches a fireball from his hand at the creature, surprising himself. But the fear settles to a strange edge.
 
-You kneel beside him and pull his hand away from the wound. A shallow cut across the ribs — ugly, bleeding freely, but not deep enough to kill. You've seen worse.
-
-
-You tear a strip from his bedroll and pack the wound with dried yarrow from the pouch at your belt. Thomek hisses through his teeth but holds still. You bind it tight, pressing his own hand back over the dressing.
+The fire comes from somewhere you didn't know you had.
 
 
-"Hold this. Don't move."
+Your free hand leaves the rock face and the flame is just there — a tight, spinning mass of it, orange-white at the core — and you hurl it without thinking. It catches the cat across the flank and the creature screams, a sound like tearing metal, nothing like an animal should make. It recoils from the wall, scrambling sideways along the rock face, and for a moment you have space.
 
 
-He'll live, but the binding is rough work — done fast, in the dark, with goblins howling outside. It'll stop the bleeding for now. Nothing more.
+But the movement costs you. Your grip hand slips on frost-slicked stone. You catch yourself three feet lower, fingers screaming, boots scrabbling for purchase. The cat recovers faster than it should — singed fur already crusting with ice where the fire touched it, like the cold in its flesh is fighting back.
 
 
-Thomek's eyes are already drifting. The shock is setting in. He won't be fighting tonight, and he won't be running far.
+It drops to the ravine floor below you and begins to pace. Cutting off the bottom. White eyes never leaving you.
 
 
-Outside, the screaming has shifted south. The goblins are moving through the village faster than you expected. Whatever time you had, you've spent some of it here.
-
-I rush to Koshukei's hut
-
-You leave Thomek propped against the wall and move back into the smoke. The village is a maze of flickering shadows now — three, four huts burning, the flames casting everything in shades of orange and black.
+You're still on the wall. Initiative has shifted — it's between you and the frozen streambed now, and it knows you have to come down eventually.
 
 
-You run south, keeping your sword low. The mud path between the huts is churned with footprints — bare feet, boot prints, and the shallow scraping tracks of goblin claws. You pass a body face-down in the dirt. One of the farmers. You don't stop.
-
-
-Koshukei's hut sits at the southern edge of Kelcha, backed against a stand of birch trees. As you round the last corner, you see it — the door is barred from the outside with a heavy branch wedged through the handles. From within, the muffled sound of children crying.
-
-
-Three goblins crouch in front of the hut. Two are small — scouts, armed with jagged knives. The third is broader, carrying a notched axe and barking orders in their gnotted tongue. They haven't seen you yet. The big one gestures toward the tree line, then back at the door. They're arguing about something — whether to drag the hut's occupants out now or come back for them.
-
-
-Beyond the hut, at the edge of the firelight, you catch movement in the birch trees. More shapes. A second group, heading toward the Ashwood with captives stumbling between them.
-
-
-The three goblins are between you and that barred door.
-
-
-You could charge them before they know you're here — Strike +iron — or try to circle through the birch trees and catch them off guard.
+You can fight your way down to it, or try to reposition along the wall first.

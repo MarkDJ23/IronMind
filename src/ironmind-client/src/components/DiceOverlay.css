@@ -374,6 +374,29 @@
 .dice-panel::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
 .dice-panel::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
 
+/* ── Narrate move input ────────────────────────────────── */
+.narrate-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  padding: 8px 10px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  background: var(--surface-raise);
+  color: var(--text);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.narrate-input:focus {
+  border-color: var(--accent-dim);
+  outline: none;
+}
+
+.narrate-input::placeholder {
+  color: var(--text-dim);
+}
+
 /* ── Fulfill info ──────────────────────────────────────── */
 .fulfill-xp-info {
   color: var(--text-muted);

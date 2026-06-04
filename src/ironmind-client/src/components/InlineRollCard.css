@@ -236,6 +236,11 @@
   margin-left: 6px;
 }
 
+.irc-initiative-link { font-weight: 700; }
+.irc-initiative--gain { color: #6cd88a; }
+.irc-initiative--lose { color: #e66a5a; }
+.irc-initiative-link:disabled { opacity: 0.7; }
+
 .irc-outcome-desc {
   font-size: var(--text-sm);
   color: inherit;

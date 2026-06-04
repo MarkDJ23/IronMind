@@ -38,6 +38,7 @@ public class GameStateResponse
     public string? CurrentLocation { get; set; }
     public bool IncludeDelve { get; set; }
     public int ExchangeCount { get; set; }
+    public bool? PlayerHasInitiative { get; set; }
 }
 
 public class CharacterStateDto
@@ -188,6 +189,7 @@ public class StateDiffEvent
     public List<ProgressTrackDto> ActiveVows { get; set; } = [];
     public string? CurrentLocation { get; set; }
     public string? ProgressToast { get; set; }
+    public bool? PlayerHasInitiative { get; set; }
 }
 
 public class ContextMemoryResponse

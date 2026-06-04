@@ -402,6 +402,8 @@ export default function App() {
   const [learnFailuresOpen, setLearnFailuresOpen] = useState(false);
   const [locateObjectiveOpen, setLocateObjectiveOpen] = useState(false);
   const [delveOracleChoice, setDelveOracleChoice] = useState<string | null>(null);
+  const [narratePrompt, setNarratePrompt] = useState<string | null>(null);
+  const [narrateExtra, setNarrateExtra] = useState('');
   const [journalOpen, setJournalOpen] = useState(false);
   const [combatOpen, setCombatOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
@@ -431,6 +433,8 @@ export default function App() {
   const [gameLoading, setGameLoading] = useState(false);
   const [character, setCharacter] = useState<CharacterState>(DEFAULT_CHARACTER);
   const [activeCombat, setActiveCombat] = useState<ProgressTrack[]>([]);
+  const [playerHasInitiative, setPlayerHasInitiative] = useState<boolean | null>(null);
+  const [useRiskZones, setUseRiskZones] = useState(false);
   const [activeVows, setActiveVows] = useState<ProgressTrack[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const textBuffer = useTextBuffer();
@@ -1067,7 +1071,7 @@ export default function App() {
           <div className="site-bar-badges">
             {activeDelve.theme && <span className="site-bar-badge site-bar-badge--theme">{activeDelve.theme}</span>}
             {activeDelve.domain && <span className="site-bar-badge site-bar-badge--domain">{activeDelve.domain}</span>}
-            {(() => {
+            {useRiskZones && (() => {
               const boxes = Math.floor(activeDelve.progress / 4);
               const zone = boxes <= 3 ? 'low' : boxes <= 7 ? 'medium' : 'high';
               const label = boxes <= 3 ? 'Low Risk' : boxes <= 7 ? 'Med Risk' : 'High Risk';
@@ -1175,6 +1179,7 @@ export default function App() {
                   });
                 }}
                 onOpenCombat={() => setCombatOpen(true)}
+                onInitiativeChange={setPlayerHasInitiative}
                 onFollowUp={(moveId, moveName, stat, _statValue) => {
                   const statMap: Record<string, number> = {
                     edge: character.edge, heart: character.heart, iron: character.iron,
@@ -1203,12 +1208,11 @@ export default function App() {
             includeDelve={includeDelve}
             onRollMove={handlePaletteRollMove}
             onNarrateMove={(moveName) => {
-              if (moveName === 'Discover a Site') {
-                handlePlayerMessage(`${character.name} discovers a site.`);
-              } else if (moveName === 'Find an Opportunity' || moveName === 'Reveal a Danger') {
+              if (moveName === 'Find an Opportunity' || moveName === 'Reveal a Danger') {
                 setDelveOracleChoice(moveName);
               } else {
-                handlePlayerMessage(moveName);
+                setNarratePrompt(moveName);
+                setNarrateExtra(moveName);
               }
             }}
             onProgressMove={(move) => {
@@ -1304,11 +1308,14 @@ export default function App() {
           <CombatPanel
             campaignId={campaignId}
             combatants={activeCombat}
+            playerHasInitiative={playerHasInitiative}
             onUpdate={() => {
               fetchState(campaignId).then(state => {
                 setActiveCombat(state.activeCombat ?? []);
               });
             }}
+            onRollMove={handlePaletteRollMove}
+            onInitiativeToggle={setPlayerHasInitiative}
             onEndFight={(progress) => {
               const move = ALL_MOVES_BY_NAME.get('end the fight');
               if (move) {
@@ -1431,6 +1438,7 @@ export default function App() {
           siteSuggestion={siteSuggestion}
           onSiteRemoved={() => setActiveDelve(null)}
           onSiteUpdated={(progress, rank) => setActiveDelve(prev => prev ? { ...prev, progress, ...(rank ? { rank } : {}) } : prev)}
+          onRiskZonesChange={setUseRiskZones}
           onSiteCreated={(track) => {
             setActiveDelve({ id: track.id, name: track.name, rank: track.rank, progress: track.progress, theme: track.theme, domain: track.domain });
             setSiteSuggestion(null);
@@ -1496,6 +1504,42 @@ export default function App() {
           }}
           onCancel={() => setLocateObjectiveOpen(false)}
         />
+      )}
+
+      {narratePrompt && (
+        <div className="dice-overlay" onClick={() => setNarratePrompt(null)}>
+          <div className="dice-panel" onClick={e => e.stopPropagation()} style={{ maxWidth: 380 }}>
+            <button className="dice-close" onClick={() => setNarratePrompt(null)}>✕</button>
+            <div className="dice-title">
+              <span className="dice-move-name">{narratePrompt}</span>
+            </div>
+            <textarea
+              className="narrate-input"
+              placeholder="Add context (optional)..."
+              value={narrateExtra}
+              onChange={e => setNarrateExtra(e.target.value)}
+              rows={3}
+              autoFocus
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  const msg = narrateExtra.trim() || narratePrompt;
+                  handlePlayerMessage(msg);
+                  setNarratePrompt(null);
+                }
+              }}
+            />
+            <div className="dice-actions" style={{ gap: 8 }}>
+              <button className="dice-btn dice-btn--submit" onClick={() => {
+                const msg = narrateExtra.trim()
+                  ? `[${narratePrompt}] ${narrateExtra.trim()}`
+                  : narratePrompt;
+                handlePlayerMessage(msg);
+                setNarratePrompt(null);
+              }}>Send</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {delveOracleChoice && (

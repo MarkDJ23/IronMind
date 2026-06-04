@@ -58,6 +58,100 @@
 .combat-add__btn:hover:not(:disabled) { opacity: 0.85; }
 .combat-add__btn:disabled { opacity: 0.4; cursor: default; }
 
+.combat-initiative {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.combat-initiative--player {
+  border-color: rgba(79, 200, 100, 0.3);
+  background: rgba(79, 200, 100, 0.06);
+}
+
+.combat-initiative--foe {
+  border-color: rgba(230, 80, 60, 0.3);
+  background: rgba(230, 80, 60, 0.06);
+}
+
+
+.combat-initiative__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.combat-initiative__toggle:hover .combat-initiative__dot {
+  transform: scale(1.3);
+}
+
+.combat-initiative__toggle:hover .combat-initiative__label {
+  opacity: 0.8;
+}
+
+.combat-initiative__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.combat-initiative--player .combat-initiative__dot {
+  background: #6cd88a;
+  box-shadow: 0 0 6px rgba(79, 200, 100, 0.5);
+}
+
+.combat-initiative--foe .combat-initiative__dot {
+  background: #e66a5a;
+  box-shadow: 0 0 6px rgba(230, 80, 60, 0.5);
+}
+
+
+.combat-initiative__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.combat-initiative--player .combat-initiative__label { color: #6cd88a; }
+.combat-initiative--foe .combat-initiative__label { color: #e66a5a; }
+
+.combat-initiative__moves {
+  display: flex;
+  gap: 4px;
+  flex-basis: 100%;
+  margin-top: 2px;
+}
+
+.combat-initiative__btn {
+  flex: 1;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-raise);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.combat-initiative__btn:hover {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+
 .combat-empty {
   color: var(--text-muted);
   font-size: var(--text-xs);
@@ -104,16 +198,22 @@
 }
 
 .combat-foe__remove {
-  background: none;
-  border: none;
-  color: var(--text-dim);
+  background: var(--surface-raise);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
   font-size: var(--text-xs);
+  font-family: inherit;
   cursor: pointer;
-  padding: 0 4px;
-  transition: color 0.15s;
+  padding: 2px 6px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.combat-foe__remove:hover { color: var(--red); }
+.combat-foe__remove:hover {
+  color: var(--red);
+  border-color: var(--red-border);
+  background: var(--red-bg);
+}
 
 .combat-foe__bar {
   display: flex;

@@ -163,6 +163,8 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
   const [accountOpen, setAccountOpen] = useState(false);
   const [contextMemoryOpen, setContextMemoryOpen] = useState(false);
   const [clearConfirm, setClearConfirm] = useState(false);
+  const [clearCode, setClearCode] = useState('');
+  const [clearInput, setClearInput] = useState('');
   const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
@@ -262,22 +264,45 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
                 Share Campaign
               </button>
             )}
-            {authUser?.isAdmin && onClearCampaign && (
+            {onClearCampaign && (
               !clearConfirm ? (
                 <button
                   className="settings-account-btn settings-context-btn settings-danger-btn"
-                  onClick={() => setClearConfirm(true)}
+                  onClick={() => {
+                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+                    let code = '';
+                    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+                    setClearCode(code);
+                    setClearInput('');
+                    setClearConfirm(true);
+                  }}
                 >
                   Clear Campaign
                 </button>
               ) : (
                 <div className="settings-clear-confirm">
-                  <span className="settings-clear-warn">This will delete all messages and context memory. Are you sure?</span>
+                  <span className="settings-clear-warn">This will delete all messages and context memory. This cannot be undone.</span>
+                  <p className="settings-clear-warn" style={{ margin: '6px 0 0' }}>
+                    Type <span style={{ fontWeight: 700, color: 'var(--red)', letterSpacing: '0.1em' }}>{clearCode}</span> to confirm:
+                  </p>
+                  <input
+                    className="settings-clear-code-input"
+                    value={clearInput}
+                    onChange={e => setClearInput(e.target.value)}
+                    placeholder={clearCode}
+                    autoFocus
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' && clearInput.toUpperCase() === clearCode) {
+                        setClearing(true);
+                        clearCampaign(campaignId!).then(() => { onClearCampaign(); onClose(); }).catch(() => {}).finally(() => setClearing(false));
+                      }
+                    }}
+                  />
                   <div className="settings-clear-actions">
                     <button className="settings-account-btn" onClick={() => setClearConfirm(false)}>Cancel</button>
                     <button
                       className="settings-account-btn settings-danger-btn"
-                      disabled={clearing}
+                      disabled={clearing || clearInput.toUpperCase() !== clearCode}
                       onClick={async () => {
                         setClearing(true);
                         try {
@@ -288,7 +313,7 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
                         setClearing(false);
                       }}
                     >
-                      {clearing ? 'Clearing...' : 'Yes, Clear Everything'}
+                      {clearing ? 'Clearing...' : 'Clear Everything'}
                     </button>
                   </div>
                 </div>

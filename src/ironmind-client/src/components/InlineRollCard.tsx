@@ -26,6 +26,7 @@ interface Props {
   onSpiritAdd?: (delta: number) => void;
   onFollowUp?: (moveId: string, moveName: string, stat: string, statValue: number) => void;
   onOpenCombat?: () => void;
+  onInitiativeChange?: (value: boolean) => void;
   onDismiss: () => void;
 }
 
@@ -40,7 +41,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onHealthAdd, onSpiritAdd, onFollowUp, onOpenCombat, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onHealthAdd, onSpiritAdd, onFollowUp, onOpenCombat, onInitiativeChange, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
@@ -229,7 +230,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
             const isFdMove = move.moveId === 'face_danger' && currentOutcome === 'weak_hit';
 
             const renderDesc = () => {
-              const pattern = /(Pay the Price)|(Take \+(\d+) (momentum|health|spirit|supply))|([Ss]uffer -(\d+) (supply|momentum|health|spirit))|(Endure Harm \((\d+)\))|(Endure Stress \((\d+)\))|(-(\d+) (momentum|supply|health|spirit))/g;
+              const pattern = /(Pay the Price)|(Take \+(\d+) (momentum|health|spirit|supply))|([Ss]uffer -(\d+) (supply|momentum|health|spirit))|(Endure Harm \((\d+)\))|(Endure Stress \((\d+)\))|(-(\d+) (momentum|supply|health|spirit))|(lose initiative|Your foe has initiative|You have initiative|You retain initiative)/gi;
               const segments: React.ReactNode[] = [];
               let lastIndex = 0;
               let key = 0;
@@ -352,6 +353,20 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                       </button>
                     );
                   }
+                } else if (m[15]) {
+                  const givesInit = /you have initiative|you retain initiative/i.test(matched);
+                  const done = applied.has(id);
+                  segments.push(
+                    <button key={key++} className={`irc-ptp-link irc-initiative-link${givesInit ? ' irc-initiative--gain' : ' irc-initiative--lose'}`} disabled={done}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onInitiativeChange?.(givesInit);
+                        setApplied(prev => new Set(prev).add(id));
+                        setNotes(prev => [...prev, givesInit ? 'Initiative: Player' : 'Initiative: Foe']);
+                      }}>
+                      {done ? (givesInit ? 'Initiative: You' : 'Initiative: Foe') : matched}
+                    </button>
+                  );
                 }
                 lastIndex = m.index + matched.length;
               }

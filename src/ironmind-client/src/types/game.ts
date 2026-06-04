@@ -44,6 +44,7 @@ export interface GameStateResponse {
   currentLocation: string | null;
   includeDelve: boolean;
   exchangeCount: number;
+  playerHasInitiative: boolean | null;
 }
 
 export interface MessageDto {
@@ -92,6 +93,7 @@ export interface StateDiffEvent {
   activeVows: ProgressTrack[];
   currentLocation: string | null;
   progressToast: string | null;
+  playerHasInitiative: boolean | null;
 }
 
 export type ChatMessage = {

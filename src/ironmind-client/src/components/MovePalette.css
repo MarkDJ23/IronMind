@@ -295,14 +295,15 @@
   font-size: var(--text-sm);
 }
 
+.move-info-stat__when {
+  text-align: center;
+  flex: 1;
+}
+
 .move-info-stat__name {
   font-weight: 600;
   color: var(--accent);
   min-width: 60px;
-}
-
-.move-info-stat__when {
-  color: var(--text);
 }
 
 .move-info-outcomes {

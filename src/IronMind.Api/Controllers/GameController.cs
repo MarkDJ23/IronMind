@@ -624,7 +624,6 @@ public class GameController(
     public async Task<IActionResult> ClearCampaign(Guid campaignId)
     {
         if (!await VerifyOwnership(campaignId)) return Forbid();
-        if (!User.IsAdmin()) return Forbid();
         await repo.ClearCampaignAsync(campaignId);
         return Ok();
     }
