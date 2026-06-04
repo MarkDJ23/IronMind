@@ -138,10 +138,59 @@
 .rsm-rarity {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--text-sm);
-  color: #c8a04a;
+  font-weight: 600;
+  color: var(--text-muted);
   cursor: pointer;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raise);
+  transition: border-color 0.15s, color 0.15s;
+  width: 100%;
+  justify-content: center;
+}
+
+.rsm-rarity:hover {
+  border-color: rgba(200, 160, 74, 0.4);
+  color: #c8a04a;
+}
+
+.rsm-rarity:has(input:checked) {
+  border-color: rgba(200, 160, 74, 0.5);
+  color: #c8a04a;
+  background: rgba(200, 160, 74, 0.08);
+}
+
+.rsm-rarity input[type="checkbox"] {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-light);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rsm-rarity input[type="checkbox"]:checked {
+  background: #c8a04a;
+  border-color: #c8a04a;
+}
+
+.rsm-rarity input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--bg, #1a1a2e);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .rsm-actions {
