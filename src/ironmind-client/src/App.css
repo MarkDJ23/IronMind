@@ -371,6 +371,21 @@
   color: #6cc4ff;
   border: 1px solid rgba(79, 180, 255, 0.3);
 }
+.site-bar-badge--risk-low {
+  background: rgba(79, 200, 100, 0.15);
+  color: #6cd88a;
+  border: 1px solid rgba(79, 200, 100, 0.3);
+}
+.site-bar-badge--risk-medium {
+  background: rgba(230, 180, 50, 0.15);
+  color: #e6c84a;
+  border: 1px solid rgba(230, 180, 50, 0.3);
+}
+.site-bar-badge--risk-high {
+  background: rgba(230, 80, 60, 0.15);
+  color: #e66a5a;
+  border: 1px solid rgba(230, 80, 60, 0.3);
+}
 
 .site-bar-track {
   display: flex;
@@ -445,9 +460,21 @@
 
 .site-bar-btn--escape {
   color: var(--text-muted);
-  font-style: italic;
-  cursor: default;
-  opacity: 0.6;
+}
+
+.site-bar-btn--escape:hover {
+  background: var(--accent-dim);
+  color: #fff;
+}
+
+.site-bar-btn--denizen {
+  color: #c8a04a;
+  border-color: rgba(200, 160, 74, 0.3);
+}
+
+.site-bar-btn--denizen:hover {
+  background: rgba(200, 160, 74, 0.15);
+  color: #e6c84a;
 }
 
 .site-bar-btn--clear {

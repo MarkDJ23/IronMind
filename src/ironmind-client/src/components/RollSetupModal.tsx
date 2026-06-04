@@ -15,12 +15,14 @@ export interface RollInitData {
   challenge2: number;
   overrideStat?: string;
   overrideStatValue?: number;
+  isRarity?: boolean;
 }
 
 interface Props {
   move: MoveRequiredResponse;
   character?: CharacterState;
   validStats?: StatOption[];
+  includeDelve?: boolean;
   onRoll: (data: RollInitData) => void;
   onCancel: () => void;
 }
@@ -35,10 +37,11 @@ function getStatValue(stat: string, move: MoveRequiredResponse, character?: Char
   return map[stat] ?? move.statValue;
 }
 
-export function RollSetupModal({ move, character, validStats, onRoll, onCancel }: Props) {
+export function RollSetupModal({ move, character, validStats, includeDelve, onRoll, onCancel }: Props) {
   const hasChoice = validStats && validStats.length > 1;
   const [selectedStat, setSelectedStat] = useState(move.stat);
   const [adds, setAdds] = useState(0);
+  const [isRarity, setIsRarity] = useState(false);
 
   const currentStatValue = hasChoice
     ? getStatValue(selectedStat, move, character)
@@ -52,6 +55,7 @@ export function RollSetupModal({ move, character, validStats, onRoll, onCancel }
       challenge1: Math.ceil(Math.random() * 10),
       challenge2: Math.ceil(Math.random() * 10),
       ...(override ? { overrideStat: selectedStat, overrideStatValue: currentStatValue } : {}),
+      ...(isRarity ? { isRarity: true } : {}),
     });
   };
 
@@ -86,6 +90,13 @@ export function RollSetupModal({ move, character, validStats, onRoll, onCancel }
           <span className="rsm-adds-value">{adds}</span>
           <button className="rsm-adds-btn" onClick={() => setAdds(a => a + 1)}>+</button>
         </div>
+
+        {includeDelve && (
+          <label className="rsm-rarity">
+            <input type="checkbox" checked={isRarity} onChange={e => setIsRarity(e.target.checked)} />
+            Rarity Die
+          </label>
+        )}
 
         <div className="rsm-actions">
           <button className="rsm-cancel" onClick={onCancel}>Cancel</button>

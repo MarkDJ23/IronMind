@@ -13,7 +13,7 @@ public class DiceService
         return (actionDie, challengeDice);
     }
 
-    public RollResult Resolve(string statUsed, int statValue, int bonus, int actionDie, int[] challengeDice)
+    public RollResult Resolve(string statUsed, int statValue, int bonus, int actionDie, int[] challengeDice, bool isRarity = false)
     {
         var actionScore = Math.Min(10, actionDie + statValue + bonus);
         var beats0 = actionScore > challengeDice[0];
@@ -27,6 +27,24 @@ public class DiceService
             _ => "miss"
         };
 
+        string? rarityEffect = null;
+        if (isRarity)
+        {
+            if (actionDie == 6)
+            {
+                outcome = "strong_hit";
+                rarityEffect = "auto_strong_hit";
+            }
+            else if (actionDie == 5 && outcome is "strong_hit" or "weak_hit")
+            {
+                rarityEffect = "momentum_bonus";
+            }
+            else if (actionDie == 1 && outcome == "miss")
+            {
+                rarityEffect = "backfire";
+            }
+        }
+
         return new RollResult
         {
             StatUsed = statUsed,
@@ -35,7 +53,9 @@ public class DiceService
             ActionDie = actionDie,
             ChallengeDice = challengeDice,
             Outcome = outcome,
-            IsMatch = isMatch
+            IsMatch = isMatch,
+            IsRarity = isRarity,
+            RarityEffect = rarityEffect
         };
     }
 }

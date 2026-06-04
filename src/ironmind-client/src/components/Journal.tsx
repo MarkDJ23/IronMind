@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import {
   fetchJournal, patchJournal,
   createProgressTrack, tickProgress, completeProgress, setProgress, deleteProgressTrack,
-  createThreat, advanceThreat, resolveThreat, takeHiatus,
+  createThreat, advanceThreat, resolveThreat, takeHiatus, setDenizenMatrix,
   type JournalData, type JournalTrack, type CharacterAsset, type BondEntry, type CompletedVow,
 } from '../services/api';
-import type { Threat, AdvanceThreatResult } from '../types/game';
+import type { Threat, AdvanceThreatResult, ProgressTrack } from '../types/game';
 import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
 import './Journal.css';
 import './DiceOverlay.css';
@@ -371,6 +371,12 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
   const [siteTheme, setSiteTheme] = useState<string>(DELVE_THEMES[0]);
   const [siteDomain, setSiteDomain] = useState<string>(DELVE_DOMAINS[0]);
   const [siteRank, setSiteRank] = useState('dangerous');
+  const DENIZEN_LABELS = [
+    'Very Common (01-27)', 'Common (28-41)', 'Common (42-55)', 'Common (56-69)',
+    'Uncommon (70-75)', 'Uncommon (76-81)', 'Uncommon (82-87)', 'Uncommon (88-93)',
+    'Rare (94-95)', 'Rare (96-97)', 'Rare (98-99)', 'Unforeseen (00)',
+  ];
+  const [siteDenizens, setSiteDenizens] = useState<string[]>(Array(12).fill(''));
 
   // Threats state
   const [threats, setThreats] = useState<Threat[]>([]);
@@ -540,9 +546,16 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
       theme: siteTheme,
       domain: siteDomain,
     });
+    const filledDenizens = siteDenizens
+      .map((name, i) => ({ slotIndex: i, name }))
+      .filter(d => d.name.trim());
+    if (filledDenizens.length > 0 && track.id) {
+      await setDenizenMatrix(campaignId, track.id, filledDenizens);
+    }
     setData(prev => prev ? { ...prev, progressTracks: [...prev.progressTracks, track] } : prev);
-    onSiteCreated?.({ ...track, theme: siteTheme, domain: siteDomain });
+    onSiteCreated?.({ ...track, theme: siteTheme, domain: siteDomain, denizenMatrix: filledDenizens.length > 0 ? filledDenizens.map(d => ({ ...d, floor: 0, ceiling: 0, label: DENIZEN_LABELS[d.slotIndex] })) : undefined });
     setSiteName('');
+    setSiteDenizens(Array(12).fill(''));
     setShowSiteCreate(false);
   };
 
@@ -1225,6 +1238,26 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
                       {RANKS.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
                   </div>
+                  <details className="site-denizen-details">
+                    <summary className="site-create-label" style={{ cursor: 'pointer' }}>Denizen Matrix (optional)</summary>
+                    <div className="site-denizen-grid">
+                      {DENIZEN_LABELS.map((label, i) => (
+                        <div key={i} className="site-denizen-row">
+                          <span className="site-denizen-label">{label}</span>
+                          <input
+                            className="site-denizen-input"
+                            placeholder="Denizen name..."
+                            value={siteDenizens[i]}
+                            onChange={e => {
+                              const next = [...siteDenizens];
+                              next[i] = e.target.value;
+                              setSiteDenizens(next);
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </details>
                   <button className="site-create-begin" onClick={handleCreateSite} disabled={!siteName.trim()}>
                     Begin Delve
                   </button>

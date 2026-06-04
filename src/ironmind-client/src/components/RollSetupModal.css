@@ -135,6 +135,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.rsm-rarity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: #c8a04a;
+  cursor: pointer;
+}
+
 .rsm-actions {
   display: flex;
   gap: 10px;

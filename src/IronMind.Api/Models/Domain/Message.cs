@@ -21,4 +21,6 @@ public class RollResult
     public int[] ChallengeDice { get; set; } = [];
     public string Outcome { get; set; } = string.Empty;  // strong_hit / weak_hit / miss
     public bool IsMatch { get; set; }
+    public bool IsRarity { get; set; }
+    public string? RarityEffect { get; set; }
 }

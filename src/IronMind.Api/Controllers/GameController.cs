@@ -92,7 +92,7 @@ public class GameController(
             var session = await repo.LoadSessionAsync(campaignId);
             var rollResult = diceService.Resolve(
                 req.StatUsed, req.StatValue, req.Bonus,
-                req.ActionDie, req.ChallengeDice);
+                req.ActionDie, req.ChallengeDice, req.IsRarity);
             rollResult.MoveName = moveDetector.GetById(req.MoveId)?.Name ?? req.MoveId;
 
             return await StreamClaudeResponse(campaignId, userId, session, req.PendingContent, rollResult, eval, ct);
@@ -278,6 +278,56 @@ public class GameController(
         if (!await VerifyOwnership(campaignId)) return Forbid();
         await repo.DeleteProgressTrackAsync(campaignId, trackId);
         return Ok();
+    }
+
+    [HttpPut("progress/{trackId}/denizens")]
+    public async Task<IActionResult> SetDenizenMatrix(Guid campaignId, Guid trackId, [FromBody] SetDenizenMatrixRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        if (!session.IncludeDelve) return BadRequest("Delve is not enabled for this campaign");
+        var track = FindTrack(session, trackId);
+        if (track == null) return NotFound();
+        if (track.Theme == null) return BadRequest("Only delve sites have denizen matrices");
+
+        var matrix = new List<DenizenSlot>();
+        foreach (var input in req.Denizens)
+        {
+            if (input.SlotIndex < 0 || input.SlotIndex >= ProgressTrack.DenizenSlotRanges.Length) continue;
+            var range = ProgressTrack.DenizenSlotRanges[input.SlotIndex];
+            matrix.Add(new DenizenSlot
+            {
+                SlotIndex = input.SlotIndex,
+                Name = input.Name,
+                Floor = range.Floor,
+                Ceiling = range.Ceiling
+            });
+        }
+
+        track.DenizenMatrix = matrix;
+        await repo.SaveDenizenMatrixAsync(trackId, matrix);
+        return Ok(ToTrackDto(track, "delve"));
+    }
+
+    [HttpPost("progress/{trackId}/denizens/roll")]
+    public async Task<IActionResult> RollDenizenMatrix(Guid campaignId, Guid trackId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var session = await repo.LoadSessionAsync(campaignId);
+        if (!session.IncludeDelve) return BadRequest("Delve is not enabled for this campaign");
+        var track = FindTrack(session, trackId);
+        if (track == null) return NotFound();
+        if (track.DenizenMatrix == null || track.DenizenMatrix.Count == 0)
+            return BadRequest("No denizen matrix set for this site");
+
+        var roll = Random.Shared.Next(1, 101);
+        var slot = track.DenizenMatrix.FirstOrDefault(d => roll >= d.Floor && roll <= d.Ceiling);
+        if (slot == null) return Ok(new { roll, slotIndex = -1, name = "Unknown", rarity = "Unknown" });
+
+        var label = slot.SlotIndex < ProgressTrack.DenizenSlotRanges.Length
+            ? ProgressTrack.DenizenSlotRanges[slot.SlotIndex].Label
+            : "";
+        return Ok(new { roll, slotIndex = slot.SlotIndex, name = slot.Name, rarity = label });
     }
 
     private static ProgressTrack? FindTrack(GameSession session, Guid trackId)
@@ -803,7 +853,9 @@ public class GameController(
                 StatValue = m.RollResult.StatValue,
                 Bonus = m.RollResult.Bonus,
                 Outcome = m.RollResult.Outcome,
-                IsMatch = m.RollResult.IsMatch
+                IsMatch = m.RollResult.IsMatch,
+                IsRarity = m.RollResult.IsRarity,
+                RarityEffect = m.RollResult.RarityEffect
             } : null
         }).ToList(),
         ActiveCombat = session.ActiveCombat.Select(c => ToTrackDto(c, "combat")).ToList(),
@@ -832,6 +884,16 @@ public class GameController(
         Rank = t.Rank,
         Progress = t.Progress,
         Theme = t.Theme,
-        Domain = t.Domain
+        Domain = t.Domain,
+        DenizenMatrix = t.DenizenMatrix?.Select(d => new DenizenSlotDto
+        {
+            SlotIndex = d.SlotIndex,
+            Name = d.Name,
+            Floor = d.Floor,
+            Ceiling = d.Ceiling,
+            Label = d.SlotIndex < ProgressTrack.DenizenSlotRanges.Length
+                ? ProgressTrack.DenizenSlotRanges[d.SlotIndex].Label
+                : ""
+        }).ToList()
     };
 }

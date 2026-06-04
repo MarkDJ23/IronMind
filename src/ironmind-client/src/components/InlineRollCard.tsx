@@ -67,8 +67,17 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     return beats0 && beats1 ? 'strong_hit' : !beats0 && !beats1 ? 'miss' : 'weak_hit';
   };
 
-  const rawOutcome = resolveOutcome(actionScore, challenge1, challenge2);
+  const isRarity = !!init.isRarity;
+  const rawOutcome = isRarity && actionDie === 6
+    ? 'strong_hit' as const
+    : resolveOutcome(actionScore, challenge1, challenge2);
   const isMatch = challenge1 === challenge2;
+  const rarityEffect = isRarity
+    ? actionDie === 6 ? 'auto_strong_hit'
+      : actionDie === 5 && rawOutcome !== 'miss' ? 'momentum_bonus'
+      : actionDie === 1 && rawOutcome === 'miss' ? 'backfire'
+      : null
+    : null;
 
   const [addedFoes, setAddedFoes] = useState<string[]>([]);
 
@@ -90,6 +99,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     bonus,
     outcome,
     isMatch,
+    ...(isRarity ? { isRarity: true, rarityEffect: rarityEffect ?? undefined } : {}),
   });
 
   const handleReroll = () => {
@@ -194,6 +204,9 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
           <div className="irc-outcome__label">
             {OUTCOME_LABELS[currentOutcome]}
             {isMatch && <span className="irc-match">Match!</span>}
+            {rarityEffect === 'auto_strong_hit' && <span className="irc-rarity-effect">Rarity! Auto Strong Hit +1 momentum</span>}
+            {rarityEffect === 'momentum_bonus' && <span className="irc-rarity-effect">Rarity +1 momentum</span>}
+            {rarityEffect === 'backfire' && <span className="irc-rarity-backfire">Rarity backfires!</span>}
           </div>
           {(() => {
             const desc = MOVE_OUTCOMES.get(move.moveName.toLowerCase())?.[currentOutcome];

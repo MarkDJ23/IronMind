@@ -68,7 +68,10 @@ public class GameRepository(IConfiguration config)
                 Rank = row.Rank,
                 Progress = row.Progress,
                 Theme = row.Theme,
-                Domain = row.Domain
+                Domain = row.Domain,
+                DenizenMatrix = row.DenizenMatrix != null
+                    ? JsonSerializer.Deserialize<List<DenizenSlot>>(row.DenizenMatrix, JsonOpts)
+                    : null
             };
             switch (row.Type)
             {
@@ -333,6 +336,14 @@ public class GameRepository(IConfiguration config)
         await db.ExecuteAsync("UPDATE Threats SET IsResolved = TRUE WHERE Id = @Id", new { Id = threatId });
     }
 
+    public async Task SaveDenizenMatrixAsync(Guid trackId, List<DenizenSlot> matrix)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE ProgressTracks SET DenizenMatrix = @Matrix WHERE Id = @Id",
+            new { Id = trackId, Matrix = JsonSerializer.Serialize(matrix) });
+    }
+
     // ── Journal update tracking ────────────────────────────────
 
     public async Task<int> GetIcMessageCountAsync(Guid campaignId)
@@ -426,8 +437,8 @@ public class GameRepository(IConfiguration config)
         {
             track.Id = Guid.NewGuid();
             await db.ExecuteAsync(
-                @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete, Theme, Domain)
-                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, FALSE, @Theme, @Domain)",
+                @"INSERT INTO ProgressTracks (Id, CampaignId, Type, Name, Rank, Progress, IsComplete, Theme, Domain, DenizenMatrix)
+                  VALUES (@Id, @CampaignId, @Type, @Name, @Rank, @Progress, FALSE, @Theme, @Domain, @DenizenMatrix)",
                 new
                 {
                     track.Id,
@@ -437,7 +448,10 @@ public class GameRepository(IConfiguration config)
                     track.Rank,
                     track.Progress,
                     track.Theme,
-                    track.Domain
+                    track.Domain,
+                    DenizenMatrix = track.DenizenMatrix != null
+                        ? JsonSerializer.Serialize(track.DenizenMatrix)
+                        : null
                 });
         }
         else
@@ -523,7 +537,7 @@ public class GameRepository(IConfiguration config)
 
     private record TrackRow(
         Guid Id, Guid CampaignId, string Type, string Name, string Rank, int Progress, bool IsComplete, DateTime CreatedAt,
-        string? Outcome = null, DateTime? CompletedAt = null, string? Theme = null, string? Domain = null);
+        string? Outcome = null, DateTime? CompletedAt = null, string? Theme = null, string? Domain = null, string? DenizenMatrix = null);
 
     private record CampaignRow(string? WorldTruths, string? JournalSummary, string? EstablishedLore, string? CurrentLocation, bool IncludeDelve);
 

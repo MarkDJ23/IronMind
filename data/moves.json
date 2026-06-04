@@ -55,7 +55,7 @@
     "stat": "any",
     "statNote": "Edge (speed/agility/precision), Heart (courage/loyalty/charm), Iron (strength/endurance/force), Shadow (stealth/deception/trickery), Wits (expertise/insight/observation)",
     "outcomes": {
-      "strong_hit": "You gain advantage. Choose one: Take control \u00e2\u20ac\u201d make another move now (not a progress move) and add +1; or Prepare to act \u00e2\u20ac\u201d take +2 momentum.",
+      "strong_hit": "You gain advantage. Choose one: Take control \u2014 make another move now (not a progress move) and add +1; or Prepare to act \u2014 take +2 momentum.",
       "weak_hit": "Your advantage is short-lived. Take +1 momentum.",
       "miss": "You fail or your assumptions betray you. Pay the Price."
     },
@@ -230,7 +230,7 @@
     "trigger": "When you travel across hazardous or unfamiliar lands, roll +wits.",
     "stat": "wits",
     "outcomes": {
-      "strong_hit": "You reach a waypoint. Choose one: Mark progress (and optionally take +1 momentum at cost of -1 supply); or mark progress and take +1 momentum, suffering -1 supply.",
+      "strong_hit": "You reach a waypoint. Choose one: You make good use of your resources (mark progress); or You move at speed (mark progress and take +1 momentum, but suffer -1 supply).",
       "weak_hit": "You reach a waypoint and mark progress, but suffer -1 supply.",
       "miss": "You are waylaid by a perilous event. Pay the Price."
     },
@@ -266,7 +266,7 @@
     "outcomes": {
       "strong_hit": "The situation at your destination favors you. Choose one: Make another move now and add +1; or take +1 momentum.",
       "weak_hit": "You arrive but face an unforeseen hazard or complication.",
-      "miss": "You have gone hopelessly astray, your objective is lost, or you were misled about your destination."
+      "miss": "You have gone hopelessly astray, your objective is lost to you, or you were misled about your destination. If your journey continues, clear all but one filled progress, and raise the journey's rank by one (if not already epic)."
     },
     "keywords": [
       "reach my destination",
@@ -290,7 +290,7 @@
     "statNote": "Heart +1 if bonded (charm/pacify/convince/barter), Iron (threaten/incite), Shadow (lie/swindle).",
     "outcomes": {
       "strong_hit": "They comply. Take +1 momentum. If this leads to Gather Information, make that move now and add +1.",
-      "weak_hit": "They comply, but ask something of you in return.",
+      "weak_hit": "As above, but they ask something of you in return. Take +1 momentum. If this leads to Gather Information, make that move now and add +1.",
       "miss": "They refuse or make a demand which costs you greatly. Pay the Price."
     },
     "keywords": [
@@ -356,8 +356,8 @@
     "trigger": "When you challenge someone to a formal duel, or accept a challenge, roll +heart. Add +1 if you share a bond with this community.",
     "stat": "heart",
     "outcomes": {
-      "strong_hit": "Take +1 momentum. You may choose up to three boasts for +1 momentum each.",
-      "weak_hit": "Choose one boast for +1 momentum. Your foe has initiative.",
+      "strong_hit": "Take +1 momentum. You may also choose up to two boasts and take +1 momentum for each.",
+      "weak_hit": "You may choose one boast in exchange for +1 momentum.",
       "miss": "You begin the duel at a disadvantage. Your foe has initiative. Pay the Price."
     },
     "keywords": [
@@ -406,7 +406,7 @@
     "stat": "heart",
     "outcomes": {
       "strong_hit": "This test has strengthened your bond. Choose: +1 spirit or +2 momentum.",
-      "weak_hit": "Your bond is fragile. Prove your loyalty \u00e2\u20ac\u201d envision what they ask, do it (or Swear an Iron Vow). If you decline or fail, clear the bond and Pay the Price.",
+      "weak_hit": "Your bond is fragile. Prove your loyalty \u2014 envision what they ask, do it (or Swear an Iron Vow). If you decline or fail, clear the bond and Pay the Price.",
       "miss": "Or if you have no interest in this relationship, clear the bond and Pay the Price."
     },
     "keywords": [
@@ -440,6 +440,28 @@
       "lay down my iron",
       "settle down",
       "my adventuring days are over"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "aid_your_ally",
+    "name": "Aid Your Ally",
+    "category": "relationship",
+    "type": "automatic",
+    "trigger": "When you Secure an Advantage in direct support of an ally, and score a hit, they (instead of you) can take the benefits of the move. If you are in combat and score a strong hit, you and your ally have initiative.",
+    "stat": "none",
+    "outcomes": {
+      "strong_hit": "N/A — resolve via Secure an Advantage. Your ally takes the benefits.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
+    },
+    "keywords": [
+      "aid my ally",
+      "help my companion",
+      "support my ally",
+      "assist them",
+      "cover them",
+      "give them an opening"
     ],
     "isDelve": false
   },
@@ -561,14 +583,14 @@
     "id": "turn_the_tide",
     "name": "Turn the Tide",
     "category": "combat",
-    "type": "action",
-    "trigger": "Once per fight, when you risk it all, you may steal initiative from your foe to make a move (not a progress move). Add +1 and take +1 momentum on a hit. On a miss, you must suffer a dire outcome. Pay the Price.",
-    "stat": "any",
-    "statNote": "Used to power another move (typically Strike or Secure an Advantage). Add +1 to that roll.",
+    "type": "automatic",
+    "trigger": "Once per fight, when you risk it all, you may steal initiative from your foe to make a move (not a progress move). When you do, add +1 and take +1 momentum on a hit. If you fail to score a hit on that move, you must suffer a dire outcome. Pay the Price.",
+    "stat": "none",
+    "statNote": "No stat by itself — adds +1 to your next move.",
     "outcomes": {
-      "strong_hit": "You seize the moment. On the move you make: add +1 and take +1 momentum.",
-      "weak_hit": "Same as strong hit for the move, but the consequences of this desperate gamble may follow.",
-      "miss": "You fail catastrophically. Suffer a dire outcome. Pay the Price."
+      "strong_hit": "N/A — this move modifies the next move you make.",
+      "weak_hit": "N/A",
+      "miss": "N/A"
     },
     "keywords": [
       "turn the tide",
@@ -593,7 +615,7 @@
     "trigger": "When you make a move to take decisive action and score a strong hit, you may attempt to end the fight. Roll the challenge dice and compare to your combat progress. Momentum is ignored.",
     "stat": "progress",
     "outcomes": {
-      "strong_hit": "This foe is no longer in the fight \u00e2\u20ac\u201d killed, out of action, fled, or surrendered.",
+      "strong_hit": "This foe is no longer in the fight \u2014 killed, out of action, fled, or surrendered.",
       "weak_hit": "As above, but also choose one cost: Endure Harm; Endure Stress; a new danger appears; something of value is lost; an objective falls out of reach; or you are marked for vengeance.",
       "miss": "You have lost this fight. Pay the Price."
     },
@@ -681,7 +703,7 @@
     "stat": "heart",
     "outcomes": {
       "strong_hit": "Death rejects you. You are cast back into the mortal world.",
-      "weak_hit": "Choose one: You die, but not before a noble sacrifice; or Death desires something in exchange \u00e2\u20ac\u201d Swear an Iron Vow (formidable or extreme) and return as cursed.",
+      "weak_hit": "Choose one: You die, but not before a noble sacrifice; or Death desires something in exchange \u2014 Swear an Iron Vow (formidable or extreme) and return as cursed.",
       "miss": "You are dead."
     },
     "keywords": [
@@ -691,6 +713,28 @@
       "near death",
       "confront death",
       "stare into death's eyes"
+    ],
+    "isDelve": false
+  },
+  {
+    "id": "companion_endure_harm",
+    "name": "Companion Endure Harm",
+    "category": "suffer",
+    "type": "action",
+    "trigger": "When your companion faces physical damage, they suffer -health equal to the amount of harm inflicted. If your companion's health is 0, exchange any leftover -health for -momentum. Then, roll +heart or +your companion's health, whichever is higher.",
+    "stat": "any",
+    "statNote": "Use higher of heart or companion's health.",
+    "outcomes": {
+      "strong_hit": "Your companion rallies. Give them +1 health.",
+      "weak_hit": "Your companion is battered. If their health is 0, they cannot assist you until they gain at least +1 health.",
+      "miss": "Also suffer -1 momentum. If your companion's health is 0, they are gravely wounded and out of action. Without aid, they die in an hour or two. If you roll a miss with a 1 on your action die, and your companion's health is 0, they are now dead. Take 1 experience for each marked ability on your companion asset, and remove it."
+    },
+    "keywords": [
+      "companion endure harm",
+      "companion takes damage",
+      "companion is hurt",
+      "companion is wounded",
+      "companion suffers harm"
     ],
     "isDelve": false
   },
@@ -730,7 +774,7 @@
     "stat": "heart",
     "outcomes": {
       "strong_hit": "You resist and press on.",
-      "weak_hit": "Choose one: Your spirit breaks \u00e2\u20ac\u201d envision your final moments; or you see a dire vision \u00e2\u20ac\u201d Swear an Iron Vow (formidable or extreme) to prevent it, or you are lost. If you succeed, you return as tormented.",
+      "weak_hit": "Choose one: Your spirit breaks \u2014 envision your final moments; or you see a dire vision \u2014 Swear an Iron Vow (formidable or extreme) to prevent it, or you are lost. If you succeed, you return as tormented.",
       "miss": "You succumb to despair or horror and are lost."
     },
     "keywords": [
@@ -752,7 +796,7 @@
     "trigger": "When your supply is exhausted (reduced to 0), mark unprepared. Additional -supply while unprepared must be exchanged for -health, -spirit, or -momentum.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d this move triggers automatically.",
+      "strong_hit": "N/A \u2014 this move triggers automatically.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -773,7 +817,7 @@
     "trigger": "When your momentum is at its minimum (-6) and you suffer additional -momentum, choose: exchange each -momentum for -health/-spirit/-supply; or clear progress on a current track.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d this move triggers automatically.",
+      "strong_hit": "N/A \u2014 this move triggers automatically.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -821,7 +865,7 @@
     "trigger": "When you make significant progress in your quest by overcoming a critical obstacle, completing a perilous journey, solving a mystery, defeating a powerful threat, gaining vital support, or acquiring a crucial item, mark progress.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d mark progress: Troublesome 3; Dangerous 2; Formidable 1; Extreme 2 ticks; Epic 1 tick.",
+      "strong_hit": "N/A \u2014 mark progress: Troublesome 3; Dangerous 2; Formidable 1; Extreme 2 ticks; Epic 1 tick.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -868,7 +912,7 @@
     "trigger": "When you renounce your quest, betray your promise, or the goal is lost to you, clear the vow and Endure Stress. Suffer -spirit equal to the quest's rank.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d this move triggers automatically when you give up a vow.",
+      "strong_hit": "N/A \u2014 this move triggers automatically when you give up a vow.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -888,10 +932,10 @@
     "name": "Advance",
     "category": "quest",
     "type": "automatic",
-    "trigger": "When you fulfill your background vow, or when your total experience points are 3 more than your spent experience, you may spend 3 experience to gain a new asset or upgrade an existing one.",
+    "trigger": "When you focus on your skills, receive training, find inspiration, earn a reward, or gain a companion, you may spend 3 experience to add a new asset, or 2 experience to upgrade an asset.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d spend experience to gain an asset ability.",
+      "strong_hit": "N/A \u2014 spend experience to gain an asset ability.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -954,7 +998,7 @@
     "trigger": "When you identify the nature of a perilous site, choose the theme and domain and give the site a rank.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d configure the delve site: theme, domain, rank.",
+      "strong_hit": "N/A \u2014 configure the delve site: theme, domain, rank.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -1004,7 +1048,7 @@
     "trigger": "When you encounter a helpful aspect of the site, roll on the Find an Opportunity oracle table. If you choose to act on it, envision what you do and make a move.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d roll on the Find an Opportunity oracle.",
+      "strong_hit": "N/A \u2014 roll on the Find an Opportunity oracle.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -1023,7 +1067,7 @@
     "trigger": "When you encounter a risky aspect of the site, roll on the Reveal a Danger oracle table and envision the threat.",
     "stat": "none",
     "outcomes": {
-      "strong_hit": "N/A \u00e2\u20ac\u201d roll on the Reveal a Danger oracle.",
+      "strong_hit": "N/A \u2014 roll on the Reveal a Danger oracle.",
       "weak_hit": "N/A",
       "miss": "N/A"
     },
@@ -1043,7 +1087,7 @@
     "stat": "supply",
     "outcomes": {
       "strong_hit": "You have it. Take +1 momentum.",
-      "weak_hit": "You have it, but your supply is diminished. Suffer -1 supply.",
+      "weak_hit": "You have it, but your resources are diminished. Take +1 momentum and suffer -1 supply.",
       "miss": "You don't have it and the situation grows more perilous. Pay the Price."
     },
     "keywords": [
@@ -1067,7 +1111,7 @@
     "trigger": "When your exploration of a site comes to an end, roll the challenge dice and compare to your progress. Momentum is ignored.",
     "stat": "progress",
     "outcomes": {
-      "strong_hit": "You locate your objective and the situation favors you. Choose one: Make another move now and add +1; or Take +1 momentum.",
+      "strong_hit": "You locate your objective and the situation favors you. Choose one: Make another move now (not a progress move) and add +1; or Take +1 momentum.",
       "weak_hit": "You locate your objective but face an unforeseen hazard or complication. Envision what you find and do what you must to complete your quest.",
       "miss": "Your objective falls out of reach, you have been misled about the nature of your quest, or you discover that this site holds unexpected depths. If you continue the delve, clear all but one filled progress and raise the site's rank by one (if not already epic)."
     },
@@ -1088,10 +1132,10 @@
     "isDelve": true,
     "trigger": "When you flee or withdraw from a site, envision how you find your way out. Roll +edge (speed), +heart (steel yourself), +iron (fight), +wits (retrace/navigate), or +shadow (stealth).",
     "stat": "any",
-    "statNote": "Edge (speed), Iron (fight), Wits (retrace/navigate), Shadow (stealth).",
+    "statNote": "Edge (speed), Heart (steel yourself), Iron (fight), Wits (retrace/navigate), Shadow (stealth).",
     "outcomes": {
       "strong_hit": "You make your way safely out of the site. Take +1 momentum.",
-      "weak_hit": "You find your way out, but this place exacts its price. Choose one: You are delayed or your retreat costs precious resources; You are harmed; You are disheartened; A companion or ally is left behind.",
+      "weak_hit": "You find your way out, but this place exacts its price. Choose one: You are weary or wounded (Endure Harm); You are shaken or traumatized (Endure Stress); You are delayed, and it costs you; You leave behind something important; You face a new complication emerging from the depths; A denizen plots its revenge.",
       "miss": "A dire threat or obstacle stands in your way. Reveal a Danger. If you survive, you may attempt to find another way out."
     },
     "keywords": [

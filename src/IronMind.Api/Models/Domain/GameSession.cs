@@ -42,6 +42,7 @@ public class ProgressTrack
     public string? Domain { get; set; }
     public string? Outcome { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public List<DenizenSlot>? DenizenMatrix { get; set; }
 
     public static int TicksPerHit(string rank) => rank.ToLower() switch
     {
@@ -52,4 +53,28 @@ public class ProgressTrack
         "epic"        => 1,
         _ => 4
     };
+
+    public static readonly (int Floor, int Ceiling, string Label)[] DenizenSlotRanges =
+    [
+        (1, 27, "Very Common"),
+        (28, 41, "Common"),
+        (42, 55, "Common"),
+        (56, 69, "Common"),
+        (70, 75, "Uncommon"),
+        (76, 81, "Uncommon"),
+        (82, 87, "Uncommon"),
+        (88, 93, "Uncommon"),
+        (94, 95, "Rare"),
+        (96, 97, "Rare"),
+        (98, 99, "Rare"),
+        (100, 100, "Unforeseen"),
+    ];
+}
+
+public class DenizenSlot
+{
+    public int SlotIndex { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int Floor { get; set; }
+    public int Ceiling { get; set; }
 }

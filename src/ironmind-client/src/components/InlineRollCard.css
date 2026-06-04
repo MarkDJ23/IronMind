@@ -222,6 +222,20 @@
   opacity: 0.8;
 }
 
+.irc-rarity-effect {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #c8a04a;
+  margin-left: 6px;
+}
+
+.irc-rarity-backfire {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #e66a5a;
+  margin-left: 6px;
+}
+
 .irc-outcome-desc {
   font-size: var(--text-sm);
   color: inherit;

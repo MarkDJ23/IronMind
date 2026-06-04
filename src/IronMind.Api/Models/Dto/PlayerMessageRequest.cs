@@ -14,6 +14,7 @@ public class RollRequest
     public int Bonus { get; set; }
     public int ActionDie { get; set; }
     public int[] ChallengeDice { get; set; } = [];
+    public bool IsRarity { get; set; }
 }
 
 public class MoveRequiredResponse
@@ -73,6 +74,8 @@ public class RollResultDto
     public int Bonus { get; set; }
     public string Outcome { get; set; } = string.Empty;
     public bool IsMatch { get; set; }
+    public bool IsRarity { get; set; }
+    public string? RarityEffect { get; set; }
 }
 
 public class ProgressTrackDto
@@ -84,6 +87,16 @@ public class ProgressTrackDto
     public int Progress { get; set; }
     public string? Theme { get; set; }
     public string? Domain { get; set; }
+    public List<DenizenSlotDto>? DenizenMatrix { get; set; }
+}
+
+public class DenizenSlotDto
+{
+    public int SlotIndex { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int Floor { get; set; }
+    public int Ceiling { get; set; }
+    public string Label { get; set; } = string.Empty;
 }
 
 public class CharacterAssetDto
@@ -212,4 +225,15 @@ public class TruncateMessagesRequest
 public class CompleteTrackRequest
 {
     public string? Outcome { get; set; }
+}
+
+public class SetDenizenMatrixRequest
+{
+    public List<DenizenSlotInput> Denizens { get; set; } = [];
+}
+
+public class DenizenSlotInput
+{
+    public int SlotIndex { get; set; }
+    public string Name { get; set; } = string.Empty;
 }

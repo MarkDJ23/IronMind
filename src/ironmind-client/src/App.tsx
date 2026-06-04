@@ -8,7 +8,7 @@ import type {
 import {
   fetchState, sendMessage, sendRoll,
   createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
-  deleteProgressTrack, rollOracle, askOracle, patchJournal, completeProgress,
+  deleteProgressTrack, rollOracle, askOracle, patchJournal, completeProgress, rollDenizenMatrix,
   type StreamCallbacks, type TokenUsage, type JournalTrack,
 } from './services/api';
 import { refreshTokens, logout as authLogout } from './services/auth';
@@ -401,6 +401,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [learnFailuresOpen, setLearnFailuresOpen] = useState(false);
   const [locateObjectiveOpen, setLocateObjectiveOpen] = useState(false);
+  const [delveOracleChoice, setDelveOracleChoice] = useState<string | null>(null);
   const [journalOpen, setJournalOpen] = useState(false);
   const [combatOpen, setCombatOpen] = useState(false);
   const [oocOpen, setOocOpen] = useState(false);
@@ -763,6 +764,7 @@ export default function App() {
         bonus: rollResult.bonus,
         actionDie: rollResult.actionDie,
         challengeDice: rollResult.challengeDice,
+        isRarity: rollResult.isRarity,
       }, {
         onText: (chunk) => {
           acc += chunk;
@@ -1065,6 +1067,12 @@ export default function App() {
           <div className="site-bar-badges">
             {activeDelve.theme && <span className="site-bar-badge site-bar-badge--theme">{activeDelve.theme}</span>}
             {activeDelve.domain && <span className="site-bar-badge site-bar-badge--domain">{activeDelve.domain}</span>}
+            {(() => {
+              const boxes = Math.floor(activeDelve.progress / 4);
+              const zone = boxes <= 3 ? 'low' : boxes <= 7 ? 'medium' : 'high';
+              const label = boxes <= 3 ? 'Low Risk' : boxes <= 7 ? 'Med Risk' : 'High Risk';
+              return <span className={`site-bar-badge site-bar-badge--risk-${zone}`}>{label}</span>;
+            })()}
           </div>
           <div className="site-bar-track">
             {Array.from({ length: 10 }, (_, i) => (
@@ -1089,7 +1097,21 @@ export default function App() {
               }
             }}>Delve</button>
             <button className="site-bar-btn site-bar-btn--locate" onClick={() => setLocateObjectiveOpen(true)}>Locate</button>
-            <span className="site-bar-btn site-bar-btn--escape">Escape</span>
+            <button className="site-bar-btn site-bar-btn--escape" onClick={() => {
+              const move = ALL_MOVES_BY_NAME.get('escape the depths');
+              if (move) {
+                const statValue = move.stat === 'any' ? 2 : (character[move.stat as keyof CharacterState] as number ?? 2);
+                handlePaletteRollMove(move, statValue);
+              }
+            }}>Escape</button>
+            {activeDelve.denizenMatrix && activeDelve.denizenMatrix.length > 0 && activeDelve.id && (
+              <button className="site-bar-btn site-bar-btn--denizen" onClick={async () => {
+                try {
+                  const res = await rollDenizenMatrix(campaignId, activeDelve.id!);
+                  addSystemMessage(`Denizen encounter (${res.roll}): ${res.name} [${res.rarity}]`);
+                } catch { /* ignore */ }
+              }}>Denizen</button>
+            )}
             <button
               className="site-bar-btn site-bar-btn--clear"
               onClick={async () => {
@@ -1183,6 +1205,8 @@ export default function App() {
             onNarrateMove={(moveName) => {
               if (moveName === 'Discover a Site') {
                 handlePlayerMessage(`${character.name} discovers a site.`);
+              } else if (moveName === 'Find an Opportunity' || moveName === 'Reveal a Danger') {
+                setDelveOracleChoice(moveName);
               } else {
                 handlePlayerMessage(moveName);
               }
@@ -1317,6 +1341,7 @@ export default function App() {
           move={pendingMove}
           character={character}
           validStats={ALL_MOVES_BY_NAME.get(pendingMove.moveName.toLowerCase())?.validStats}
+          includeDelve={includeDelve}
           onRoll={(data) => {
             if (data.overrideStat && data.overrideStatValue !== undefined) {
               setPendingMove(prev => prev ? { ...prev, stat: data.overrideStat!, statValue: data.overrideStatValue! } : prev);
@@ -1471,6 +1496,47 @@ export default function App() {
           }}
           onCancel={() => setLocateObjectiveOpen(false)}
         />
+      )}
+
+      {delveOracleChoice && (
+        <div className="dice-overlay" onClick={() => setDelveOracleChoice(null)}>
+          <div className="dice-panel" onClick={e => e.stopPropagation()} style={{ maxWidth: 340 }}>
+            <button className="dice-close" onClick={() => setDelveOracleChoice(null)}>✕</button>
+            <div className="dice-title">
+              <span className="dice-move-name">{delveOracleChoice}</span>
+            </div>
+            <div className="dice-actions" style={{ flexDirection: 'column', gap: 8 }}>
+              <button className="dice-btn dice-btn--roll" onClick={async () => {
+                const tableId = delveOracleChoice === 'Find an Opportunity' ? 'delve_find_opportunity' : 'delve_reveal_danger';
+                try {
+                  const result = await rollOracle(tableId);
+                  let msg = `${delveOracleChoice} (${result.roll}): ${result.result}`;
+                  if (tableId === 'delve_reveal_danger' && activeDelve) {
+                    if (result.roll <= 30 && activeDelve.theme) {
+                      try {
+                        const chain = await rollOracle(`delve_theme_${activeDelve.theme.toLowerCase().replace(/ /g, '_')}_danger`);
+                        msg += ` → ${activeDelve.theme} Danger (${chain.roll}): ${chain.result}`;
+                      } catch { /* sub-table may not exist */ }
+                    } else if (result.roll <= 45 && activeDelve.domain) {
+                      try {
+                        const chain = await rollOracle(`delve_domain_${activeDelve.domain.toLowerCase().replace(/ /g, '_')}_danger`);
+                        msg += ` → ${activeDelve.domain} Danger (${chain.roll}): ${chain.result}`;
+                      } catch { /* sub-table may not exist */ }
+                    }
+                  }
+                  addSystemMessage(msg);
+                } catch {
+                  addSystemMessage(`${delveOracleChoice}: Failed to roll.`);
+                }
+                setDelveOracleChoice(null);
+              }}>Roll on Table</button>
+              <button className="dice-btn dice-btn--submit" onClick={() => {
+                handlePlayerMessage(`[${delveOracleChoice}] — narrate what ${character.name} encounters.`);
+                setDelveOracleChoice(null);
+              }}>Let Claude Narrate</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {learnFailuresOpen && campaignId && (

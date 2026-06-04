@@ -1,0 +1,1 @@
+ALTER TABLE ProgressTracks ADD COLUMN IF NOT EXISTS DenizenMatrix TEXT NULL;

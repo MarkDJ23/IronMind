@@ -15,6 +15,14 @@ export interface CharacterState {
   failureProgress: number;
 }
 
+export interface DenizenSlot {
+  slotIndex: number;
+  name: string;
+  floor: number;
+  ceiling: number;
+  label: string;
+}
+
 export interface ProgressTrack {
   id?: string;
   type?: string;
@@ -23,6 +31,7 @@ export interface ProgressTrack {
   progress: number; // 0–40
   theme?: string;
   domain?: string;
+  denizenMatrix?: DenizenSlot[];
 }
 
 export interface GameStateResponse {
@@ -61,6 +70,7 @@ export interface RollRequest {
   bonus: number;
   actionDie: number;
   challengeDice: [number, number];
+  isRarity?: boolean;
 }
 
 export interface RollResult {
@@ -70,6 +80,8 @@ export interface RollResult {
   bonus: number;
   outcome: 'strong_hit' | 'weak_hit' | 'miss';
   isMatch: boolean;
+  isRarity?: boolean;
+  rarityEffect?: string;
 }
 
 export interface StateDiffEvent {

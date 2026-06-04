@@ -209,6 +209,16 @@ public class ContextBuilder(IWebHostEnvironment env)
             sb.AppendLine($"Theme: {session.ActiveDelve.Theme}  Domain: {session.ActiveDelve.Domain}");
             var delveBoxes = session.ActiveDelve.Progress / 4;
             sb.AppendLine($"Rank: {session.ActiveDelve.Rank}  Progress: {delveBoxes}/10 boxes");
+            var riskZone = delveBoxes <= 3 ? "Low — Troublesome/Dangerous foes, 1 harm/stress"
+                : delveBoxes <= 7 ? "Medium — Dangerous/Formidable foes, 2 harm/stress"
+                : "High — Formidable/Extreme foes, 3 harm/stress";
+            sb.AppendLine($"Risk Zone: {riskZone}");
+            if (session.ActiveDelve.DenizenMatrix is { Count: > 0 } dm)
+            {
+                var named = dm.Where(d => !string.IsNullOrWhiteSpace(d.Name)).ToList();
+                if (named.Count > 0)
+                    sb.AppendLine($"Denizens: {string.Join(", ", named.Select(d => $"{d.Name} ({ProgressTrack.DenizenSlotRanges[d.SlotIndex].Label})"))}");
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(session.CurrentLocation))

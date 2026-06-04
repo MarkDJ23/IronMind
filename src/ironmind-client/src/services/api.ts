@@ -364,6 +364,26 @@ export async function completeProgress(
   });
 }
 
+export async function setDenizenMatrix(
+  campaignId: string,
+  trackId: string,
+  denizens: { slotIndex: number; name: string }[]
+): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/progress/${trackId}/denizens`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ denizens }),
+  });
+}
+
+export async function rollDenizenMatrix(
+  campaignId: string,
+  trackId: string
+): Promise<{ roll: number; slotIndex: number; name: string; rarity: string }> {
+  const res = await authFetch(`${gameBase(campaignId)}/progress/${trackId}/denizens/roll`, { method: 'POST' });
+  return res.json();
+}
+
 // Usage tracking
 export interface UsageInfo {
   tier: string;
