@@ -26,7 +26,8 @@ WORKDIR /app
 COPY --from=build /app .
 COPY --from=build /src/IronMind.Api/data/ ./data/
 
-ENV ASPNETCORE_URLS=http://0.0.0.0:${PORT:-3000}
 ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://0.0.0.0:8080
+EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "IronMind.Api.dll"]
