@@ -11,7 +11,9 @@ public class OracleService
     public OracleService(IWebHostEnvironment env)
     {
         var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var dataDir = Path.Combine(env.ContentRootPath, "..", "..", "data");
+        var dataDir = Path.Combine(env.ContentRootPath, "data");
+        if (!Directory.Exists(dataDir))
+            dataDir = Path.Combine(env.ContentRootPath, "..", "..", "data");
 
         var corePath = Path.Combine(dataDir, "oracles-core.json");
         var core = File.Exists(corePath)

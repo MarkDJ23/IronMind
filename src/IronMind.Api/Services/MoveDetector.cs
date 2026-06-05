@@ -10,7 +10,9 @@ public class MoveDetector
 
     public MoveDetector(IWebHostEnvironment env)
     {
-        var dataPath = Path.Combine(env.ContentRootPath, "..", "..", "data", "moves.json");
+        var dataPath = Path.Combine(env.ContentRootPath, "data", "moves.json");
+        if (!File.Exists(dataPath))
+            dataPath = Path.Combine(env.ContentRootPath, "..", "..", "data", "moves.json");
         var json = File.ReadAllText(dataPath);
         _moves = JsonSerializer.Deserialize<List<MoveInfo>>(json, new JsonSerializerOptions
         {

@@ -14,8 +14,8 @@
     <EmbeddedResource Include="Scripts\*.sql" />
   </ItemGroup>
 
-  <!-- Build the React SPA during publish and copy output to wwwroot -->
-  <Target Name="PublishSpa" AfterTargets="ComputeFilesToPublish">
+  <!-- Build the React SPA during publish and copy output to wwwroot (skipped in Docker) -->
+  <Target Name="PublishSpa" AfterTargets="ComputeFilesToPublish" Condition="'$(PublishSpa)' != 'false'">
     <Exec WorkingDirectory="$(SpaRoot)" Command="npm ci" />
     <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build" />
     <ItemGroup>
