@@ -5,10 +5,24 @@ using DbUp;
 using IronMind.Api.Repositories;
 using IronMind.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
+using Serilog.Events;
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .WriteTo.Console()
+    .WriteTo.File("logs/ironmind-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 30)
+    .Enrich.FromLogContext()
+    .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
 
 // Run DbUp migrations on startup
 var connectionString = builder.Configuration.GetConnectionString("Default")!;
@@ -34,6 +48,7 @@ builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UsageService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ExchangeGuard>();
+builder.Services.AddSingleton<EmailService>();
 builder.Services.AddSingleton<CampaignLock>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<MoveDetector>();
@@ -101,6 +116,17 @@ builder.Services.AddRateLimiter(opts =>
 });
 
 var app = builder.Build();
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        Log.Error(error, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
+        context.Response.StatusCode = 500;
+        await context.Response.WriteAsJsonAsync(new { error = "Internal server error" });
+    });
+});
 
 if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();

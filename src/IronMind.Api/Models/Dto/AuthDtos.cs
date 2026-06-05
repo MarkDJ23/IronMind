@@ -12,6 +12,12 @@ public record ChangeEmailRequest(string NewEmail, string Password);
 
 public record ChangeDisplayNameRequest(string DisplayName);
 
+public record ForgotPasswordRequest(string Email);
+
+public record ResetPasswordRequest(string Email, string Token, string NewPassword);
+
+public record FeedbackRequest(string Message, string Category);
+
 public record AuthResponse(
     string AccessToken,
     string RefreshToken,

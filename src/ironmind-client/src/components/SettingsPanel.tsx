@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { fetchContextMemory, patchContextMemory, clearCampaign } from '../services/api';
+import { fetchContextMemory, patchContextMemory, clearCampaign, exportCampaign } from '../services/api';
+import { FeedbackModal } from './FeedbackModal';
 import type { UserInfo } from '../services/auth';
 import { AccountSettings } from './AccountSettings';
 import './SettingsPanel.css';
@@ -163,6 +164,7 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
   const [accountOpen, setAccountOpen] = useState(false);
   const [contextMemoryOpen, setContextMemoryOpen] = useState(false);
   const [clearConfirm, setClearConfirm] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [clearCode, setClearCode] = useState('');
   const [clearInput, setClearInput] = useState('');
   const [clearing, setClearing] = useState(false);
@@ -264,6 +266,22 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
                 Share Campaign
               </button>
             )}
+            <button
+              className="settings-account-btn settings-context-btn"
+              onClick={() => setFeedbackOpen(true)}
+            >
+              Send Feedback
+            </button>
+            {campaignId && (
+              <button
+                className="settings-account-btn settings-context-btn"
+                onClick={async () => {
+                  try { await exportCampaign(campaignId); } catch { /* ignore */ }
+                }}
+              >
+                Export Campaign
+              </button>
+            )}
             {onClearCampaign && (
               !clearConfirm ? (
                 <button
@@ -336,6 +354,9 @@ export function SettingsPanel({ size, onSizeChange, model, onModelChange, campai
           campaignId={campaignId}
           onClose={() => setContextMemoryOpen(false)}
         />
+      )}
+      {feedbackOpen && (
+        <FeedbackModal onClose={() => setFeedbackOpen(false)} />
       )}
     </div>
   );

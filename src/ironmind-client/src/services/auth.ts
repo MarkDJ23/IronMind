@@ -117,6 +117,26 @@ export async function fetchMe(): Promise<UserInfo> {
   return res.json();
 }
 
+export async function forgotPassword(email: string): Promise<void> {
+  await fetch('/api/auth/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(email: string, token: string, newPassword: string): Promise<void> {
+  const res = await fetch('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, token, newPassword }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'Password reset failed');
+  }
+}
+
 export async function logout() {
   const token = accessToken;
   clearTokens();

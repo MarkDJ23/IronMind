@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace IronMind.Api.Services;
 
-public class AuthService(UserRepository userRepo, IConfiguration config)
+public class AuthService(UserRepository userRepo, IConfiguration config, EmailService emailService)
 {
     public async Task<AuthResponse?> RegisterAsync(RegisterRequest req)
     {
@@ -80,6 +80,51 @@ public class AuthService(UserRepository userRepo, IConfiguration config)
     public async Task RevokeAsync(Guid userId)
     {
         await userRepo.RevokeRefreshTokenAsync(userId);
+    }
+
+    public async Task RequestPasswordResetAsync(string email, string baseUrl)
+    {
+        var user = await userRepo.GetByEmailAsync(email.Trim().ToLowerInvariant());
+        if (user == null) return;
+
+        var rawToken = GenerateRefreshToken();
+        var hash = HashToken(rawToken);
+        var expiry = DateTime.UtcNow.AddHours(1);
+        await userRepo.SaveResetTokenAsync(user.Id, hash, expiry);
+
+        var encodedToken = Uri.EscapeDataString(rawToken);
+        var encodedEmail = Uri.EscapeDataString(user.Email);
+        var resetLink = $"{baseUrl}/reset-password?token={encodedToken}&email={encodedEmail}";
+
+        var html = $"""
+            <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; color: #e0e0e0; background: #1a1a2e; padding: 32px; border-radius: 8px;">
+                <h2 style="color: #c8a04a; margin-top: 0;">IronMind RPG</h2>
+                <p>You requested a password reset.</p>
+                <p><a href="{resetLink}" style="display: inline-block; padding: 12px 24px; background: #c8a04a; color: #1a1a2e; border-radius: 6px; text-decoration: none; font-weight: 600;">Reset Your Password</a></p>
+                <p style="font-size: 13px; color: #888;">This link expires in 1 hour. If you didn't request this, ignore this email.</p>
+            </div>
+            """;
+
+        await emailService.SendAsync(user.Email, "IronMind RPG — Password Reset", html);
+    }
+
+    public async Task<bool> ResetPasswordAsync(string email, string token, string newPassword)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var (storedHash, expiry) = await userRepo.GetResetTokenAsync(normalizedEmail);
+        if (storedHash == null || expiry == null || expiry < DateTime.UtcNow)
+            return false;
+
+        var providedHash = HashToken(token);
+        if (providedHash != storedHash)
+            return false;
+
+        var user = await userRepo.GetByEmailAsync(normalizedEmail);
+        if (user == null) return false;
+
+        await userRepo.UpdatePasswordAsync(user.Id, BCrypt.Net.BCrypt.HashPassword(newPassword));
+        await userRepo.ClearResetTokenAsync(normalizedEmail);
+        return true;
     }
 
     private async Task<AuthResponse> BuildAuthResponse(User user)

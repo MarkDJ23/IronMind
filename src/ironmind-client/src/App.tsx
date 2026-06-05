@@ -28,6 +28,7 @@ import { CampaignMenu } from './components/CampaignMenu';
 import { CreateWizard, type WizardMapData } from './components/CreateWizard';
 import { LoginPage } from './components/LoginPage';
 import { SignupPage } from './components/SignupPage';
+import { ResetPasswordPage } from './components/ResetPasswordPage';
 import { SettingsPanel, loadUiSize, applyUiSize, loadModel, saveModel, type UiSize } from './components/SettingsPanel';
 import { Journal } from './components/Journal';
 import { OocPanel } from './components/OocPanel';
@@ -687,6 +688,7 @@ export default function App() {
       },
       onUsage: () => {},
       onModelDowngrade: () => { setToastMessage('Opus balance empty — using Sonnet'); setToastKey(k => k + 1); },
+      onSpendWarning: (w) => { setToastMessage(w); setToastKey(k => k + 1); },
       onJournalUpdated: () => { setToastMessage('Context memory updated'); setToastKey(k => k + 1); },
       onDone: () => { finalizeAssistantMessage(acc); setWaiting(false); setExchangeCount(c => c + 1); },
       onError: () => { finalizeAssistantMessage(acc || 'Connection error — is the API server running?'); setWaiting(false); },
@@ -970,6 +972,17 @@ export default function App() {
 
   if (authLoading) {
     return <div className="auth-page"><p style={{ color: 'var(--text-muted)' }}>Loading...</p></div>;
+  }
+
+  // Check for password reset URL params
+  const urlParams = new URLSearchParams(window.location.search);
+  const resetToken = urlParams.get('token');
+  const resetEmail = urlParams.get('email');
+  if (resetToken && resetEmail && window.location.pathname === '/reset-password') {
+    return <ResetPasswordPage email={resetEmail} token={resetToken} onDone={() => {
+      window.history.replaceState({}, '', '/');
+      setView('login');
+    }} />;
   }
 
   if (view === 'login') {

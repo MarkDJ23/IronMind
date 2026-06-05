@@ -419,6 +419,47 @@ public class GameRepository(IConfiguration config)
             new { Id = campaignId, Location = location });
     }
 
+    public async Task<dynamic?> LoadCampaignExportAsync(Guid campaignId)
+    {
+        using var db = Open();
+
+        var campaign = await db.QuerySingleOrDefaultAsync<dynamic>(
+            "SELECT Id, Name, WorldTruths, JournalSummary, EstablishedLore, CurrentLocation, IncludeDelve, CreatedAt, UpdatedAt FROM Campaigns WHERE Id = @id",
+            new { id = campaignId });
+        if (campaign == null) return null;
+
+        var character = await db.QuerySingleOrDefaultAsync<dynamic>(
+            "SELECT * FROM Characters WHERE CampaignId = @id", new { id = campaignId });
+
+        var messages = await db.QueryAsync<dynamic>(
+            "SELECT Role, Content, MoveTriggered, RollResult, IsOoc, CreatedAt FROM Messages WHERE CampaignId = @id ORDER BY CreatedAt",
+            new { id = campaignId });
+
+        var tracks = await db.QueryAsync<dynamic>(
+            "SELECT Type, Name, Rank, Progress, Theme, Domain, IsComplete, Outcome, CompletedAt, CreatedAt FROM ProgressTracks WHERE CampaignId = @id ORDER BY CreatedAt",
+            new { id = campaignId });
+
+        var threats = await db.QueryAsync<dynamic>(
+            "SELECT Name, Category, Menace, IsResolved, CreatedAt FROM Threats WHERE CampaignId = @id ORDER BY CreatedAt",
+            new { id = campaignId });
+
+        var npcs = await db.QueryAsync<dynamic>(
+            "SELECT Name, Role, Disposition, Notes, FirstSeen, IsAlive, LastSeenAt FROM Npcs WHERE CampaignId = @id ORDER BY LastSeenAt DESC",
+            new { id = campaignId });
+
+        return new
+        {
+            CampaignName = (string?)campaign.name,
+            ExportedAt = DateTime.UtcNow,
+            Campaign = campaign,
+            Character = character,
+            Messages = messages,
+            ProgressTracks = tracks,
+            Threats = threats,
+            Npcs = npcs
+        };
+    }
+
     public async Task<bool> UserOwnsCampaignAsync(Guid campaignId, Guid userId)
     {
         using var db = Open();

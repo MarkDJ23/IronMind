@@ -160,6 +160,24 @@
   color: var(--text);
 }
 
+.auth-password-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auth-forgot-sent {
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-align: center;
+  line-height: 1.6;
+  margin: 0;
+  padding: 12px;
+  background: rgba(79, 200, 100, 0.08);
+  border: 1px solid rgba(79, 200, 100, 0.2);
+  border-radius: 6px;
+}
+
 /* ── Agreement Modal ──────────────────────────────────── */
 
 .agreement-overlay {

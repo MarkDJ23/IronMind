@@ -6,7 +6,8 @@ public record ExchangeEvaluation(
     bool Allowed,
     string Model,
     bool WasDowngraded,
-    string? DenialReason);
+    string? DenialReason,
+    string? SpendWarning = null);
 
 public record EditEvaluation(bool Allowed, string? DenialReason);
 
@@ -37,7 +38,9 @@ public class ExchangeGuard(UserRepository userRepo)
                 if (freshUser!.FreeExchangesUsed >= FreeDailyExchanges)
                     return new ExchangeEvaluation(false, sonnetModel, false,
                         $"Daily limit reached ({FreeDailyExchanges} exchanges). Come back tomorrow or upgrade.");
-                return new ExchangeEvaluation(true, isOpus ? sonnetModel : requestedModel, isOpus, null);
+                var remaining = FreeDailyExchanges - freshUser.FreeExchangesUsed;
+                var freeWarning = remaining <= 5 ? $"{remaining} of {FreeDailyExchanges} free exchanges remaining today" : null;
+                return new ExchangeEvaluation(true, isOpus ? sonnetModel : requestedModel, isOpus, null, freeWarning);
 
             case "adventurer":
                 return new ExchangeEvaluation(true, isOpus ? sonnetModel : requestedModel, isOpus, null);

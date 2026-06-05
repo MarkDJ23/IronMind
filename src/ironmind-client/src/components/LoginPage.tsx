@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { login } from '../services/auth';
+import { login, forgotPassword } from '../services/auth';
 import type { AuthResponse } from '../services/auth';
 import './LoginPage.css';
 
@@ -15,6 +15,11 @@ export function LoginPage({ onLogin, onSignup }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
+
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   useEffect(() => {
     fetch('/api/auth/config')
@@ -35,6 +40,59 @@ export function LoginPage({ onLogin, onSignup }: Props) {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleForgot(e: React.FormEvent) {
+    e.preventDefault();
+    setForgotLoading(true);
+    try {
+      await forgotPassword(forgotEmail);
+      setForgotSent(true);
+    } catch { /* always show success to not leak emails */ }
+    setForgotSent(true);
+    setForgotLoading(false);
+  }
+
+  if (forgotMode) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <h1 className="auth-title">IronMind</h1>
+          <p className="auth-subtitle">Reset your password</p>
+          <div className="auth-divider" />
+
+          {forgotSent ? (
+            <div className="auth-form" style={{ gap: 16, marginTop: 28 }}>
+              <p className="auth-forgot-sent">If an account exists with that email, you'll receive a reset link. Check your inbox.</p>
+              <button className="auth-submit" onClick={() => { setForgotMode(false); setForgotSent(false); }}>
+                Back to Sign In
+              </button>
+            </div>
+          ) : (
+            <form className="auth-form" onSubmit={handleForgot}>
+              <label className="auth-label">
+                Email
+                <input
+                  className="auth-input"
+                  type="email"
+                  value={forgotEmail}
+                  onChange={e => setForgotEmail(e.target.value)}
+                  required
+                  autoFocus
+                  autoComplete="email"
+                />
+              </label>
+              <button className="auth-submit" type="submit" disabled={forgotLoading}>
+                {forgotLoading ? 'Sending...' : 'Send Reset Link'}
+              </button>
+              <button type="button" className="auth-link" style={{ marginTop: 8 }} onClick={() => setForgotMode(false)}>
+                Back to Sign In
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -70,14 +128,19 @@ export function LoginPage({ onLogin, onSignup }: Props) {
             />
           </label>
 
-          <label className="auth-remember">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={e => setRememberMe(e.target.checked)}
-            />
-            Remember me
-          </label>
+          <div className="auth-password-row">
+            <label className="auth-remember">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={e => setRememberMe(e.target.checked)}
+              />
+              Remember me
+            </label>
+            <button type="button" className="auth-link" onClick={() => { setForgotMode(true); setForgotEmail(email); }}>
+              Forgot password?
+            </button>
+          </div>
 
           {error && <p className="auth-error">{error}</p>}
 

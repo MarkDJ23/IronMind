@@ -177,4 +177,30 @@ public class UserRepository(IConfiguration config)
             "UPDATE Users SET IsAdmin = @isAdmin WHERE Id = @userId",
             new { userId, isAdmin });
     }
+
+    public async Task SaveResetTokenAsync(Guid userId, string tokenHash, DateTime expiry)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE Users SET ResetTokenHash = @tokenHash, ResetTokenExpiry = @expiry WHERE Id = @userId",
+            new { userId, tokenHash, expiry });
+    }
+
+    public async Task<(string? TokenHash, DateTime? Expiry)> GetResetTokenAsync(string email)
+    {
+        using var db = Open();
+        var row = await db.QuerySingleOrDefaultAsync<dynamic>(
+            "SELECT ResetTokenHash, ResetTokenExpiry FROM Users WHERE Email = @email",
+            new { email });
+        if (row == null) return (null, null);
+        return ((string?)row.resettokenhash, (DateTime?)row.resettokenexpiry);
+    }
+
+    public async Task ClearResetTokenAsync(string email)
+    {
+        using var db = Open();
+        await db.ExecuteAsync(
+            "UPDATE Users SET ResetTokenHash = NULL, ResetTokenExpiry = NULL WHERE Email = @email",
+            new { email });
+    }
 }

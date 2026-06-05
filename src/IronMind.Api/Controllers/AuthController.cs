@@ -10,7 +10,7 @@ namespace IronMind.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(AuthService auth, UserRepository userRepo, LoginThrottle loginThrottle, IConfiguration config) : ControllerBase
+public class AuthController(AuthService auth, UserRepository userRepo, LoginThrottle loginThrottle, EmailService emailService, IConfiguration config) : ControllerBase
 {
     [HttpGet("config")]
     [AllowAnonymous]
@@ -121,6 +121,57 @@ public class AuthController(AuthService auth, UserRepository userRepo, LoginThro
     {
         await userRepo.UpdateDisplayNameAsync(User.GetUserId(), req.DisplayName);
         return Ok();
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest req)
+    {
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        await auth.RequestPasswordResetAsync(req.Email, baseUrl);
+        return Ok(new { message = "If an account exists with that email, you'll receive a reset link." });
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.NewPassword) || req.NewPassword.Length < 8)
+            return BadRequest(new { error = "Password must be at least 8 characters." });
+
+        var ok = await auth.ResetPasswordAsync(req.Email, req.Token, req.NewPassword);
+        if (!ok)
+            return BadRequest(new { error = "Invalid or expired reset link." });
+
+        return Ok(new { message = "Password reset successfully." });
+    }
+
+    [HttpPost("feedback")]
+    [Authorize]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> SubmitFeedback([FromBody] FeedbackRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Message))
+            return BadRequest(new { error = "Message is required." });
+
+        var user = await userRepo.GetByIdAsync(User.GetUserId());
+        var feedbackTo = config["Email:FromAddress"] ?? "FaustianLabs@gmail.com";
+
+        var html = $"""
+            <div style="font-family: sans-serif; max-width: 520px; color: #333;">
+                <h2 style="color: #c8a04a;">IronMind Feedback</h2>
+                <p><strong>From:</strong> {user?.DisplayName ?? "Unknown"} ({user?.Email ?? "?"})</p>
+                <p><strong>Category:</strong> {req.Category}</p>
+                <p><strong>Time:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
+                <hr style="border: 1px solid #ddd;" />
+                <p style="white-space: pre-wrap;">{req.Message}</p>
+            </div>
+            """;
+
+        await emailService.SendAsync(feedbackTo, $"[IronMind Feedback] {req.Category}: from {user?.DisplayName ?? user?.Email}", html);
+        return Ok(new { message = "Feedback sent. Thank you!" });
     }
 
     [HttpGet("me")]

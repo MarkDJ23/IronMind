@@ -44,6 +44,7 @@ export type StreamCallbacks = {
   onUsage?: (usage: TokenUsage) => void;
   onFollowUpMove?: (move: MoveRequiredResponse) => void;
   onModelDowngrade?: (model: string) => void;
+  onSpendWarning?: (warning: string) => void;
   onJournalUpdated?: () => void;
   onDone: () => void;
   onError: (err: string) => void;
@@ -173,6 +174,34 @@ export async function clearCampaign(campaignId: string): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/clear`, { method: 'POST' });
 }
 
+export async function exportCampaign(campaignId: string): Promise<void> {
+  const res = await authFetch(`${gameBase(campaignId)}/export`);
+  const blob = await res.blob();
+  const disposition = res.headers.get('Content-Disposition');
+  const match = disposition?.match(/filename="?([^"]+)"?/);
+  const fileName = match?.[1] ?? 'campaign-export.json';
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export async function sendFeedback(message: string, category: string): Promise<void> {
+  const res = await authFetch('/api/auth/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, category }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'Failed to send feedback');
+  }
+}
+
 export async function truncateMessages(campaignId: string, deleteCount: number): Promise<{ ok: boolean; error?: string }> {
   const res = await authFetch(`${gameBase(campaignId)}/messages/truncate`, {
     method: 'POST',
@@ -223,6 +252,8 @@ async function consumeStream(res: Response, callbacks: StreamCallbacks): Promise
         try { callbacks.onFollowUpMove?.(JSON.parse(data)); } catch { /* ignore parse errors */ }
       } else if (eventType === 'modelDowngrade') {
         callbacks.onModelDowngrade?.(data);
+      } else if (eventType === 'spendWarning') {
+        callbacks.onSpendWarning?.(data);
       } else if (eventType === 'journalUpdated') {
         callbacks.onJournalUpdated?.();
       } else if (eventType === 'done') {

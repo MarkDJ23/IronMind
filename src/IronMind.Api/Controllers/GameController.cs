@@ -645,6 +645,17 @@ public class GameController(
         return Ok();
     }
 
+    [HttpGet("export")]
+    public async Task<IActionResult> ExportCampaign(Guid campaignId)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        var export = await repo.LoadCampaignExportAsync(campaignId);
+        if (export == null) return NotFound();
+        var json = JsonSerializer.Serialize(export, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        var fileName = $"{export.CampaignName?.Replace(' ', '-') ?? "campaign"}-export.json";
+        return File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", fileName);
+    }
+
     private async Task<IActionResult> StreamClaudeResponse(
         Guid campaignId, Guid userId, GameSession session, string playerContent, RollResult? rollResult, ExchangeEvaluation eval, CancellationToken ct)
     {
@@ -656,6 +667,8 @@ public class GameController(
 
         if (eval.WasDowngraded)
             await WriteEvent("modelDowngrade", actualModel, ct);
+        if (eval.SpendWarning != null)
+            await WriteEvent("spendWarning", eval.SpendWarning, ct);
 
         var messages = contextBuilder.Build(session, playerContent, rollResult);
         var systemPrompt = contextBuilder.GetSystemParts(session.WorldTruths, session.IncludeDelve);
