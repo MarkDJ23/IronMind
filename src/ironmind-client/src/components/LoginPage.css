@@ -251,7 +251,14 @@
   color: var(--text);
   line-height: 1.7;
   white-space: pre-wrap;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
 }
+
+.agreement-body::-webkit-scrollbar { width: 6px; }
+.agreement-body::-webkit-scrollbar-track { background: transparent; }
+.agreement-body::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+.agreement-body::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
 
 .agreement-footer {
   padding: 16px 20px;

@@ -161,6 +161,44 @@
   pointer-events: none;
 }
 
+.map-upload-prompt {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 420px;
+  height: 280px;
+  background: var(--surface-raise);
+  border: 2px dashed var(--border-light);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  color: var(--text-muted);
+}
+
+.map-upload-prompt:hover {
+  border-color: var(--accent-dim);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.map-upload-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.map-upload-hint {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
 .map-svg-overlay {
   position: absolute;
   inset: 0;

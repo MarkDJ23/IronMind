@@ -408,3 +408,7 @@ appsettings.Development.json
 
 # Published SPA output
 wwwroot/
+
+# Ironlands map images (not redistributable)
+ironlands-labeled.jpg
+ironlands-unlabeled.jpg
