@@ -34,7 +34,7 @@ import { Journal } from './components/Journal';
 import { OocPanel } from './components/OocPanel';
 import { StatusPanel } from './components/StatusPanel';
 import { OraclePanel } from './components/OraclePanel';
-import { IronlandsMap } from './components/IronlandsMap';
+import { GameMap } from './components/GameMap';
 import { AdminPanel } from './components/AdminPanel';
 import { PublishModal } from './components/PublishModal';
 import { CombatPanel } from './components/CombatPanel';
@@ -1375,7 +1375,7 @@ export default function App() {
       <ProgressToast key={toastKey} message={toastMessage} />
 
       {mapOpen && campaignId && (
-        <IronlandsMap
+        <GameMap
           currentLocation={currentLocation}
           activeJourney={activeJourney}
           campaignId={campaignId}

@@ -190,7 +190,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
                 className="wizard__textarea"
                 value={characterDescription}
                 onChange={e => setCharacterDescription(e.target.value)}
-                placeholder="A scarred wanderer from the Havens, haunted by visions of iron and fire..."
+                placeholder="A scarred wanderer haunted by visions of iron and fire..."
                 rows={3}
               />
             </label>
@@ -334,7 +334,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
         {step === 3 && (
           <div className="wizard__step wizard__step--truths">
             <h2 className="wizard__step-title">World Truths</h2>
-            <p className="wizard__hint">Choose one truth for each category to shape your Ironlands.</p>
+            <p className="wizard__hint">Choose one truth for each category to shape your world.</p>
 
             <button className="wizard__btn wizard__btn--secondary" onClick={randomizeTruths}>
               Randomize
@@ -484,7 +484,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
         {/* Step 5: Map */}
         {step === 5 && (
           <div className="wizard__step">
-            <h2 className="wizard__step-title">The Ironlands</h2>
+            <h2 className="wizard__step-title">Your World</h2>
             <p className="wizard__hint">Place locations on the map. Click a location orb to set your starting point.</p>
 
             <WizardMap

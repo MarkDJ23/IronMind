@@ -3,7 +3,7 @@ import type { ProgressTrack, MapLabel, RollResult } from '../types/game';
 import { createProgressTrack, rollPayThePrice, type JournalTrack } from '../services/api';
 import { useMapImage } from '../hooks/useMapImage';
 import { MOVE_OUTCOMES } from '../data/moveOutcomes';
-import './IronlandsMap.css';
+import './GameMap.css';
 
 interface JourneyRoute {
   fromId: string;
@@ -85,7 +85,7 @@ interface Props {
   initialSidebarOpen?: boolean;
 }
 
-export function IronlandsMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney, onJourneySubmit, onReachDestination, witsValue = 2, characterName, momentum = 2, momentumMax = 10, onMomentumAdd, onSupplyAdd, onMarkProgress, initialSidebarOpen }: Props) {
+export function GameMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney, onJourneySubmit, onReachDestination, witsValue = 2, characterName, momentum = 2, momentumMax = 10, onMomentumAdd, onSupplyAdd, onMarkProgress, initialSidebarOpen }: Props) {
   const { mapUrl, loading: mapLoading, upload: uploadMap } = useMapImage();
   const [showLabels, setShowLabels] = useState(true);
   const [scale, setScale] = useState(1);
@@ -426,7 +426,7 @@ export function IronlandsMap({ currentLocation, activeJourney, campaignId, journ
   const toolCursor = tool === 'add' ? 'crosshair' : tool === 'move' ? 'grab' : panning ? 'grabbing' : 'grab';
 
   return (
-    <div className="map-overlay" role="dialog" aria-modal="true" aria-label="Ironlands Map" onClick={onClose}>
+    <div className="map-overlay" role="dialog" aria-modal="true" aria-label="Map" onClick={onClose}>
       <div className="map-panel" onClick={e => e.stopPropagation()}>
         <div className="map-header">
           <span className="map-title">Map</span>

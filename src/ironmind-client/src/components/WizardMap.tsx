@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import type { MapLabel } from '../types/game';
 import { useMapImage } from '../hooks/useMapImage';
-import './IronlandsMap.css';
+import './GameMap.css';
 import './WizardMap.css';
 
 interface Props {
