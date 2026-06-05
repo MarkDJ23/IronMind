@@ -9,7 +9,7 @@ import {
   fetchState, sendMessage, sendRoll,
   createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
   deleteProgressTrack, rollOracle, askOracle, patchJournal, completeProgress, rollDenizenMatrix,
-  type StreamCallbacks, type TokenUsage, type JournalTrack,
+  type StreamCallbacks, type JournalTrack,
 } from './services/api';
 import { refreshTokens, logout as authLogout } from './services/auth';
 import type { UserInfo, AuthResponse } from './services/auth';
@@ -443,7 +443,7 @@ export default function App() {
   const [waiting, setWaiting] = useState(false);
   const [editText, setEditText] = useState<string | null>(null);
   const [pendingMove, setPendingMove] = useState<MoveRequiredResponse | null>(null);
-  const [priorMove, setPriorMove] = useState<{ move: MoveRequiredResponse; init: RollInitData } | null>(null);
+  const [, setPriorMove] = useState<{ move: MoveRequiredResponse; init: RollInitData } | null>(null);
   const [rollInit, setRollInit] = useState<RollInitData | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastKey, setToastKey] = useState(0);

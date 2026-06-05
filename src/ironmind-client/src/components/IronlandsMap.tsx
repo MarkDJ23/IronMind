@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import type { ProgressTrack, MapLabel, RollResult } from '../types/game';
-import { createProgressTrack, rollOracle, rollPayThePrice, type JournalTrack } from '../services/api';
+import { createProgressTrack, rollPayThePrice, type JournalTrack } from '../services/api';
 import { MOVE_OUTCOMES } from '../data/moveOutcomes';
 import './IronlandsMap.css';
 
@@ -830,7 +830,7 @@ const OUTCOME_COLORS: Record<string, string> = {
   miss: '#f44336',
 };
 
-function JourneySidebar({ journey, witsValue, momentum, momentumMax, onMomentumAdd, onSupplyAdd, onSubmit, onReachDestination, onClose }: {
+function JourneySidebar({ journey, witsValue, momentum, momentumMax: _momentumMax, onMomentumAdd, onSupplyAdd, onSubmit, onReachDestination, onClose }: {
   journey: ProgressTrack;
   witsValue: number;
   momentum: number;

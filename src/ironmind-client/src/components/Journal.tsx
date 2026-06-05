@@ -6,7 +6,7 @@ import {
   createThreat, advanceThreat, resolveThreat, takeHiatus, setDenizenMatrix,
   type JournalData, type JournalTrack, type CharacterAsset, type BondEntry, type CompletedVow,
 } from '../services/api';
-import type { Threat, AdvanceThreatResult, ProgressTrack } from '../types/game';
+import type { Threat, AdvanceThreatResult } from '../types/game';
 import { ASSETS, ASSET_MAP, ASSET_CATEGORIES } from '../data/assets';
 import './Journal.css';
 import './DiceOverlay.css';
@@ -555,7 +555,7 @@ export function Journal({ campaignId, pinnedIds, onPin, onUnpin, onClose, includ
       await setDenizenMatrix(campaignId, track.id, filledDenizens);
     }
     setData(prev => prev ? { ...prev, progressTracks: [...prev.progressTracks, track] } : prev);
-    onSiteCreated?.({ ...track, theme: siteTheme, domain: siteDomain, denizenMatrix: filledDenizens.length > 0 ? filledDenizens.map(d => ({ ...d, floor: 0, ceiling: 0, label: DENIZEN_LABELS[d.slotIndex] })) : undefined });
+    onSiteCreated?.({ ...track, theme: siteTheme, domain: siteDomain });
     onRiskZonesChange?.(siteRiskZones);
     setSiteName('');
     setSiteDenizens(Array(12).fill(''));

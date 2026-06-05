@@ -154,7 +154,6 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
     setPtpResult(null);
     setPtpExtra(null);
     setEtfChoice(null);
-    setMomentumTaken(false);
     setNotes(prev => [...prev, `Burned momentum (${momentum})`]);
   };
 

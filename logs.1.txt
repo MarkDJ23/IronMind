@@ -1,792 +1,597 @@
-2026-06-05T13:10:59.897481237Z [inf]  scheduling build on Metal builder "builder-krazhj"
-2026-06-05T13:11:02.809523257Z [inf]  unpacking archive
-2026-06-05T13:11:02.917208007Z [inf]  using build driver railpack-v0.26.1
-2026-06-05T13:11:03.140005521Z [inf]                     
-2026-06-05T13:11:03.140010368Z [inf]  [38;2;125;86;243m╭─────────────────╮[0m
-2026-06-05T13:11:03.140012852Z [inf]  [38;2;125;86;243m│[0m Railpack 0.26.1 [38;2;125;86;243m│[0m
-2026-06-05T13:11:03.140014775Z [inf]  [38;2;125;86;243m╰─────────────────╯[0m
-2026-06-05T13:11:03.140016908Z [inf]  
-2026-06-05T13:11:03.140019442Z [inf]    [97m↳ Detected Dotnet[0m
-2026-06-05T13:11:03.140023167Z [inf]              
-2026-06-05T13:11:03.140025030Z [inf]    [1mPackages[0m  
-2026-06-05T13:11:03.140029937Z [inf]    [38;5;238m──────────[0m
-2026-06-05T13:11:03.140034174Z [inf]    [95mdotnet[0m  [38;5;238m│[0m  [96m10.0.300[0m  [38;5;238m│[0m  csproj (10.0)
-2026-06-05T13:11:03.140035686Z [inf]              
-2026-06-05T13:11:03.140037118Z [inf]    [1mSteps[0m     
-2026-06-05T13:11:03.140038480Z [inf]    [38;5;238m──────────[0m
-2026-06-05T13:11:03.140039772Z [inf]    [95m▸ install[0m
-2026-06-05T13:11:03.140042056Z [inf]      [38;5;245m$[0m [1mmkdir -p /root/.nuget/packages[0m
-2026-06-05T13:11:03.140043287Z [inf]      [38;5;245m$[0m [1mdotnet restore[0m
-2026-06-05T13:11:03.140044379Z [inf]           
-2026-06-05T13:11:03.140045791Z [inf]    [95m▸ build[0m
-2026-06-05T13:11:03.140047393Z [inf]      [38;5;245m$[0m [1mdotnet publish --no-restore -c Release -o out[0m
-2026-06-05T13:11:03.140048485Z [inf]              
-2026-06-05T13:11:03.140049557Z [inf]    [1mDeploy[0m    
-2026-06-05T13:11:03.140050789Z [inf]    [38;5;238m──────────[0m
-2026-06-05T13:11:03.140052301Z [inf]      [38;5;245m$[0m [1mASPNETCORE_URLS=http://0.0.0.0:${PORT:-3000} ./out/IronMind.Api[0m
-2026-06-05T13:11:03.140053282Z [inf]  
-2026-06-05T13:11:03.184610225Z [inf]  uploading snapshot
-2026-06-05T13:11:03.269225011Z [inf]  resolve image config for docker-image://ghcr.io/railwayapp/railpack-frontend:v0.26.1
-2026-06-05T13:11:03.569280772Z [inf]  resolve image config for docker-image://ghcr.io/railwayapp/railpack-frontend:v0.26.1
-2026-06-05T13:11:03.569839841Z [inf]  docker-image://ghcr.io/railwayapp/railpack-frontend:v0.26.1@sha256:3d1e151e01dde947b59e2bb124b812c86d386654c2285f8836bb304c2acdb5a4
-2026-06-05T13:11:03.569841904Z [inf]  docker-image://ghcr.io/railwayapp/railpack-frontend:v0.26.1@sha256:3d1e151e01dde947b59e2bb124b812c86d386654c2285f8836bb304c2acdb5a4
-2026-06-05T13:11:03.569842515Z [inf]  docker-image://ghcr.io/railwayapp/railpack-frontend:v0.26.1@sha256:3d1e151e01dde947b59e2bb124b812c86d386654c2285f8836bb304c2acdb5a4
-2026-06-05T13:11:07.571319505Z [inf]  load build definition from ./railpack-plan.json
-2026-06-05T13:11:07.571451243Z [inf]  load build definition from ./railpack-plan.json
-2026-06-05T13:11:07.571469670Z [inf]  load build definition from ./railpack-plan.json
-2026-06-05T13:11:07.744817651Z [inf]  load build definition from ./railpack-plan.json
-2026-06-05T13:11:09.105194752Z [inf]  load build definition from ./railpack-plan.json
-2026-06-05T13:11:09.753636679Z [inf]  copy /mise/installs/dotnet/10.0
-2026-06-05T13:11:09.753638642Z [inf]  install mise packages: dotnet
-2026-06-05T13:11:09.753639484Z [inf]  create mise config
-2026-06-05T13:11:09.753640215Z [inf]  mkdir /etc/mise
-2026-06-05T13:11:09.753641026Z [inf]  install apt packages: libicu-dev
-2026-06-05T13:11:09.753641426Z [inf]  docker-image://ghcr.io/railwayapp/railpack-builder:mise-2026.6.0
-2026-06-05T13:11:09.753644041Z [inf]  docker-image://ghcr.io/railwayapp/railpack-builder:mise-2026.6.0
-2026-06-05T13:11:09.753644691Z [inf]  docker-image://ghcr.io/railwayapp/railpack-runtime:mise-2026.6.0
-2026-06-05T13:11:09.753645232Z [inf]  docker-image://ghcr.io/railwayapp/railpack-runtime:mise-2026.6.0
-2026-06-05T13:11:09.753645663Z [inf]  docker-image://ghcr.io/railwayapp/railpack-runtime:mise-2026.6.0
-2026-06-05T13:11:09.753959694Z [inf]  copy /app/out
-2026-06-05T13:11:09.753963199Z [inf]  dotnet publish --no-restore -c Release -o out
-2026-06-05T13:11:09.753964511Z [inf]  copy / /app
-2026-06-05T13:11:09.753965493Z [inf]  copy /root/.nuget/packages
-2026-06-05T13:11:09.753966654Z [inf]  copy /app/obj
-2026-06-05T13:11:09.753967696Z [inf]  dotnet restore
-2026-06-05T13:11:09.753968828Z [inf]  mkdir -p /root/.nuget/packages
-2026-06-05T13:11:09.753969479Z [inf]  [railpack] secrets hash
-2026-06-05T13:11:09.753970340Z [inf]  copy global.json*
-2026-06-05T13:11:09.753971001Z [inf]  copy *.csproj
-2026-06-05T13:11:09.753971742Z [inf]  copy nuget.config*
-2026-06-05T13:11:09.753972984Z [inf]  loading .
-2026-06-05T13:11:09.753990340Z [inf]  [railpack] merge $packages:apt:runtime, $packages:mise, $build
-2026-06-05T13:11:11.541435882Z [inf]  loading .
-2026-06-05T13:11:11.541514359Z [inf]  [railpack] secrets hash
-2026-06-05T13:11:11.542579217Z [inf]  [railpack] secrets hash
-2026-06-05T13:11:11.542591986Z [inf]  loading .
-2026-06-05T13:11:11.542592888Z [inf]  install apt packages: libicu-dev
-2026-06-05T13:11:11.542704886Z [inf]  mkdir /etc/mise
-2026-06-05T13:11:11.643693508Z [inf]  mkdir /etc/mise
-2026-06-05T13:11:11.643773789Z [inf]  create mise config
-2026-06-05T13:11:12.508094740Z [inf]  [railpack] secrets hash
-2026-06-05T13:11:14.862470130Z [inf]  loading .
-2026-06-05T13:11:14.906823157Z [inf]  create mise config
-2026-06-05T13:11:14.982841584Z [inf]  install mise packages: dotnet
-2026-06-05T13:11:15.223269741Z [inf]  Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+2026-06-05T13:26:55.794392424Z [inf]  scheduling build on Metal builder "production-builderv3-us-west1-dc14"
+2026-06-05T13:26:57.090546038Z [inf]  unpacking archive
+2026-06-05T13:26:57.231843792Z [inf]  [internal] load build definition from Dockerfile
+2026-06-05T13:26:57.231844537Z [inf]  [internal] load build definition from Dockerfile
+2026-06-05T13:26:57.231844913Z [inf]  [internal] load build definition from Dockerfile
+2026-06-05T13:26:57.264685463Z [inf]  [internal] load build definition from Dockerfile
+2026-06-05T13:26:57.275098364Z [inf]  [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+2026-06-05T13:26:57.275098957Z [inf]  [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+2026-06-05T13:26:57.392026353Z [inf]  [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+2026-06-05T13:26:57.410518061Z [inf]  [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+2026-06-05T13:26:57.410846572Z [inf]  [internal] load .dockerignore
+2026-06-05T13:26:57.410958488Z [inf]  [internal] load .dockerignore
+2026-06-05T13:26:57.411077380Z [inf]  [internal] load .dockerignore
+2026-06-05T13:26:57.418551888Z [inf]  uploading snapshot
+2026-06-05T13:26:57.452449841Z [inf]  [internal] load .dockerignore
+2026-06-05T13:26:57.466632710Z [wrn]  UndefinedVar: Usage of undefined variable '$PORT' (line 29)(https://docs.docker.com/go/dockerfile/rule/undefined-var/)
+ details: Variables should be defined before their use
 
-2026-06-05T13:11:15.239842487Z [inf]  Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
-Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [48.0 kB]
+2026-06-05T13:26:57.471790575Z [inf]  [build  1/13] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6
+2026-06-05T13:26:57.471791595Z [inf]  [stage-1 2/4] WORKDIR /app
+2026-06-05T13:26:57.471792263Z [inf]  [stage-1 1/4] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:8c0b6857eab7b2aa57884c839bf4678414606bd7d17370f18a842ac5cf414711
+2026-06-05T13:26:57.471833957Z [inf]  [build  5/13] RUN cd ironmind-client && npm ci
+2026-06-05T13:26:57.471834979Z [inf]  [build  4/13] COPY src/ironmind-client/package.json src/ironmind-client/package-lock.json ./ironmind-client/
+2026-06-05T13:26:57.471835633Z [inf]  [internal] load build context
+2026-06-05T13:26:57.471836228Z [inf]  [build  3/13] RUN apt-get update && apt-get install -y curl &&     curl -fsSL https://deb.nodesource.com/setup_22.x | bash - &&     apt-get install -y nodejs &&     rm -rf /var/lib/apt/lists/*
+2026-06-05T13:26:57.471836670Z [inf]  [build  2/13] WORKDIR /src
+2026-06-05T13:26:57.471904735Z [inf]  [build  8/13] COPY src/ironmind-client/ ./ironmind-client/
+2026-06-05T13:26:57.471905689Z [inf]  [build  7/13] RUN cd IronMind.Api && dotnet restore
+2026-06-05T13:26:57.471906149Z [inf]  [build  6/13] COPY src/IronMind.Api/IronMind.Api.csproj ./IronMind.Api/
+2026-06-05T13:26:57.471942548Z [inf]  [stage-1 4/4] COPY --from=build /src/IronMind.Api/data/ ./data/
+2026-06-05T13:26:57.471943289Z [inf]  [stage-1 3/4] COPY --from=build /app .
+2026-06-05T13:26:57.471944072Z [inf]  [build 13/13] RUN cd IronMind.Api && dotnet publish -c Release -o /app --no-restore -p:PublishSpa=false
+2026-06-05T13:26:57.471944690Z [inf]  [build 12/13] RUN mkdir -p IronMind.Api/wwwroot && cp -r ironmind-client/dist/* IronMind.Api/wwwroot/
+2026-06-05T13:26:57.471945176Z [inf]  [build 11/13] COPY data/ ./IronMind.Api/data/
+2026-06-05T13:26:57.471945764Z [inf]  [build 10/13] COPY src/IronMind.Api/ ./IronMind.Api/
+2026-06-05T13:26:57.471946315Z [inf]  [build  9/13] RUN cd ironmind-client && npm run build
+2026-06-05T13:26:57.472581388Z [inf]  [build  1/13] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6
+2026-06-05T13:26:57.472582191Z [inf]  [stage-1 1/4] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:8c0b6857eab7b2aa57884c839bf4678414606bd7d17370f18a842ac5cf414711
+2026-06-05T13:26:57.472582651Z [inf]  [internal] load build context
+2026-06-05T13:26:57.472604819Z [inf]  [internal] load build context
+2026-06-05T13:26:57.508564867Z [inf]  [build  1/13] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6
+2026-06-05T13:26:57.510585327Z [inf]  [stage-1 1/4] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:8c0b6857eab7b2aa57884c839bf4678414606bd7d17370f18a842ac5cf414711
+2026-06-05T13:26:57.513790905Z [inf]  [stage-1 2/4] WORKDIR /app
+2026-06-05T13:26:57.513791480Z [inf]  [build  2/13] WORKDIR /src
+2026-06-05T13:26:57.513791821Z [inf]  [internal] load build context
+2026-06-05T13:26:57.513940250Z [inf]  [build  3/13] RUN apt-get update && apt-get install -y curl &&     curl -fsSL https://deb.nodesource.com/setup_22.x | bash - &&     apt-get install -y nodejs &&     rm -rf /var/lib/apt/lists/*
+2026-06-05T13:26:57.575048751Z [inf]  [internal] load build context
+2026-06-05T13:26:58.017691943Z [inf]  Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
 
-2026-06-05T13:11:15.327736021Z [inf]  Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+2026-06-05T13:26:58.198660619Z [inf]  Get:3 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [48.4 kB]
 
-2026-06-05T13:11:15.382631246Z [inf]  Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+2026-06-05T13:26:58.213030984Z [inf]  Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
 
-2026-06-05T13:11:15.468271831Z [inf]  Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [306 kB]
+2026-06-05T13:26:58.227760797Z [inf]  Get:5 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [3807 kB]
 
-2026-06-05T13:11:15.536917186Z [inf]  mise dotnet@10.0.300 [1/3] install
+2026-06-05T13:26:58.27965334Z [inf]  Get:6 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1513 kB]
 
-2026-06-05T13:11:15.537309795Z [inf]  mise dotnet@10.0.300 [1/3] Downloading dotnet-install script
-2026-06-05T13:11:15.537339469Z [inf]  
-2026-06-05T13:11:16.007139334Z [inf]  mise dotnet@10.0.300 [1/3] Installing .NET SDK 10.0.300
+2026-06-05T13:26:58.294583252Z [inf]  Get:7 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [2148 kB]
 
-2026-06-05T13:11:16.419181209Z [inf]  Fetched 9358 kB in 1s (7748 kB/s)
+2026-06-05T13:26:58.833222947Z [inf]  Get:8 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+
+2026-06-05T13:26:58.877818277Z [inf]  Get:9 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+
+2026-06-05T13:26:58.896426873Z [inf]  Get:10 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+
+2026-06-05T13:26:59.002993384Z [inf]  Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+
+2026-06-05T13:26:59.012394448Z [inf]  Get:12 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+
+2026-06-05T13:26:59.016257805Z [inf]  Get:13 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [4038 kB]
+
+2026-06-05T13:26:59.040501492Z [inf]  Get:14 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2155 kB]
+
+2026-06-05T13:26:59.05452554Z [inf]  Get:15 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [54.6 kB]
+
+2026-06-05T13:26:59.054876957Z [inf]  Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [2525 kB]
+
+2026-06-05T13:26:59.069409564Z [inf]  Get:17 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+
+2026-06-05T13:26:59.070922102Z [inf]  Get:18 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
+
+2026-06-05T13:26:59.084327295Z [inf]  Get:19 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+
+2026-06-05T13:27:00.159274632Z [inf]  Fetched 38.6 MB in 2s (16.6 MB/s)
 Reading package lists...
-2026-06-05T13:11:16.989679681Z [inf]  
-2026-06-05T13:11:17.14496499Z [inf]  mise dotnet@10.0.300 [1/3] dotnet-install: Attempting to download using primary link https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.300/dotnet-sdk-10.0.300-linux-x64.tar.gz
+2026-06-05T13:27:01.228370129Z [inf]  
+2026-06-05T13:27:01.259899118Z [inf]  Reading package lists...
+2026-06-05T13:27:02.181692298Z [inf]  
+2026-06-05T13:27:02.203796336Z [inf]  Building dependency tree...
+2026-06-05T13:27:02.385016256Z [inf]  
+Reading state information...
+2026-06-05T13:27:02.385504977Z [inf]  
+2026-06-05T13:27:02.615391734Z [inf]  curl is already the newest version (8.5.0-2ubuntu10.9).
+0 upgraded, 0 newly installed, 0 to remove and 3 not upgraded.
 
-2026-06-05T13:11:17.145209146Z [inf]  Reading package lists...
-2026-06-05T13:11:17.765312425Z [inf]  
-2026-06-05T13:11:17.778330377Z [inf]  Building dependency tree...
-2026-06-05T13:11:17.965871473Z [inf]  
+2026-06-05T13:27:02.798855425Z [inf]  [38;5;79m2026-06-05 13:27:02 - Installing pre-requisites[0m
+
+2026-06-05T13:27:02.80362586Z [inf]  
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+
+2026-06-05T13:27:02.984399881Z [inf]  Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:2 http://security.ubuntu.com/ubuntu noble-security InRelease
+
+2026-06-05T13:27:03.128848318Z [inf]  Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+
+2026-06-05T13:27:03.282482795Z [inf]  Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+
+2026-06-05T13:27:03.323356351Z [inf]  Reading package lists...
+2026-06-05T13:27:04.291262632Z [inf]  
+2026-06-05T13:27:04.313743783Z [inf]  Building dependency tree...
+2026-06-05T13:27:04.475236689Z [inf]  
+Reading state information...
+2026-06-05T13:27:04.47524386Z [inf]  
+2026-06-05T13:27:04.494871858Z [inf]  3 packages can be upgraded. Run 'apt list --upgradable' to see them.
+
+2026-06-05T13:27:04.499218399Z [inf]  
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+
+2026-06-05T13:27:04.50224776Z [inf]  Reading package lists...
+2026-06-05T13:27:05.576894646Z [inf]  
+2026-06-05T13:27:05.597379589Z [inf]  Building dependency tree...
+2026-06-05T13:27:05.81452157Z [inf]  
 Reading state information...
 
-2026-06-05T13:11:18.186239281Z [inf]  The following additional packages will be installed:
+2026-06-05T13:27:06.038646671Z [inf]  ca-certificates is already the newest version (20240203).
+curl is already the newest version (8.5.0-2ubuntu10.9).
+The following additional packages will be installed:
 
-2026-06-05T13:11:18.186309086Z [inf]    fontconfig-config fonts-dejavu-core icu-devtools krb5-locales
-  libabsl20220623 libaom3 libavif15 libbrotli1 libbsd0 libc-dev-bin
+2026-06-05T13:27:06.038815335Z [inf]    adduser dirmngr gnupg-l10n gnupg-utils gpg gpg-agent gpg-wks-client gpgconf
 
-2026-06-05T13:11:18.186439942Z [inf]    libc-devtools libc6-dev libcrypt-dev libdav1d6 libde265-0 libdeflate0
+2026-06-05T13:27:06.040126639Z [inf]    gpgsm keyboxd libksba8 libreadline8t64 libsqlite3-0 pinentry-curses
 
-2026-06-05T13:11:18.186539051Z [inf]    libexpat1 libfontconfig1 libfreetype6 libgav1-1 libgd3 libgssapi-krb5-2
+2026-06-05T13:27:06.040237994Z [inf]    readline-common
 
-2026-06-05T13:11:18.186585851Z [inf]    libheif1 libicu72 libjbig0 libjpeg62-turbo libk5crypto3 libkeyutils1
+2026-06-05T13:27:06.042426024Z [inf]  Suggested packages:
+  liblocale-gettext-perl cron quota ecryptfs-utils dbus-user-session
+  libpam-systemd pinentry-gnome3 tor parcimonie xloadimage gpg-wks-server
+  scdaemon pinentry-doc readline-doc
 
-2026-06-05T13:11:18.186923498Z [inf]    libkrb5-3 libkrb5support0 liblerc4 libnsl-dev libnsl2 libnuma1 libpng16-16
+2026-06-05T13:27:06.081700191Z [inf]  The following NEW packages will be installed:
 
-2026-06-05T13:11:18.187240022Z [inf]    librav1e0 libsvtav1enc1 libtiff6 libtirpc-common libtirpc-dev libtirpc3
-  libwebp7 libx11-6 libx11-data libx265-199 libxau6 libxcb1 libxdmcp6 libxpm4
+2026-06-05T13:27:06.082974825Z [inf]    adduser apt-transport-https dirmngr gnupg gnupg-l10n gnupg-utils gpg
+  gpg-agent gpg-wks-client gpgconf gpgsm keyboxd libksba8 libreadline8t64
 
-2026-06-05T13:11:18.188045952Z [inf]    libyuv0 linux-libc-dev manpages manpages-dev rpcsvc-proto
+2026-06-05T13:27:06.083194412Z [inf]    libsqlite3-0 pinentry-curses readline-common
 
-2026-06-05T13:11:18.190103629Z [inf]  Suggested packages:
-  glibc-doc libgd-tools krb5-doc krb5-user icu-doc man-browser
+2026-06-05T13:27:06.14308371Z [inf]  0 upgraded, 17 newly installed, 0 to remove and 3 not upgraded.
+Need to get 3307 kB of archives.
+After this operation, 8328 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 adduser all 3.137ubuntu1 [101 kB]
 
-2026-06-05T13:11:18.528273517Z [inf]  The following NEW packages will be installed:
-  fontconfig-config fonts-dejavu-core icu-devtools krb5-locales
+2026-06-05T13:27:06.180675658Z [inf]  Get:2 http://archive.ubuntu.com/ubuntu noble/main amd64 readline-common all 8.2-4build1 [56.5 kB]
 
-2026-06-05T13:11:18.528319496Z [inf]    libabsl20220623 libaom3 libavif15 libbrotli1 libbsd0 libc-dev-bin
+2026-06-05T13:27:06.196991014Z [inf]  Get:3 http://archive.ubuntu.com/ubuntu noble/main amd64 libreadline8t64 amd64 8.2-4build1 [153 kB]
 
-2026-06-05T13:11:18.528418625Z [inf]    libc-devtools libc6-dev libcrypt-dev libdav1d6 libde265-0 libdeflate0
+2026-06-05T13:27:06.214457799Z [inf]  Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsqlite3-0 amd64 3.45.1-1ubuntu2.5 [701 kB]
 
-2026-06-05T13:11:18.528640497Z [inf]    libexpat1 libfontconfig1 libfreetype6 libgav1-1 libgd3 libgssapi-krb5-2
-  libheif1 libicu-dev libicu72 libjbig0 libjpeg62-turbo libk5crypto3
+2026-06-05T13:27:06.247845054Z [inf]  Get:5 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 apt-transport-https all 2.8.3 [3970 B]
 
-2026-06-05T13:11:18.528663622Z [inf]    libkeyutils1 libkrb5-3 libkrb5support0 liblerc4 libnsl-dev libnsl2 libnuma1
+2026-06-05T13:27:06.270779181Z [inf]  Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpgconf amd64 2.4.4-2ubuntu17.4 [104 kB]
 
-2026-06-05T13:11:18.529041439Z [inf]    libpng16-16 librav1e0 libsvtav1enc1 libtiff6 libtirpc-common libtirpc-dev
+2026-06-05T13:27:06.287570834Z [inf]  Get:7 http://archive.ubuntu.com/ubuntu noble/main amd64 libksba8 amd64 1.6.6-1build1 [122 kB]
 
-2026-06-05T13:11:18.529064033Z [inf]    libtirpc3 libwebp7 libx11-6 libx11-data libx265-199 libxau6 libxcb1
+2026-06-05T13:27:06.302729411Z [inf]  Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 dirmngr amd64 2.4.4-2ubuntu17.4 [323 kB]
 
-2026-06-05T13:11:18.529707959Z [inf]    libxdmcp6 libxpm4 libyuv0 linux-libc-dev manpages manpages-dev rpcsvc-proto
+2026-06-05T13:27:06.322149054Z [inf]  Get:9 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gnupg-utils amd64 2.4.4-2ubuntu17.4 [109 kB]
 
-2026-06-05T13:11:18.571448917Z [inf]  0 upgraded, 55 newly installed, 0 to remove and 2 not upgraded.
-Need to get 42.0 MB of archives.
-After this operation, 169 MB of additional disk space will be used.
-Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 krb5-locales all 1.20.1-2+deb12u5 [63.5 kB]
+2026-06-05T13:27:06.345745062Z [inf]  Get:10 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpg amd64 2.4.4-2ubuntu17.4 [565 kB]
 
-2026-06-05T13:11:18.687137415Z [inf]  Get:2 http://deb.debian.org/debian bookworm/main amd64 manpages all 6.03-2 [1332 kB]
+2026-06-05T13:27:06.367867595Z [inf]  Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 pinentry-curses amd64 1.2.1-3ubuntu5 [35.2 kB]
 
-2026-06-05T13:11:18.732376181Z [inf]  Get:3 http://deb.debian.org/debian bookworm/main amd64 fonts-dejavu-core all 2.37-6 [1068 kB]
+2026-06-05T13:27:06.390521106Z [inf]  Get:12 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpg-agent amd64 2.4.4-2ubuntu17.4 [227 kB]
 
-2026-06-05T13:11:18.732404814Z [inf]  Get:4 http://deb.debian.org/debian bookworm/main amd64 fontconfig-config amd64 2.14.1-4 [315 kB]
+2026-06-05T13:27:06.415115524Z [inf]  Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpgsm amd64 2.4.4-2ubuntu17.4 [232 kB]
 
-2026-06-05T13:11:18.733935Z [inf]  Get:5 http://deb.debian.org/debian bookworm/main amd64 libicu72 amd64 72.1-3+deb12u1 [9376 kB]
+2026-06-05T13:27:06.435250876Z [inf]  Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 keyboxd amd64 2.4.4-2ubuntu17.4 [78.3 kB]
 
-2026-06-05T13:11:18.799779142Z [inf]  Get:6 http://deb.debian.org/debian bookworm/main amd64 icu-devtools amd64 72.1-3+deb12u1 [206 kB]
+2026-06-05T13:27:06.45219234Z [inf]  Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gnupg all 2.4.4-2ubuntu17.4 [359 kB]
 
-2026-06-05T13:11:18.821628915Z [inf]  Get:7 http://deb.debian.org/debian bookworm/main amd64 libabsl20220623 amd64 20220623.1-1+deb12u2 [391 kB]
+2026-06-05T13:27:06.471612133Z [inf]  Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gnupg-l10n all 2.4.4-2ubuntu17.4 [66.4 kB]
 
-2026-06-05T13:11:18.834607869Z [inf]  Get:8 http://deb.debian.org/debian bookworm/main amd64 libaom3 amd64 3.6.0-1+deb12u2 [1850 kB]
+2026-06-05T13:27:06.487013016Z [inf]  Get:17 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpg-wks-client amd64 2.4.4-2ubuntu17.4 [70.8 kB]
 
-2026-06-05T13:11:18.871114804Z [inf]  Get:9 http://deb.debian.org/debian bookworm/main amd64 libdav1d6 amd64 1.0.0-2+deb12u1 [513 kB]
+2026-06-05T13:27:06.731535348Z [inf]  debconf: delaying package configuration, since apt-utils is not installed
 
-2026-06-05T13:11:18.884100868Z [inf]  Get:10 http://deb.debian.org/debian bookworm/main amd64 libgav1-1 amd64 0.18.0-1+b1 [332 kB]
+2026-06-05T13:27:06.769903097Z [inf]  Fetched 3307 kB in 0s (8487 kB/s)
 
-2026-06-05T13:11:18.891479959Z [inf]  Get:11 http://deb.debian.org/debian bookworm/main amd64 librav1e0 amd64 0.5.1-6 [763 kB]
+2026-06-05T13:27:06.811553383Z [inf]  Selecting previously unselected package adduser.
+(Reading database ... 
+2026-06-05T13:27:06.816098942Z [inf]  (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%
+2026-06-05T13:27:06.822961259Z [inf]  (Reading database ... 75%
+2026-06-05T13:27:06.833584644Z [inf]  (Reading database ... 80%
+2026-06-05T13:27:06.845468034Z [inf]  (Reading database ... 85%
+2026-06-05T13:27:06.858499346Z [inf]  (Reading database ... 90%
+2026-06-05T13:27:06.870169999Z [inf]  (Reading database ... 95%
+2026-06-05T13:27:06.880430151Z [inf]  (Reading database ... 100%(Reading database ... 9370 files and directories currently installed.)
 
-2026-06-05T13:11:18.903983049Z [inf]  Get:12 http://deb.debian.org/debian bookworm/main amd64 libsvtav1enc1 amd64 1.4.1+dfsg-1 [2121 kB]
+2026-06-05T13:27:06.880784377Z [inf]  Preparing to unpack .../adduser_3.137ubuntu1_all.deb ...
 
-2026-06-05T13:11:18.923412891Z [inf]  Get:13 http://deb.debian.org/debian bookworm/main amd64 libjpeg62-turbo amd64 1:2.1.5-2 [166 kB]
+2026-06-05T13:27:06.89045604Z [inf]  Unpacking adduser (3.137ubuntu1) ...
 
-2026-06-05T13:11:18.92677769Z [inf]  Get:14 http://deb.debian.org/debian bookworm/main amd64 libyuv0 amd64 0.0~git20230123.b2528b0-1 [168 kB]
+2026-06-05T13:27:06.963810207Z [inf]  Setting up adduser (3.137ubuntu1) ...
 
-2026-06-05T13:11:18.928776589Z [inf]  Get:15 http://deb.debian.org/debian bookworm/main amd64 libavif15 amd64 0.11.1-1+deb12u1 [94.4 kB]
+2026-06-05T13:27:07.007209809Z [inf]  Selecting previously unselected package readline-common.
+(Reading database ... 
+2026-06-05T13:27:07.007838853Z [inf]  (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%
+2026-06-05T13:27:07.010286956Z [inf]  (Reading database ... 75%
+2026-06-05T13:27:07.011076736Z [inf]  (Reading database ... 80%
+2026-06-05T13:27:07.011683869Z [inf]  (Reading database ... 85%
+2026-06-05T13:27:07.011967696Z [inf]  (Reading database ... 90%
+2026-06-05T13:27:07.012288628Z [inf]  (Reading database ... 95%
+2026-06-05T13:27:07.012838767Z [inf]  (Reading database ... 100%(Reading database ... 9418 files and directories currently installed.)
 
-2026-06-05T13:11:18.936593067Z [inf]  Get:16 http://deb.debian.org/debian bookworm/main amd64 libbrotli1 amd64 1.0.9-2+b6 [275 kB]
+2026-06-05T13:27:07.013539491Z [inf]  Preparing to unpack .../00-readline-common_8.2-4build1_all.deb ...
 
-2026-06-05T13:11:18.941020229Z [inf]  mise dotnet@10.0.300 [1/3] dotnet-install: Remote file https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.300/dotnet-sdk-10.0.300-linux-x64.tar.gz size is 235578388 bytes.
+2026-06-05T13:27:07.017162773Z [inf]  Unpacking readline-common (8.2-4build1) ...
 
-2026-06-05T13:11:18.94155423Z [inf]  mise dotnet@10.0.300 [1/3] dotnet-install: Extracting archive from https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.300/dotnet-sdk-10.0.300-linux-x64.tar.gz
+2026-06-05T13:27:07.055298843Z [inf]  Selecting previously unselected package libreadline8t64:amd64.
 
-2026-06-05T13:11:18.943367111Z [inf]  Get:17 http://deb.debian.org/debian bookworm/main amd64 libbsd0 amd64 0.11.7-2 [117 kB]
+2026-06-05T13:27:07.056246376Z [inf]  Preparing to unpack .../01-libreadline8t64_8.2-4build1_amd64.deb ...
 
-2026-06-05T13:11:18.954291432Z [inf]  Get:18 http://deb.debian.org/debian bookworm/main amd64 libc-dev-bin amd64 2.36-9+deb12u14 [48.1 kB]
+2026-06-05T13:27:07.069939918Z [inf]  Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8 to /lib/x86_64-linux-gnu/libhistory.so.8.usr-is-merged by libreadline8t64'
 
-2026-06-05T13:11:18.956572063Z [inf]  Get:19 http://deb.debian.org/debian bookworm/main amd64 libexpat1 amd64 2.5.0-1+deb12u2 [99.9 kB]
+2026-06-05T13:27:07.077629569Z [inf]  Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8.2 to /lib/x86_64-linux-gnu/libhistory.so.8.2.usr-is-merged by libreadline8t64'
 
-2026-06-05T13:11:18.961266046Z [inf]  Get:20 http://deb.debian.org/debian bookworm/main amd64 libpng16-16 amd64 1.6.39-2+deb12u5 [277 kB]
+2026-06-05T13:27:07.082432981Z [inf]  Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8 to /lib/x86_64-linux-gnu/libreadline.so.8.usr-is-merged by libreadline8t64'
 
-2026-06-05T13:11:18.962723162Z [inf]  Get:21 http://deb.debian.org/debian bookworm/main amd64 libfreetype6 amd64 2.12.1+dfsg-5+deb12u4 [398 kB]
+2026-06-05T13:27:07.086695724Z [inf]  Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8.2 to /lib/x86_64-linux-gnu/libreadline.so.8.2.usr-is-merged by libreadline8t64'
 
-2026-06-05T13:11:18.972247462Z [inf]  Get:22 http://deb.debian.org/debian bookworm/main amd64 libfontconfig1 amd64 2.14.1-4 [386 kB]
+2026-06-05T13:27:07.089413632Z [inf]  Unpacking libreadline8t64:amd64 (8.2-4build1) ...
 
-2026-06-05T13:11:18.972338579Z [inf]  Get:23 http://deb.debian.org/debian bookworm/main amd64 libde265-0 amd64 1.0.11-1+deb12u2 [185 kB]
+2026-06-05T13:27:07.162703712Z [inf]  Selecting previously unselected package libsqlite3-0:amd64.
 
-2026-06-05T13:11:18.973769686Z [inf]  Get:24 http://deb.debian.org/debian bookworm/main amd64 libnuma1 amd64 2.0.16-1 [21.0 kB]
+2026-06-05T13:27:07.16450007Z [inf]  Preparing to unpack .../02-libsqlite3-0_3.45.1-1ubuntu2.5_amd64.deb ...
 
-2026-06-05T13:11:18.973896216Z [inf]  Get:25 http://deb.debian.org/debian bookworm/main amd64 libx265-199 amd64 3.5-2+b1 [1150 kB]
+2026-06-05T13:27:07.17079581Z [inf]  Unpacking libsqlite3-0:amd64 (3.45.1-1ubuntu2.5) ...
 
-2026-06-05T13:11:18.978689478Z [inf]  Get:26 http://deb.debian.org/debian bookworm/main amd64 libheif1 amd64 1.15.1-1+deb12u1 [215 kB]
+2026-06-05T13:27:07.238632355Z [inf]  Selecting previously unselected package apt-transport-https.
 
-2026-06-05T13:11:18.984814278Z [inf]  Get:27 http://deb.debian.org/debian bookworm/main amd64 libdeflate0 amd64 1.14-1 [61.4 kB]
+2026-06-05T13:27:07.240228505Z [inf]  Preparing to unpack .../03-apt-transport-https_2.8.3_all.deb ...
 
-2026-06-05T13:11:18.985121338Z [inf]  Get:28 http://deb.debian.org/debian bookworm/main amd64 libjbig0 amd64 2.1-6.1 [31.7 kB]
+2026-06-05T13:27:07.243274214Z [inf]  Unpacking apt-transport-https (2.8.3) ...
 
-2026-06-05T13:11:18.985348209Z [inf]  Get:29 http://deb.debian.org/debian bookworm/main amd64 liblerc4 amd64 4.0.0+ds-2 [170 kB]
+2026-06-05T13:27:07.274433687Z [inf]  Selecting previously unselected package gpgconf.
 
-2026-06-05T13:11:18.990836754Z [inf]  Get:30 http://deb.debian.org/debian bookworm/main amd64 libwebp7 amd64 1.2.4-0.2+deb12u1 [286 kB]
+2026-06-05T13:27:07.275814422Z [inf]  Preparing to unpack .../04-gpgconf_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:19.025467283Z [inf]  Get:31 http://deb.debian.org/debian bookworm/main amd64 libtiff6 amd64 4.5.0-6+deb12u4 [316 kB]
+2026-06-05T13:27:07.280329887Z [inf]  Unpacking gpgconf (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:19.025490949Z [inf]  Get:32 http://deb.debian.org/debian bookworm/main amd64 libxau6 amd64 1:1.0.9-1 [19.7 kB]
+2026-06-05T13:27:07.322763409Z [inf]  Selecting previously unselected package libksba8:amd64.
 
-2026-06-05T13:11:19.025689216Z [inf]  Get:33 http://deb.debian.org/debian bookworm/main amd64 libxdmcp6 amd64 1:1.1.2-3 [26.3 kB]
-Get:34 http://deb.debian.org/debian bookworm/main amd64 libxcb1 amd64 1.15-1 [144 kB]
-Get:35 http://deb.debian.org/debian bookworm/main amd64 libx11-data all 2:1.8.4-2+deb12u2 [292 kB]
+2026-06-05T13:27:07.323858385Z [inf]  Preparing to unpack .../05-libksba8_1.6.6-1build1_amd64.deb ...
 
-2026-06-05T13:11:19.030545532Z [inf]  Get:36 http://deb.debian.org/debian bookworm/main amd64 libx11-6 amd64 2:1.8.4-2+deb12u2 [760 kB]
+2026-06-05T13:27:07.327152692Z [inf]  Unpacking libksba8:amd64 (1.6.6-1build1) ...
 
-2026-06-05T13:11:19.105814025Z [inf]  Get:37 http://deb.debian.org/debian bookworm/main amd64 libxpm4 amd64 1:3.5.12-1.1+deb12u1 [48.6 kB]
+2026-06-05T13:27:07.361683199Z [inf]  Selecting previously unselected package dirmngr.
 
-2026-06-05T13:11:19.110219795Z [inf]  Get:38 http://deb.debian.org/debian bookworm/main amd64 libgd3 amd64 2.3.3-9 [124 kB]
+2026-06-05T13:27:07.362845011Z [inf]  Preparing to unpack .../06-dirmngr_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:19.11218258Z [inf]  Get:39 http://deb.debian.org/debian bookworm/main amd64 libc-devtools amd64 2.36-9+deb12u14 [55.7 kB]
+2026-06-05T13:27:07.381243554Z [inf]  Unpacking dirmngr (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:19.114752046Z [inf]  Get:40 http://deb.debian.org/debian-security bookworm-security/main amd64 linux-libc-dev amd64 6.1.174-1 [2272 kB]
+2026-06-05T13:27:07.418409578Z [inf]  Selecting previously unselected package gnupg-utils.
 
-2026-06-05T13:11:19.12498601Z [inf]  Get:41 http://deb.debian.org/debian bookworm/main amd64 libcrypt-dev amd64 1:4.4.33-2 [118 kB]
+2026-06-05T13:27:07.4199624Z [inf]  Preparing to unpack .../07-gnupg-utils_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:19.134714887Z [inf]  Get:42 http://deb.debian.org/debian-security bookworm-security/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+2026-06-05T13:27:07.424483382Z [inf]  Unpacking gnupg-utils (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:19.159290771Z [inf]  Get:43 http://deb.debian.org/debian-security bookworm-security/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+2026-06-05T13:27:07.465046694Z [inf]  Selecting previously unselected package gpg.
 
-2026-06-05T13:11:19.160598523Z [inf]  Get:44 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+2026-06-05T13:27:07.466501446Z [inf]  Preparing to unpack .../08-gpg_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:19.165617113Z [inf]  Get:45 http://deb.debian.org/debian-security bookworm-security/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+2026-06-05T13:27:07.4704902Z [inf]  Unpacking gpg (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:19.173041302Z [inf]  Get:46 http://deb.debian.org/debian-security bookworm-security/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+2026-06-05T13:27:07.510322305Z [inf]  Selecting previously unselected package pinentry-curses.
 
-2026-06-05T13:11:19.1825971Z [inf]  Get:47 http://deb.debian.org/debian bookworm/main amd64 libtirpc-common all 1.3.3+ds-1 [14.0 kB]
+2026-06-05T13:27:07.511767506Z [inf]  Preparing to unpack .../09-pinentry-curses_1.2.1-3ubuntu5_amd64.deb ...
 
-2026-06-05T13:11:19.184573465Z [inf]  Get:48 http://deb.debian.org/debian bookworm/main amd64 libtirpc3 amd64 1.3.3+ds-1 [85.2 kB]
+2026-06-05T13:27:07.515281548Z [inf]  Unpacking pinentry-curses (1.2.1-3ubuntu5) ...
 
-2026-06-05T13:11:19.196918497Z [inf]  Get:49 http://deb.debian.org/debian bookworm/main amd64 libnsl2 amd64 1.3.0-2 [39.5 kB]
+2026-06-05T13:27:07.547736493Z [inf]  Selecting previously unselected package gpg-agent.
 
-2026-06-05T13:11:19.234218833Z [inf]  Get:50 http://deb.debian.org/debian bookworm/main amd64 libtirpc-dev amd64 1.3.3+ds-1 [191 kB]
+2026-06-05T13:27:07.54906315Z [inf]  Preparing to unpack .../10-gpg-agent_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:19.235264271Z [inf]  Get:51 http://deb.debian.org/debian bookworm/main amd64 libnsl-dev amd64 1.3.0-2 [66.4 kB]
+2026-06-05T13:27:07.552812286Z [inf]  Unpacking gpg-agent (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:19.235424411Z [inf]  Get:52 http://deb.debian.org/debian bookworm/main amd64 rpcsvc-proto amd64 1.4.3-1 [63.3 kB]
+2026-06-05T13:27:07.585265677Z [inf]  Selecting previously unselected package gpgsm.
 
-2026-06-05T13:11:19.235491562Z [inf]  Get:53 http://deb.debian.org/debian bookworm/main amd64 libc6-dev amd64 2.36-9+deb12u14 [1904 kB]
+2026-06-05T13:27:07.586777586Z [inf]  Preparing to unpack .../11-gpgsm_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:19.252642255Z [inf]  Get:54 http://deb.debian.org/debian bookworm/main amd64 libicu-dev amd64 72.1-3+deb12u1 [10.3 MB]
+2026-06-05T13:27:07.590515348Z [inf]  Unpacking gpgsm (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:19.424382202Z [inf]  Get:55 http://deb.debian.org/debian bookworm/main amd64 manpages-dev all 6.03-2 [2030 kB]
+2026-06-05T13:27:07.625587769Z [inf]  Selecting previously unselected package keyboxd.
 
-2026-06-05T13:11:20.10024968Z [inf]  debconf: delaying package configuration, since apt-utils is not installed
+2026-06-05T13:27:07.626782829Z [inf]  Preparing to unpack .../12-keyboxd_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:20.22367063Z [inf]  Fetched 42.0 MB in 1s (47.0 MB/s)
+2026-06-05T13:27:07.630667373Z [inf]  Unpacking keyboxd (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:20.711423931Z [inf]  Selecting previously unselected package krb5-locales.
+2026-06-05T13:27:07.660297901Z [inf]  Selecting previously unselected package gnupg.
 
-2026-06-05T13:11:20.711748589Z [inf]  (Reading database ... 
-2026-06-05T13:11:20.712446285Z [inf]  (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%
-2026-06-05T13:11:20.714803833Z [inf]  (Reading database ... 75%
-2026-06-05T13:11:20.715316231Z [inf]  (Reading database ... 80%
-2026-06-05T13:11:20.715566177Z [inf]  (Reading database ... 85%
-2026-06-05T13:11:20.715696842Z [inf]  (Reading database ... 90%
-2026-06-05T13:11:20.715860768Z [inf]  (Reading database ... 95%
-2026-06-05T13:11:20.719988171Z [inf]  (Reading database ... 100%(Reading database ... 6623 files and directories currently installed.)
+2026-06-05T13:27:07.662666013Z [inf]  Preparing to unpack .../13-gnupg_2.4.4-2ubuntu17.4_all.deb ...
 
-2026-06-05T13:11:20.720936314Z [inf]  Preparing to unpack .../00-krb5-locales_1.20.1-2+deb12u5_all.deb ...
+2026-06-05T13:27:07.666169158Z [inf]  Unpacking gnupg (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:20.842980528Z [inf]  Unpacking krb5-locales (1.20.1-2+deb12u5) ...
+2026-06-05T13:27:07.707919692Z [inf]  Selecting previously unselected package gnupg-l10n.
 
-2026-06-05T13:11:21.519123288Z [inf]  Selecting previously unselected package manpages.
+2026-06-05T13:27:07.709376585Z [inf]  Preparing to unpack .../14-gnupg-l10n_2.4.4-2ubuntu17.4_all.deb ...
 
-2026-06-05T13:11:21.520322167Z [inf]  Preparing to unpack .../01-manpages_6.03-2_all.deb ...
+2026-06-05T13:27:07.71320088Z [inf]  Unpacking gnupg-l10n (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:21.526186085Z [inf]  Unpacking manpages (6.03-2) ...
+2026-06-05T13:27:07.743493417Z [inf]  Selecting previously unselected package gpg-wks-client.
 
-2026-06-05T13:11:21.636182133Z [inf]  Selecting previously unselected package fonts-dejavu-core.
+2026-06-05T13:27:07.744894657Z [inf]  Preparing to unpack .../15-gpg-wks-client_2.4.4-2ubuntu17.4_amd64.deb ...
 
-2026-06-05T13:11:21.640563316Z [inf]  Preparing to unpack .../02-fonts-dejavu-core_2.37-6_all.deb ...
+2026-06-05T13:27:07.750365632Z [inf]  Unpacking gpg-wks-client (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:21.652292154Z [inf]  Unpacking fonts-dejavu-core (2.37-6) ...
+2026-06-05T13:27:07.794362617Z [inf]  Setting up libksba8:amd64 (1.6.6-1build1) ...
 
-2026-06-05T13:11:21.912658356Z [inf]  Selecting previously unselected package fontconfig-config.
+2026-06-05T13:27:07.804704702Z [inf]  Setting up pinentry-curses (1.2.1-3ubuntu5) ...
 
-2026-06-05T13:11:21.913690755Z [inf]  Preparing to unpack .../03-fontconfig-config_2.14.1-4_amd64.deb ...
+2026-06-05T13:27:07.829915898Z [inf]  Setting up apt-transport-https (2.8.3) ...
 
-2026-06-05T13:11:22.051826823Z [inf]  Unpacking fontconfig-config (2.14.1-4) ...
+2026-06-05T13:27:07.843134583Z [inf]  Setting up libsqlite3-0:amd64 (3.45.1-1ubuntu2.5) ...
 
-2026-06-05T13:11:22.633034704Z [inf]  Selecting previously unselected package libicu72:amd64.
+2026-06-05T13:27:07.852404233Z [inf]  Setting up gnupg-l10n (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:22.634141244Z [inf]  Preparing to unpack .../04-libicu72_72.1-3+deb12u1_amd64.deb ...
+2026-06-05T13:27:07.862759523Z [inf]  Setting up readline-common (8.2-4build1) ...
 
-2026-06-05T13:11:22.645358604Z [inf]  Unpacking libicu72:amd64 (72.1-3+deb12u1) ...
+2026-06-05T13:27:07.882517402Z [inf]  Setting up gnupg-utils (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:23.510951164Z [inf]  Selecting previously unselected package icu-devtools.
+2026-06-05T13:27:07.89392523Z [inf]  Setting up libreadline8t64:amd64 (8.2-4build1) ...
 
-2026-06-05T13:11:23.512709172Z [inf]  Preparing to unpack .../05-icu-devtools_72.1-3+deb12u1_amd64.deb ...
+2026-06-05T13:27:07.904282073Z [inf]  Setting up gpgconf (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:23.796765277Z [inf]  Unpacking icu-devtools (72.1-3+deb12u1) ...
+2026-06-05T13:27:07.913411094Z [inf]  Setting up gpg (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:24.487940302Z [inf]  Selecting previously unselected package libabsl20220623:amd64.
+2026-06-05T13:27:07.928277035Z [inf]  Setting up gpg-agent (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:24.489618139Z [inf]  Preparing to unpack .../06-libabsl20220623_20220623.1-1+deb12u2_amd64.deb ...
+2026-06-05T13:27:08.440847125Z [inf]  Setting up gpgsm (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:24.507815723Z [inf]  Unpacking libabsl20220623:amd64 (20220623.1-1+deb12u2) ...
+2026-06-05T13:27:08.453850629Z [inf]  Setting up dirmngr (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:24.898080183Z [inf]  Selecting previously unselected package libaom3:amd64.
+2026-06-05T13:27:08.600700981Z [inf]  Setting up keyboxd (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:24.900238692Z [inf]  Preparing to unpack .../07-libaom3_3.6.0-1+deb12u2_amd64.deb ...
+2026-06-05T13:27:08.741912283Z [inf]  Setting up gnupg (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:24.93434189Z [inf]  Unpacking libaom3:amd64 (3.6.0-1+deb12u2) ...
+2026-06-05T13:27:08.754130183Z [inf]  Setting up gpg-wks-client (2.4.4-2ubuntu17.4) ...
 
-2026-06-05T13:11:25.683087052Z [inf]  mise dotnet@10.0.300 [1/3] dotnet-install: Downloaded file size is 235578388 bytes.
-mise dotnet@10.0.300 [1/3] dotnet-install: The remote and local file sizes are equal.
+2026-06-05T13:27:08.766310951Z [inf]  Processing triggers for libc-bin (2.39-0ubuntu8.7) ...
 
-2026-06-05T13:11:25.832576445Z [inf]  Selecting previously unselected package libdav1d6:amd64.
+2026-06-05T13:27:09.017904077Z [inf]  
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
 
-2026-06-05T13:11:25.834404648Z [inf]  Preparing to unpack .../08-libdav1d6_1.0.0-2+deb12u1_amd64.deb ...
 
-2026-06-05T13:11:25.852165056Z [inf]  Unpacking libdav1d6:amd64 (1.0.0-2+deb12u1) ...
+2026-06-05T13:27:09.160031312Z [inf]  Get:1 https://deb.nodesource.com/node_22.x nodistro InRelease [12.1 kB]
 
-2026-06-05T13:11:26.032430495Z [inf]  mise dotnet@10.0.300 [1/3] dotnet-install: Installed version is 10.0.300
+2026-06-05T13:27:09.204604335Z [inf]  Hit:2 http://security.ubuntu.com/ubuntu noble-security InRelease
 
-2026-06-05T13:11:26.040881234Z [inf]  mise dotnet@10.0.300 [1/3] dotnet-install: Binaries of dotnet can be found in /mise/dotnet-root
-mise dotnet@10.0.300 [1/3] dotnet-install: Note that the script does not resolve dependencies during installation.
-mise dotnet@10.0.300 [1/3] dotnet-install: To check the list of dependencies, go to https://learn.microsoft.com/dotnet/core/install, select your operating system and check the "Dependencies" section.
-mise dotnet@10.0.300 [1/3] dotnet-install: Installation finished successfully.
+2026-06-05T13:27:09.21540068Z [inf]  Hit:3 http://archive.ubuntu.com/ubuntu noble InRelease
 
-2026-06-05T13:11:26.041463848Z [inf]  mise dotnet@10.0.300 [1/3] dotnet --version
+2026-06-05T13:27:09.253746405Z [inf]  Get:4 https://deb.nodesource.com/node_22.x nodistro/main amd64 Packages [10.1 kB]
 
-2026-06-05T13:11:26.170294625Z [inf]  Selecting previously unselected package libgav1-1:amd64.
+2026-06-05T13:27:09.369515371Z [inf]  Hit:5 http://archive.ubuntu.com/ubuntu noble-updates InRelease
 
-2026-06-05T13:11:26.172154856Z [inf]  Preparing to unpack .../09-libgav1-1_0.18.0-1+b1_amd64.deb ...
+2026-06-05T13:27:09.527950271Z [inf]  Hit:6 http://archive.ubuntu.com/ubuntu noble-backports InRelease
 
-2026-06-05T13:11:26.233363653Z [inf]  Unpacking libgav1-1:amd64 (0.18.0-1+b1) ...
+2026-06-05T13:27:09.586331245Z [inf]  Fetched 22.3 kB in 1s (40.4 kB/s)
+Reading package lists...
+2026-06-05T13:27:10.519769275Z [inf]  
+2026-06-05T13:27:10.54055173Z [inf]  Building dependency tree...
+2026-06-05T13:27:10.704536383Z [inf]  
+Reading state information...
+2026-06-05T13:27:10.704545692Z [inf]  
+2026-06-05T13:27:10.72238748Z [inf]  3 packages can be upgraded. Run 'apt list --upgradable' to see them.
 
-2026-06-05T13:11:26.2478042Z [inf]  mise dotnet@10.0.300 [1/3] 10.0.300
+2026-06-05T13:27:10.725897286Z [inf]  [1;34m2026-06-05 13:27:10 - Repository configured successfully.[0m
 
-2026-06-05T13:11:26.556164702Z [inf]  mise dotnet@10.0.300 ✓ installed
+2026-06-05T13:27:10.727239788Z [inf]  [38;5;79m2026-06-05 13:27:10 - To install Node.js, run: apt install nodejs -y[0m
 
-2026-06-05T13:11:26.932676578Z [inf]  Selecting previously unselected package librav1e0:amd64.
+2026-06-05T13:27:10.728391681Z [inf]  [38;5;79m2026-06-05 13:27:10 - You can use N|solid Runtime as a node.js alternative[0m
 
-2026-06-05T13:11:26.933639573Z [inf]  Preparing to unpack .../10-librav1e0_0.5.1-6_amd64.deb ...
+2026-06-05T13:27:10.729330146Z [inf]  [1;32m2026-06-05 13:27:10 - To install N|solid Runtime, run: apt install nsolid -y 
+[0m
 
-2026-06-05T13:11:26.936896389Z [inf]  Unpacking librav1e0:amd64 (0.5.1-6) ...
+2026-06-05T13:27:10.733588713Z [inf]  Reading package lists...
+2026-06-05T13:27:11.646106935Z [inf]  
+2026-06-05T13:27:11.666996896Z [inf]  Building dependency tree...
+2026-06-05T13:27:11.815199183Z [inf]  
+Reading state information...
+2026-06-05T13:27:11.815209002Z [inf]  
+2026-06-05T13:27:11.998476539Z [inf]  The following additional packages will be installed:
 
-2026-06-05T13:11:27.038025443Z [inf]  Selecting previously unselected package libsvtav1enc1:amd64.
+2026-06-05T13:27:11.998981886Z [inf]    libpython3-stdlib libpython3.12-minimal libpython3.12-stdlib media-types
 
-2026-06-05T13:11:27.039010721Z [inf]  Preparing to unpack .../11-libsvtav1enc1_1.4.1+dfsg-1_amd64.deb ...
+2026-06-05T13:27:11.999178811Z [inf]    netbase python3 python3-minimal python3.12 python3.12-minimal
 
-2026-06-05T13:11:27.043928239Z [inf]  Unpacking libsvtav1enc1:amd64 (1.4.1+dfsg-1) ...
+2026-06-05T13:27:11.999996005Z [inf]  Suggested packages:
+  python3-doc python3-tk python3-venv python3.12-venv python3.12-doc binutils
+  binfmt-support
 
-2026-06-05T13:11:27.218912184Z [inf]  Selecting previously unselected package libjpeg62-turbo:amd64.
+2026-06-05T13:27:12.060484975Z [inf]  The following NEW packages will be installed:
 
-2026-06-05T13:11:27.219935069Z [inf]  Preparing to unpack .../12-libjpeg62-turbo_1%3a2.1.5-2_amd64.deb ...
+2026-06-05T13:27:12.061061747Z [inf]    libpython3-stdlib libpython3.12-minimal libpython3.12-stdlib media-types
 
-2026-06-05T13:11:27.221780097Z [inf]  Unpacking libjpeg62-turbo:amd64 (1:2.1.5-2) ...
+2026-06-05T13:27:12.061307492Z [inf]    netbase nodejs python3 python3-minimal python3.12 python3.12-minimal
 
-2026-06-05T13:11:27.274211915Z [inf]  Selecting previously unselected package libyuv0:amd64.
+2026-06-05T13:27:12.126413701Z [inf]  0 upgraded, 10 newly installed, 0 to remove and 3 not upgraded.
+Need to get 43.8 MB of archives.
+After this operation, 260 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-minimal amd64 3.12.3-1ubuntu0.13 [837 kB]
 
-2026-06-05T13:11:27.27524815Z [inf]  Preparing to unpack .../13-libyuv0_0.0~git20230123.b2528b0-1_amd64.deb ...
+2026-06-05T13:27:12.178981018Z [inf]  Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12-minimal amd64 3.12.3-1ubuntu0.13 [2346 kB]
 
-2026-06-05T13:11:27.277682342Z [inf]  Unpacking libyuv0:amd64 (0.0~git20230123.b2528b0-1) ...
+2026-06-05T13:27:12.202786718Z [inf]  Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-minimal amd64 3.12.3-0ubuntu2.1 [27.4 kB]
 
-2026-06-05T13:11:27.413026843Z [inf]  Selecting previously unselected package libavif15:amd64.
+2026-06-05T13:27:12.217164395Z [inf]  Get:4 http://archive.ubuntu.com/ubuntu noble/main amd64 media-types all 10.1.0 [27.5 kB]
 
-2026-06-05T13:11:27.414882988Z [inf]  Preparing to unpack .../14-libavif15_0.11.1-1+deb12u1_amd64.deb ...
+2026-06-05T13:27:12.229137709Z [inf]  Get:5 http://archive.ubuntu.com/ubuntu noble/main amd64 netbase all 6.4 [13.1 kB]
 
-2026-06-05T13:11:27.42375559Z [inf]  Unpacking libavif15:amd64 (0.11.1-1+deb12u1) ...
+2026-06-05T13:27:12.24242515Z [inf]  Get:6 https://deb.nodesource.com/node_22.x nodistro/main amd64 nodejs amd64 22.22.3-1nodesource1 [37.8 MB]
 
-2026-06-05T13:11:27.557656153Z [inf]  Selecting previously unselected package libbrotli1:amd64.
+2026-06-05T13:27:12.244511337Z [inf]  Get:7 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-stdlib amd64 3.12.3-1ubuntu0.13 [2068 kB]
 
-2026-06-05T13:11:27.558710606Z [inf]  Preparing to unpack .../15-libbrotli1_1.0.9-2+b6_amd64.deb ...
+2026-06-05T13:27:12.287744358Z [inf]  Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12 amd64 3.12.3-1ubuntu0.13 [662 kB]
 
-2026-06-05T13:11:27.563935134Z [inf]  Unpacking libbrotli1:amd64 (1.0.9-2+b6) ...
+2026-06-05T13:27:12.305549018Z [inf]  Get:9 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3-stdlib amd64 3.12.3-0ubuntu2.1 [10.1 kB]
 
-2026-06-05T13:11:27.613394863Z [inf]  Selecting previously unselected package libbsd0:amd64.
+2026-06-05T13:27:12.315311643Z [inf]  Get:10 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3 amd64 3.12.3-0ubuntu2.1 [23.0 kB]
 
-2026-06-05T13:11:27.614433822Z [inf]  Preparing to unpack .../16-libbsd0_0.11.7-2_amd64.deb ...
+2026-06-05T13:27:12.806562674Z [inf]  debconf: delaying package configuration, since apt-utils is not installed
 
-2026-06-05T13:11:27.61981744Z [inf]  Unpacking libbsd0:amd64 (0.11.7-2) ...
+2026-06-05T13:27:12.826403323Z [inf]  Fetched 43.8 MB in 1s (68.4 MB/s)
 
-2026-06-05T13:11:27.64538401Z [inf]  Selecting previously unselected package libc-dev-bin.
+2026-06-05T13:27:12.846237185Z [inf]  Selecting previously unselected package libpython3.12-minimal:amd64.
+(Reading database ... 
+2026-06-05T13:27:12.846770333Z [inf]  (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%
+2026-06-05T13:27:12.847060282Z [inf]  (Reading database ... 75%
+2026-06-05T13:27:12.847709227Z [inf]  (Reading database ... 80%
+2026-06-05T13:27:12.848369382Z [inf]  (Reading database ... 85%
+2026-06-05T13:27:12.848559548Z [inf]  (Reading database ... 90%
+2026-06-05T13:27:12.848738577Z [inf]  (Reading database ... 95%
+2026-06-05T13:27:12.849228755Z [inf]  (Reading database ... 100%(Reading database ... 9652 files and directories currently installed.)
 
-2026-06-05T13:11:27.646383399Z [inf]  Preparing to unpack .../17-libc-dev-bin_2.36-9+deb12u14_amd64.deb ...
+2026-06-05T13:27:12.849718951Z [inf]  Preparing to unpack .../libpython3.12-minimal_3.12.3-1ubuntu0.13_amd64.deb ...
 
-2026-06-05T13:11:27.647873665Z [inf]  Unpacking libc-dev-bin (2.36-9+deb12u14) ...
+2026-06-05T13:27:12.853776221Z [inf]  Unpacking libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:27.79705775Z [inf]  Selecting previously unselected package libexpat1:amd64.
+2026-06-05T13:27:12.914794314Z [inf]  Selecting previously unselected package python3.12-minimal.
 
-2026-06-05T13:11:27.798780114Z [inf]  Preparing to unpack .../18-libexpat1_2.5.0-1+deb12u2_amd64.deb ...
+2026-06-05T13:27:12.915136755Z [inf]  Preparing to unpack .../python3.12-minimal_3.12.3-1ubuntu0.13_amd64.deb ...
 
-2026-06-05T13:11:27.819915886Z [inf]  Unpacking libexpat1:amd64 (2.5.0-1+deb12u2) ...
+2026-06-05T13:27:12.922370957Z [inf]  Unpacking python3.12-minimal (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:27.851498362Z [inf]  install mise packages: dotnet
-2026-06-05T13:11:27.876602318Z [inf]  Selecting previously unselected package libpng16-16:amd64.
+2026-06-05T13:27:12.988731314Z [inf]  Setting up libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:27.878302229Z [inf]  Preparing to unpack .../19-libpng16-16_1.6.39-2+deb12u5_amd64.deb ...
+2026-06-05T13:27:13.005346504Z [inf]  Setting up python3.12-minimal (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:27.889075263Z [inf]  Unpacking libpng16-16:amd64 (1.6.39-2+deb12u5) ...
+2026-06-05T13:27:13.713031931Z [inf]  Selecting previously unselected package python3-minimal.
+(Reading database ... 
+2026-06-05T13:27:13.713564701Z [inf]  (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 
+2026-06-05T13:27:13.713601853Z [inf]  65%(Reading database ... 70%
+2026-06-05T13:27:13.714454469Z [inf]  (Reading database ... 75%
+2026-06-05T13:27:13.715228016Z [inf]  (Reading database ... 80%
+2026-06-05T13:27:13.715758227Z [inf]  (Reading database ... 85%
+2026-06-05T13:27:13.715932879Z [inf]  (Reading database ... 90%
+2026-06-05T13:27:13.716078472Z [inf]  (Reading database ... 95%
+2026-06-05T13:27:13.716496846Z [inf]  (Reading database ... 100%(Reading database ... 9963 files and directories currently installed.)
 
-2026-06-05T13:11:28.002043008Z [inf]  Selecting previously unselected package libfreetype6:amd64.
+2026-06-05T13:27:13.716996979Z [inf]  Preparing to unpack .../0-python3-minimal_3.12.3-0ubuntu2.1_amd64.deb ...
 
-2026-06-05T13:11:28.003733655Z [inf]  Preparing to unpack .../20-libfreetype6_2.12.1+dfsg-5+deb12u4_amd64.deb ...
+2026-06-05T13:27:13.71954666Z [inf]  Unpacking python3-minimal (3.12.3-0ubuntu2.1) ...
 
-2026-06-05T13:11:28.005318703Z [inf]  Unpacking libfreetype6:amd64 (2.12.1+dfsg-5+deb12u4) ...
+2026-06-05T13:27:13.746821344Z [inf]  Selecting previously unselected package media-types.
 
-2026-06-05T13:11:28.130569308Z [inf]  Selecting previously unselected package libfontconfig1:amd64.
+2026-06-05T13:27:13.747595792Z [inf]  Preparing to unpack .../1-media-types_10.1.0_all.deb ...
 
-2026-06-05T13:11:28.131220476Z [inf]  copy nuget.config*
-2026-06-05T13:11:28.132202369Z [inf]  Preparing to unpack .../21-libfontconfig1_2.14.1-4_amd64.deb ...
+2026-06-05T13:27:13.750301313Z [inf]  Unpacking media-types (10.1.0) ...
 
-2026-06-05T13:11:28.191875632Z [inf]  Unpacking libfontconfig1:amd64 (2.14.1-4) ...
+2026-06-05T13:27:13.777521718Z [inf]  Selecting previously unselected package netbase.
 
-2026-06-05T13:11:28.247664738Z [inf]  Selecting previously unselected package libde265-0:amd64.
+2026-06-05T13:27:13.778333907Z [inf]  Preparing to unpack .../2-netbase_6.4_all.deb ...
 
-2026-06-05T13:11:28.249443887Z [inf]  Preparing to unpack .../22-libde265-0_1.0.11-1+deb12u2_amd64.deb ...
+2026-06-05T13:27:13.781225729Z [inf]  Unpacking netbase (6.4) ...
 
-2026-06-05T13:11:28.307412353Z [inf]  Unpacking libde265-0:amd64 (1.0.11-1+deb12u2) ...
+2026-06-05T13:27:13.809776209Z [inf]  Selecting previously unselected package libpython3.12-stdlib:amd64.
 
-2026-06-05T13:11:28.373705218Z [inf]  Selecting previously unselected package libnuma1:amd64.
+2026-06-05T13:27:13.810612129Z [inf]  Preparing to unpack .../3-libpython3.12-stdlib_3.12.3-1ubuntu0.13_amd64.deb ...
 
-2026-06-05T13:11:28.375580271Z [inf]  Preparing to unpack .../23-libnuma1_2.0.16-1_amd64.deb ...
+2026-06-05T13:27:13.813385581Z [inf]  Unpacking libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:28.37721234Z [inf]  Unpacking libnuma1:amd64 (2.0.16-1) ...
+2026-06-05T13:27:13.892134335Z [inf]  Selecting previously unselected package python3.12.
 
-2026-06-05T13:11:28.484987305Z [inf]  Selecting previously unselected package libx265-199:amd64.
+2026-06-05T13:27:13.892869041Z [inf]  Preparing to unpack .../4-python3.12_3.12.3-1ubuntu0.13_amd64.deb ...
 
-2026-06-05T13:11:28.487003099Z [inf]  Preparing to unpack .../24-libx265-199_3.5-2+b1_amd64.deb ...
+2026-06-05T13:27:13.895526943Z [inf]  Unpacking python3.12 (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:28.488774697Z [inf]  Unpacking libx265-199:amd64 (3.5-2+b1) ...
+2026-06-05T13:27:13.918277152Z [inf]  Selecting previously unselected package libpython3-stdlib:amd64.
 
-2026-06-05T13:11:28.677653781Z [inf]  Selecting previously unselected package libheif1:amd64.
+2026-06-05T13:27:13.91903919Z [inf]  Preparing to unpack .../5-libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb ...
 
-2026-06-05T13:11:28.679491858Z [inf]  Preparing to unpack .../25-libheif1_1.15.1-1+deb12u1_amd64.deb ...
+2026-06-05T13:27:13.923068055Z [inf]  Unpacking libpython3-stdlib:amd64 (3.12.3-0ubuntu2.1) ...
 
-2026-06-05T13:11:28.68838416Z [inf]  Unpacking libheif1:amd64 (1.15.1-1+deb12u1) ...
+2026-06-05T13:27:13.946280519Z [inf]  Setting up python3-minimal (3.12.3-0ubuntu2.1) ...
 
-2026-06-05T13:11:28.726663624Z [inf]  Selecting previously unselected package libdeflate0:amd64.
+2026-06-05T13:27:14.090535724Z [inf]  Selecting previously unselected package python3.
+(Reading database ... 
+2026-06-05T13:27:14.091152883Z [inf]  (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 
+2026-06-05T13:27:14.09115811Z [inf]  45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%
+2026-06-05T13:27:14.091180215Z [inf]  
+2026-06-05T13:27:14.092192621Z [inf]  (Reading database ... 75%
+2026-06-05T13:27:14.092983437Z [inf]  (Reading database ... 80%
+2026-06-05T13:27:14.093553861Z [inf]  (Reading database ... 85%
+2026-06-05T13:27:14.093773414Z [inf]  (Reading database ... 90%
+2026-06-05T13:27:14.093966057Z [inf]  (Reading database ... 95%
+2026-06-05T13:27:14.094418355Z [inf]  (Reading database ... 100%(Reading database ... 10404 files and directories currently installed.)
 
-2026-06-05T13:11:28.728426019Z [inf]  Preparing to unpack .../26-libdeflate0_1.14-1_amd64.deb ...
+2026-06-05T13:27:14.094807716Z [inf]  Preparing to unpack .../python3_3.12.3-0ubuntu2.1_amd64.deb ...
 
-2026-06-05T13:11:28.732080772Z [inf]  Unpacking libdeflate0:amd64 (1.14-1) ...
+2026-06-05T13:27:14.100313735Z [inf]  Unpacking python3 (3.12.3-0ubuntu2.1) ...
 
-2026-06-05T13:11:28.781802815Z [inf]  Selecting previously unselected package libjbig0:amd64.
+2026-06-05T13:27:14.136753088Z [inf]  Selecting previously unselected package nodejs.
 
-2026-06-05T13:11:28.782848414Z [inf]  Preparing to unpack .../27-libjbig0_2.1-6.1_amd64.deb ...
+2026-06-05T13:27:14.137463858Z [inf]  Preparing to unpack .../nodejs_22.22.3-1nodesource1_amd64.deb ...
 
-2026-06-05T13:11:28.784864539Z [inf]  Unpacking libjbig0:amd64 (2.1-6.1) ...
+2026-06-05T13:27:14.141363349Z [inf]  Unpacking nodejs (22.22.3-1nodesource1) ...
 
-2026-06-05T13:11:28.874679406Z [inf]  Selecting previously unselected package liblerc4:amd64.
+2026-06-05T13:27:15.486153481Z [inf]  Setting up media-types (10.1.0) ...
 
-2026-06-05T13:11:28.875622902Z [inf]  Preparing to unpack .../28-liblerc4_4.0.0+ds-2_amd64.deb ...
+2026-06-05T13:27:15.496137058Z [inf]  Setting up netbase (6.4) ...
 
-2026-06-05T13:11:28.880642113Z [inf]  Unpacking liblerc4:amd64 (4.0.0+ds-2) ...
+2026-06-05T13:27:15.51464912Z [inf]  Setting up libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:28.942151371Z [inf]  Selecting previously unselected package libwebp7:amd64.
+2026-06-05T13:27:15.522153826Z [inf]  Setting up python3.12 (3.12.3-1ubuntu0.13) ...
 
-2026-06-05T13:11:28.943964431Z [inf]  Preparing to unpack .../29-libwebp7_1.2.4-0.2+deb12u1_amd64.deb ...
+2026-06-05T13:27:16.460872907Z [inf]  Setting up libpython3-stdlib:amd64 (3.12.3-0ubuntu2.1) ...
 
-2026-06-05T13:11:28.946948278Z [inf]  Unpacking libwebp7:amd64 (1.2.4-0.2+deb12u1) ...
+2026-06-05T13:27:16.609335525Z [inf]  Setting up python3 (3.12.3-0ubuntu2.1) ...
 
-2026-06-05T13:11:29.013642716Z [inf]  Selecting previously unselected package libtiff6:amd64.
+2026-06-05T13:27:16.65377128Z [inf]  running python rtupdate hooks for python3.12...
+running python post-rtupdate hooks for python3.12...
 
-2026-06-05T13:11:29.015416187Z [inf]  Preparing to unpack .../30-libtiff6_4.5.0-6+deb12u4_amd64.deb ...
+2026-06-05T13:27:16.725831755Z [inf]  Setting up nodejs (22.22.3-1nodesource1) ...
 
-2026-06-05T13:11:29.021309439Z [inf]  Unpacking libtiff6:amd64 (4.5.0-6+deb12u4) ...
+2026-06-05T13:27:16.813542892Z [inf]  [build  3/13] RUN apt-get update && apt-get install -y curl &&     curl -fsSL https://deb.nodesource.com/setup_22.x | bash - &&     apt-get install -y nodejs &&     rm -rf /var/lib/apt/lists/*
+2026-06-05T13:27:16.820383586Z [inf]  [build  4/13] COPY src/ironmind-client/package.json src/ironmind-client/package-lock.json ./ironmind-client/
+2026-06-05T13:27:17.059043104Z [inf]  [build  4/13] COPY src/ironmind-client/package.json src/ironmind-client/package-lock.json ./ironmind-client/
+2026-06-05T13:27:17.066333508Z [inf]  [build  5/13] RUN cd ironmind-client && npm ci
+2026-06-05T13:27:19.515053517Z [inf]  
+added 154 packages, and audited 155 packages in 2s
 
-2026-06-05T13:11:29.059251668Z [inf]  Selecting previously unselected package libxau6:amd64.
+2026-06-05T13:27:19.51509947Z [inf]  
+43 packages are looking for funding
+  run `npm fund` for details
 
-2026-06-05T13:11:29.061035664Z [inf]  Preparing to unpack .../31-libxau6_1%3a1.0.9-1_amd64.deb ...
+2026-06-05T13:27:19.515843688Z [inf]  
+found 0 vulnerabilities
 
-2026-06-05T13:11:29.063304028Z [inf]  Unpacking libxau6:amd64 (1:1.0.9-1) ...
+2026-06-05T13:27:19.517156739Z [inf]  npm notice
+npm notice New major version of npm available! 10.9.8 -> 11.16.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.16.0
+npm notice To update run: npm install -g npm@11.16.0
+npm notice
 
-2026-06-05T13:11:29.090926913Z [inf]  Selecting previously unselected package libxdmcp6:amd64.
+2026-06-05T13:27:19.873029074Z [inf]  [build  5/13] RUN cd ironmind-client && npm ci
+2026-06-05T13:27:19.881204977Z [inf]  [build  6/13] COPY src/IronMind.Api/IronMind.Api.csproj ./IronMind.Api/
+2026-06-05T13:27:20.035994774Z [inf]  [build  6/13] COPY src/IronMind.Api/IronMind.Api.csproj ./IronMind.Api/
+2026-06-05T13:27:20.045288333Z [inf]  [build  7/13] RUN cd IronMind.Api && dotnet restore
+2026-06-05T13:27:21.531188101Z [inf]    Determining projects to restore...
 
-2026-06-05T13:11:29.092710739Z [inf]  Preparing to unpack .../32-libxdmcp6_1%3a1.1.2-3_amd64.deb ...
+2026-06-05T13:27:23.617531298Z [inf]    Restored /src/IronMind.Api/IronMind.Api.csproj (in 1.63 sec).
 
-2026-06-05T13:11:29.095372303Z [inf]  Unpacking libxdmcp6:amd64 (1:1.1.2-3) ...
+2026-06-05T13:27:24.065369328Z [inf]  [build  7/13] RUN cd IronMind.Api && dotnet restore
+2026-06-05T13:27:24.073654248Z [inf]  [build  8/13] COPY src/ironmind-client/ ./ironmind-client/
+2026-06-05T13:27:24.185705951Z [inf]  [build  8/13] COPY src/ironmind-client/ ./ironmind-client/
+2026-06-05T13:27:24.193264980Z [inf]  [build  9/13] RUN cd ironmind-client && npm run build
+2026-06-05T13:27:24.761534958Z [inf]  
+> ironmind-client@0.0.0 build
+> tsc -b && vite build
 
-2026-06-05T13:11:29.123014026Z [inf]  Selecting previously unselected package libxcb1:amd64.
 
-2026-06-05T13:11:29.124848428Z [inf]  Preparing to unpack .../33-libxcb1_1.15-1_amd64.deb ...
+2026-06-05T13:27:28.39259266Z [inf]  src/App.tsx(12,30): error TS6133: 'TokenUsage' is declared but its value is never read.
 
-2026-06-05T13:11:29.127727097Z [inf]  Unpacking libxcb1:amd64 (1.15-1) ...
+2026-06-05T13:27:28.392744057Z [inf]  src/App.tsx(446,10): error TS6133: 'priorMove' is declared but its value is never read.
 
-2026-06-05T13:11:29.169162327Z [inf]  Selecting previously unselected package libx11-data.
+2026-06-05T13:27:28.392749306Z [inf]  src/components/InlineRollCard.tsx(157,5): error TS2304: Cannot find name 'setMomentumTaken'.
 
-2026-06-05T13:11:29.170241716Z [inf]  Preparing to unpack .../34-libx11-data_2%3a1.8.4-2+deb12u2_all.deb ...
+2026-06-05T13:27:28.392781249Z [inf]  src/components/IronlandsMap.tsx(3,31): error TS6133: 'rollOracle' is declared but its value is never read.
+src/components/IronlandsMap.tsx(833,57): error TS6133: 'momentumMax' is declared but its value is never read.
 
-2026-06-05T13:11:29.171899814Z [inf]  Unpacking libx11-data (2:1.8.4-2+deb12u2) ...
+2026-06-05T13:27:28.392790518Z [inf]  src/components/Journal.tsx(9,44): error TS6196: 'ProgressTrack' is declared but never used.
 
-2026-06-05T13:11:29.228032505Z [inf]  Selecting previously unselected package libx11-6:amd64.
+2026-06-05T13:27:28.392805442Z [inf]  src/components/Journal.tsx(558,71): error TS2353: Object literal may only specify known properties, and 'denizenMatrix' does not exist in type 'JournalTrack & { theme?: string | undefined; domain?: string | undefined; }'.
 
-2026-06-05T13:11:29.22912237Z [inf]  Preparing to unpack .../35-libx11-6_2%3a1.8.4-2+deb12u2_amd64.deb ...
-
-2026-06-05T13:11:29.230989762Z [inf]  Unpacking libx11-6:amd64 (2:1.8.4-2+deb12u2) ...
-
-2026-06-05T13:11:29.41973879Z [inf]  Selecting previously unselected package libxpm4:amd64.
-Preparing to unpack .../36-libxpm4_1%3a3.5.12-1.1+deb12u1_amd64.deb ...
-
-2026-06-05T13:11:29.423335657Z [inf]  Unpacking libxpm4:amd64 (1:3.5.12-1.1+deb12u1) ...
-
-2026-06-05T13:11:29.450331291Z [inf]  Selecting previously unselected package libgd3:amd64.
-
-2026-06-05T13:11:29.451418161Z [inf]  Preparing to unpack .../37-libgd3_2.3.3-9_amd64.deb ...
-
-2026-06-05T13:11:29.453331482Z [inf]  Unpacking libgd3:amd64 (2.3.3-9) ...
-
-2026-06-05T13:11:29.478604011Z [inf]  Selecting previously unselected package libc-devtools.
-
-2026-06-05T13:11:29.479768809Z [inf]  Preparing to unpack .../38-libc-devtools_2.36-9+deb12u14_amd64.deb ...
-
-2026-06-05T13:11:29.480872605Z [inf]  Unpacking libc-devtools (2.36-9+deb12u14) ...
-
-2026-06-05T13:11:29.502358622Z [inf]  Selecting previously unselected package linux-libc-dev:amd64.
-
-2026-06-05T13:11:29.503476009Z [inf]  Preparing to unpack .../39-linux-libc-dev_6.1.174-1_amd64.deb ...
-
-2026-06-05T13:11:29.505966445Z [inf]  Unpacking linux-libc-dev:amd64 (6.1.174-1) ...
-
-2026-06-05T13:11:29.6223923Z [inf]  Selecting previously unselected package libcrypt-dev:amd64.
-
-2026-06-05T13:11:29.624173042Z [inf]  Preparing to unpack .../40-libcrypt-dev_1%3a4.4.33-2_amd64.deb ...
-
-2026-06-05T13:11:29.634674378Z [inf]  Unpacking libcrypt-dev:amd64 (1:4.4.33-2) ...
-
-2026-06-05T13:11:29.663896973Z [inf]  Selecting previously unselected package libkrb5support0:amd64.
-
-2026-06-05T13:11:29.665420589Z [inf]  Preparing to unpack .../41-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
-
-2026-06-05T13:11:29.666939759Z [inf]  Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:29.697767032Z [inf]  Selecting previously unselected package libk5crypto3:amd64.
-
-2026-06-05T13:11:29.699532971Z [inf]  Preparing to unpack .../42-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
-
-2026-06-05T13:11:29.701558541Z [inf]  Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:29.786755459Z [inf]  Selecting previously unselected package libkeyutils1:amd64.
-
-2026-06-05T13:11:29.788679937Z [inf]  Preparing to unpack .../43-libkeyutils1_1.6.3-2_amd64.deb ...
-
-2026-06-05T13:11:29.791153578Z [inf]  Unpacking libkeyutils1:amd64 (1.6.3-2) ...
-
-2026-06-05T13:11:29.845984536Z [inf]  Selecting previously unselected package libkrb5-3:amd64.
-
-2026-06-05T13:11:29.847897556Z [inf]  Preparing to unpack .../44-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
-
-2026-06-05T13:11:29.850067913Z [inf]  Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:29.928496136Z [inf]  Selecting previously unselected package libgssapi-krb5-2:amd64.
-
-2026-06-05T13:11:29.929506822Z [inf]  Preparing to unpack .../45-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
-
-2026-06-05T13:11:29.931534795Z [inf]  Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:30.118798725Z [inf]  copy /mise/installs/dotnet/10.0
-2026-06-05T13:11:30.13160528Z [inf]  Selecting previously unselected package libtirpc-common.
-
-2026-06-05T13:11:30.13368516Z [inf]  Preparing to unpack .../46-libtirpc-common_1.3.3+ds-1_all.deb ...
-
-2026-06-05T13:11:30.306310777Z [inf]  Unpacking libtirpc-common (1.3.3+ds-1) ...
-
-2026-06-05T13:11:30.479603214Z [inf]  Selecting previously unselected package libtirpc3:amd64.
-
-2026-06-05T13:11:30.483214312Z [inf]  Preparing to unpack .../47-libtirpc3_1.3.3+ds-1_amd64.deb ...
-
-2026-06-05T13:11:30.491384861Z [inf]  Unpacking libtirpc3:amd64 (1.3.3+ds-1) ...
-
-2026-06-05T13:11:30.578152957Z [inf]  Selecting previously unselected package libnsl2:amd64.
-
-2026-06-05T13:11:30.580067239Z [inf]  Preparing to unpack .../48-libnsl2_1.3.0-2_amd64.deb ...
-
-2026-06-05T13:11:30.583408312Z [inf]  Unpacking libnsl2:amd64 (1.3.0-2) ...
-
-2026-06-05T13:11:30.675640867Z [inf]  Selecting previously unselected package libtirpc-dev:amd64.
-
-2026-06-05T13:11:30.677549511Z [inf]  Preparing to unpack .../49-libtirpc-dev_1.3.3+ds-1_amd64.deb ...
-
-2026-06-05T13:11:30.685508533Z [inf]  Unpacking libtirpc-dev:amd64 (1.3.3+ds-1) ...
-
-2026-06-05T13:11:30.766901935Z [inf]  Selecting previously unselected package libnsl-dev:amd64.
-
-2026-06-05T13:11:30.768947113Z [inf]  Preparing to unpack .../50-libnsl-dev_1.3.0-2_amd64.deb ...
-
-2026-06-05T13:11:30.771307394Z [inf]  Unpacking libnsl-dev:amd64 (1.3.0-2) ...
-
-2026-06-05T13:11:30.819857499Z [inf]  Selecting previously unselected package rpcsvc-proto.
-
-2026-06-05T13:11:30.821859763Z [inf]  Preparing to unpack .../51-rpcsvc-proto_1.4.3-1_amd64.deb ...
-
-2026-06-05T13:11:30.831597163Z [inf]  Unpacking rpcsvc-proto (1.4.3-1) ...
-
-2026-06-05T13:11:30.872525512Z [inf]  Selecting previously unselected package libc6-dev:amd64.
-
-2026-06-05T13:11:30.873805782Z [inf]  Preparing to unpack .../52-libc6-dev_2.36-9+deb12u14_amd64.deb ...
-
-2026-06-05T13:11:30.878457862Z [inf]  Unpacking libc6-dev:amd64 (2.36-9+deb12u14) ...
-
-2026-06-05T13:11:31.055098433Z [inf]  Selecting previously unselected package libicu-dev:amd64.
-
-2026-06-05T13:11:31.057428028Z [inf]  Preparing to unpack .../53-libicu-dev_72.1-3+deb12u1_amd64.deb ...
-
-2026-06-05T13:11:31.068627431Z [inf]  Unpacking libicu-dev:amd64 (72.1-3+deb12u1) ...
-
-2026-06-05T13:11:31.609136368Z [inf]  Selecting previously unselected package manpages-dev.
-
-2026-06-05T13:11:31.610548486Z [inf]  Preparing to unpack .../54-manpages-dev_6.03-2_all.deb ...
-
-2026-06-05T13:11:31.613052884Z [inf]  Unpacking manpages-dev (6.03-2) ...
-
-2026-06-05T13:11:31.949119736Z [inf]  Setting up libexpat1:amd64 (2.5.0-1+deb12u2) ...
-
-2026-06-05T13:11:31.964148976Z [inf]  Setting up libaom3:amd64 (3.6.0-1+deb12u2) ...
-
-2026-06-05T13:11:31.981001011Z [inf]  Setting up libabsl20220623:amd64 (20220623.1-1+deb12u2) ...
-
-2026-06-05T13:11:31.990139252Z [inf]  Setting up libxau6:amd64 (1:1.0.9-1) ...
-
-2026-06-05T13:11:32.114657047Z [inf]  Setting up libkeyutils1:amd64 (1.6.3-2) ...
-
-2026-06-05T13:11:32.19644404Z [inf]  Setting up libicu72:amd64 (72.1-3+deb12u1) ...
-
-2026-06-05T13:11:32.212609845Z [inf]  Setting up liblerc4:amd64 (4.0.0+ds-2) ...
-
-2026-06-05T13:11:32.273448628Z [inf]  Setting up manpages (6.03-2) ...
-
-2026-06-05T13:11:32.291420041Z [inf]  Setting up libtirpc-common (1.3.3+ds-1) ...
-
-2026-06-05T13:11:32.318157017Z [inf]  Setting up libbrotli1:amd64 (1.0.9-2+b6) ...
-
-2026-06-05T13:11:32.339819299Z [inf]  Setting up libdeflate0:amd64 (1.14-1) ...
-
-2026-06-05T13:11:32.539273379Z [inf]  Setting up linux-libc-dev:amd64 (6.1.174-1) ...
-
-2026-06-05T13:11:32.813705956Z [inf]  Setting up krb5-locales (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:32.914857253Z [inf]  Setting up libsvtav1enc1:amd64 (1.4.1+dfsg-1) ...
-
-2026-06-05T13:11:33.671792263Z [inf]  Setting up librav1e0:amd64 (0.5.1-6) ...
-
-2026-06-05T13:11:33.805932256Z [inf]  Setting up rpcsvc-proto (1.4.3-1) ...
-
-2026-06-05T13:11:33.827735359Z [inf]  Setting up libjpeg62-turbo:amd64 (1:2.1.5-2) ...
-
-2026-06-05T13:11:33.89470517Z [inf]  Setting up libpng16-16:amd64 (1.6.39-2+deb12u5) ...
-
-2026-06-05T13:11:33.944173732Z [inf]  Setting up icu-devtools (72.1-3+deb12u1) ...
-
-2026-06-05T13:11:33.961936984Z [inf]  Setting up fonts-dejavu-core (2.37-6) ...
-
-2026-06-05T13:11:34.211768991Z [inf]  Setting up libgav1-1:amd64 (0.18.0-1+b1) ...
-
-2026-06-05T13:11:34.220304537Z [inf]  Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:34.240172968Z [inf]  Setting up libdav1d6:amd64 (1.0.0-2+deb12u1) ...
-
-2026-06-05T13:11:34.299474974Z [inf]  Setting up libwebp7:amd64 (1.2.4-0.2+deb12u1) ...
-
-2026-06-05T13:11:34.330665472Z [inf]  Setting up libnuma1:amd64 (2.0.16-1) ...
-
-2026-06-05T13:11:34.364637543Z [inf]  Setting up libcrypt-dev:amd64 (1:4.4.33-2) ...
-
-2026-06-05T13:11:34.707439581Z [inf]  Setting up libtiff6:amd64 (4.5.0-6+deb12u4) ...
-
-2026-06-05T13:11:34.722983263Z [inf]  Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:34.898923783Z [inf]  Setting up libde265-0:amd64 (1.0.11-1+deb12u2) ...
-
-2026-06-05T13:11:34.933676085Z [inf]  Setting up libc-dev-bin (2.36-9+deb12u14) ...
-
-2026-06-05T13:11:34.971685344Z [inf]  Setting up libbsd0:amd64 (0.11.7-2) ...
-
-2026-06-05T13:11:34.985737788Z [inf]  Setting up libyuv0:amd64 (0.0~git20230123.b2528b0-1) ...
-
-2026-06-05T13:11:35.019836229Z [inf]  Setting up manpages-dev (6.03-2) ...
-
-2026-06-05T13:11:35.074147558Z [inf]  copy *.csproj
-2026-06-05T13:11:35.081546208Z [inf]  Setting up libxdmcp6:amd64 (1:1.1.2-3) ...
-
-2026-06-05T13:11:35.105602773Z [inf]  Setting up libxcb1:amd64 (1.15-1) ...
-
-2026-06-05T13:11:35.12880125Z [inf]  Setting up libavif15:amd64 (0.11.1-1+deb12u1) ...
-
-2026-06-05T13:11:35.180536223Z [inf]  Setting up fontconfig-config (2.14.1-4) ...
-
-2026-06-05T13:11:35.350934317Z [inf]  copy global.json*
-2026-06-05T13:11:35.466949685Z [inf]  debconf: unable to initialize frontend: Dialog
-debconf: (TERM is not set, so the dialog frontend is not usable.)
-debconf: falling back to frontend: Readline
-
-2026-06-05T13:11:35.467209926Z [inf]  debconf: unable to initialize frontend: Readline
-debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7.)
-debconf: falling back to frontend: Teletype
-
-2026-06-05T13:11:35.911165344Z [inf]  Setting up libfreetype6:amd64 (2.12.1+dfsg-5+deb12u4) ...
-
-2026-06-05T13:11:36.346773547Z [inf]  Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
-
-2026-06-05T13:11:36.864802825Z [inf]  Setting up libx265-199:amd64 (3.5-2+b1) ...
-
-2026-06-05T13:11:37.537318143Z [inf]  copy global.json*
-2026-06-05T13:11:37.577622204Z [inf]  Setting up libtirpc3:amd64 (1.3.3+ds-1) ...
-
-2026-06-05T13:11:37.663606294Z [inf]  Setting up libheif1:amd64 (1.15.1-1+deb12u1) ...
-
-2026-06-05T13:11:37.709648055Z [inf]  Setting up libtirpc-dev:amd64 (1.3.3+ds-1) ...
-
-2026-06-05T13:11:37.77517385Z [inf]  Setting up libgd3:amd64 (2.3.3-9) ...
-
-2026-06-05T13:11:37.809023898Z [inf]  Setting up libnsl2:amd64 (1.3.0-2) ...
-
-2026-06-05T13:11:37.99609588Z [inf]  Setting up libc-devtools (2.36-9+deb12u14) ...
-
-2026-06-05T13:11:38.39237249Z [inf]  Setting up libnsl-dev:amd64 (1.3.0-2) ...
-
-2026-06-05T13:11:38.944083294Z [inf]  Setting up libc6-dev:amd64 (2.36-9+deb12u14) ...
-
-2026-06-05T13:11:39.136820726Z [inf]  Setting up libicu-dev:amd64 (72.1-3+deb12u1) ...
-
-2026-06-05T13:11:39.270733097Z [inf]  Processing triggers for libc-bin (2.36-9+deb12u14) ...
-
-2026-06-05T13:11:42.245041450Z [inf]  install apt packages: libicu-dev
-2026-06-05T13:11:55.472806001Z [inf]  mkdir -p /root/.nuget/packages
-2026-06-05T13:11:55.755874835Z [inf]  dotnet restore
-2026-06-05T13:11:58.275811822Z [inf]  
-2026-06-05T13:11:58.276454487Z [inf]  Welcome to .NET 10.0!
----------------------
-SDK Version: 10.0.300
-
-2026-06-05T13:11:58.53915446Z [inf]  
-----------------
-Installed an ASP.NET Core HTTPS development certificate.
-To trust the certificate, run 'dotnet dev-certs https --trust'
-Learn about HTTPS: https://aka.ms/dotnet-https
-
-----------------
-Write your first app: https://aka.ms/dotnet-hello-world
-Find out what's new: https://aka.ms/dotnet-whats-new
-Explore documentation: https://aka.ms/dotnet-docs
-Report issues and find source on GitHub: https://github.com/dotnet/core
-Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
---------------------------------------------------------------------------------------
-
-2026-06-05T13:11:59.339421736Z [inf]    Determining projects to restore...
-
-2026-06-05T13:12:01.957741586Z [inf]    Restored /app/*.csproj (in 1.89 sec).
-
-2026-06-05T13:12:03.304397169Z [inf]  dotnet restore
-2026-06-05T13:12:03.563793656Z [inf]  copy /app/obj
-2026-06-05T13:12:03.892030380Z [inf]  copy /app/obj
-2026-06-05T13:12:03.907597316Z [inf]  copy /root/.nuget/packages
-2026-06-05T13:12:05.915058668Z [inf]  copy /root/.nuget/packages
-2026-06-05T13:12:05.944802446Z [inf]  copy / /app
-2026-06-05T13:12:06.576208072Z [inf]  copy / /app
-2026-06-05T13:12:06.592412516Z [inf]  dotnet publish --no-restore -c Release -o out
-2026-06-05T13:12:07.108672138Z [inf]  
-2026-06-05T13:12:07.10927364Z [inf]  Welcome to .NET 10.0!
----------------------
-SDK Version: 10.0.300
-
-2026-06-05T13:12:07.379868519Z [inf]  
-2026-06-05T13:12:07.379880117Z [inf]  ----------------
-Installed an ASP.NET Core HTTPS development certificate.
-To trust the certificate, run 'dotnet dev-certs https --trust'
-Learn about HTTPS: https://aka.ms/dotnet-https
-
-2026-06-05T13:12:07.379961378Z [inf]  
-2026-06-05T13:12:07.379988159Z [inf]  ----------------
-Write your first app: https://aka.ms/dotnet-hello-world
-Find out what's new: https://aka.ms/dotnet-whats-new
-Explore documentation: https://aka.ms/dotnet-docs
-Report issues and find source on GitHub: https://github.com/dotnet/core
-Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
---------------------------------------------------------------------------------------
-
-2026-06-05T13:12:12.144184307Z [inf]    IronMind.Api -> /app/bin/Release/net10.0/IronMind.Api.dll
-
-2026-06-05T13:12:12.332925373Z [inf]  /app/IronMind.Api.csproj(19,5): error MSB6003: The specified task executable "sh" could not be run. System.IO.DirectoryNotFoundException: The working directory "../ironmind-client/" does not exist.
-/app/IronMind.Api.csproj(19,5): error MSB6003:    at Microsoft.Build.Tasks.Exec.GetWorkingDirectory()
-/app/IronMind.Api.csproj(19,5): error MSB6003:    at Microsoft.Build.Utilities.ToolTask.GetProcessStartInfo(String pathToTool, String commandLineCommands, String responseFileSwitch)
-/app/IronMind.Api.csproj(19,5): error MSB6003:    at Microsoft.Build.Utilities.ToolTask.ExecuteTool(String pathToTool, String responseFileCommands, String commandLineCommands)
-/app/IronMind.Api.csproj(19,5): error MSB6003:    at Microsoft.Build.Tasks.Exec.ExecuteTool(String pathToTool, String responseFileCommands, String commandLineCommands)
-/app/IronMind.Api.csproj(19,5): error MSB6003:    at Microsoft.Build.Utilities.ToolTask.Execute()
-
-2026-06-05T13:12:13.262684588Z [err]  dotnet publish --no-restore -c Release -o out
-2026-06-05T13:12:13.440114222Z [err]  Build Failed: build daemon returned an error < failed to solve: process "dotnet publish --no-restore -c Release -o out" did not complete successfully: exit code: 1 >
+2026-06-05T13:27:28.954370525Z [err]  [build  9/13] RUN cd ironmind-client && npm run build
+2026-06-05T13:27:29.004369360Z [err]  Build Failed: build daemon returned an error < failed to solve: process "/bin/sh -c cd ironmind-client && npm run build" did not complete successfully: exit code: 2 >
