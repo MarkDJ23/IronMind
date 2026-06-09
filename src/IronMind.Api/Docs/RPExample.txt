@@ -1,133 +1,63 @@
-The trapdoor groans and gives. Stone steps descend into black.
+Ohm sits and thinks. "Calder, you said." He shifts. "Magic is a temptation. A compulsion. Your mind is your own, but it can be influenced. You have carried an obsession and convinced yourself that it was duty. You are likely unwell and tainted, but you maintain. Fascinating."
+
+Calder receives this without offense. He is quiet for a moment, turning it over.
 
 
-You go down.
+"Yes," he says.
 
 
-The fire in your chest does double work here — warmth against the deeper cold of the earth, and a faint luminescence at your knuckles that you coax outward, just enough to see by. A handspan of orange light in every direction. No more.
+Just that. The word of a man who has considered the possibility before and arrived at the same conclusion.
 
 
-The tunnel is old. Older than the hamlet above, you think — the stonework is different, more deliberate, fitted without mortar. Someone built this before the settlers came. The settlers just found it and put a door on top.
+"I have wondered." He looks at his hands. "Whether the eleven years of carrying it was my choice or the fragment's. Whether the asking of questions was curiosity or compulsion. I have no reliable way to distinguish between them from the inside." A beat. "I decided it did not matter. The fragment needed to reach someone who could read it. It has reached you. Whether I carried it willingly or was carried by it — the outcome is the same."
 
 
-You move slowly. The map in your memory guides you — a rough T-shape, a central passage branching left toward what the map marked as *storage* and right toward something the cartographer left unlabeled. You take the central passage and count your steps.
+He looks up.
 
 
-At forty paces you find the first body.
+"Am I contaminated."
 
 
-Curled against the wall, knees drawn up, hands pressed flat against the stone like it offered comfort at the end. The robe — similar to yours, you notice, and the thought lands strangely — is intact. No wounds. No signs of violence.
+Not distressed. Not demanding. A practical man asking a practical question with the directness of someone who has prepared himself for a difficult answer.
 
 
-The face is turned toward the wall. You don't turn it over.
+The morning light comes through the narrow tower windows. You study him with the same attention you brought to the fragment — the same methodical reading. He does not fidget under it.
 
 
-But as you ease past, your light catches something on the ceiling above the body. Handprints. Dozens of them, pressed in something dark, reaching toward a crack in the stone that breathes — faintly, steadily — like something on the other side is still alive.
+His eyes are clear. His joints move correctly. There is no iron smell, no wrongness in the quality of his presence. Whatever the fragment has done to him over eleven years it has not done what the ruin did to Sevel or the wolf or Brecka.
 
-Miss
-[2 + 3 = 5] vs [9, 7]
+
+But the obsession is real. The orientation is real.
+
+
+Something has been using him as a carrier for eleven years.
+
+Weak Hit
+[6 + 3 = 9] vs [6, 9]
 [Gather Information — wits (3)]
 
-Pay the Price: (8) A person or community you care about is exposed to danger
-
-He tries to figure out what he's looking at.
-
-You crouch beside the body and study everything — the handprints, the crack, the robe, the posture. Your mind works at it carefully, turning each detail like a stone to see what lives underneath.
+You study him the way you studied the ruin's inscription — not looking for what you expect to find, but reading what is actually there.
 
 
-The handprints are too numerous for one person. They overlap, layer on layer, pressed in something that dried dark and flaking. Not blood. Something thinner. You lean close and the crack breathes against your face — cold air, but carrying something underneath the cold. Something organic. Sweet in the way that rot is sweet when it's deep enough.
+His eyes are clear. His joints move correctly. No iron smell. No wrongness in his presence. He is not contaminated in the way the wolf was contaminated, or Brecka, or the surveyor who waited in the second chamber. The fragment has not saturated him.
 
 
-You reach out and touch the crack.
+But something else is true.
 
 
-The stone shifts.
+You look at his hands. The way he holds himself. The particular quality of his attention when the fragment is within reach versus when it is on the table. There is a thread — faint, very faint — running between him and the stone. Not contamination. Something more like attunement. Eleven years of proximity has made him *adjacent* to whatever the fragment carries. He has not been poisoned. He has been tuned.
 
 
-Not much. A finger's width. But enough — a sound travels through it, low and resonant, like a voice stripped of language. And with it comes a pull, not physical but somewhere behind your eyes, a pressure that asks you to *understand*, to *open*, to let the thing on the other side finish what it started with the person curled at your feet.
+That is useful information. It may also be the most dangerous thing about him.
 
 
-You pull your hand back. The fire in your chest flares in response, sudden and defensive.
+He is oriented toward the fragment the way a compass needle is oriented toward north. He believes he is a practical man making rational decisions. He may be correct. He may be a delivery mechanism that has successfully completed its function and does not yet know it can stop.
 
 
-You've learned nothing except that you came close to learning too much.
+You cannot determine which from a single morning's study.
 
 
-And in the flare of that instinctive light — brighter than you intended, thrown wide — you see the far end of the passage. A door, iron-banded, standing open.
+What you can determine: he is telling the truth as he understands it. The eleven years are real. Sevel is real. The wanting is real.
 
 
-And through it, the sound of breathing. Multiple. Slow and synchronized in a way that no sleeping people ever breathe.
-
-
-Something heard your light.
-
-Miss
-[5 + 2 + 1 = 8] vs [10, 8]
-[Face Danger — shadow (2) + 1 fwd]
-
-Pay the Price: (90) It wastes resources
-
-Sielco attempts to hide.
-
-You kill the light first. The fire in your chest you press down hard, banking it to nothing, holding your breath against the cold that rushes back in immediately.
-
-
-Then you move. Flat against the wall, sliding toward a recessed section of stone you marked on the way in. Your feet find the ground carefully, deliberately, each step placed before the weight follows.
-
-
-You almost make it.
-
-
-Your shoulder catches a loose stone in the dark — not a sound, barely a scrape — but the breathing beyond the door changes. The synchronization breaks. A beat of silence.
-
-
-Then it resumes, but faster. And closer.
-
-
-Something is moving through the iron-banded door.
-
-
-You press yourself into the recess and go utterly still, but stillness isn't enough now — the fire you've been using to survive the cold has left a warmth trail through this frozen tunnel, a scent, a disturbance in the air that something attuned to the dark might read as clearly as a torch. You can feel the temperature dropping back into your fingers, your feet. The robe offers nothing.
-
-
-The cold you spent to hide is the same cold that will kill you if you stay hidden long enough.
-
-
-Shapes in the doorway. More than one. The sound of their breathing fills the passage now, slow and terrible in its coordination, like a single organism wearing several bodies.
-
-
-They haven't found you yet.
-
-
-But they're looking.
-
-Strong Hit
-[4 + 3 = 7] vs [6, 2]
-[Gather Information — wits (3)]
-
-Took: +2 momentum
-
-What are they?
-
-You watch from the recess. Still. Patient. The fire banked so low it's almost gone.
-
-
-They move into the passage and your eyes — adjusted now to true dark — pull what detail they can. Three of them. Once people, you think. The proportions are still human. But the way they move is wrong in the specific way the tracks outside were wrong — too deliberate, too even, like something is operating them from a distance and hasn't quite mastered the mechanics of a body.
-
-
-Their eyes are open. Pale. Not blind exactly, but not seeing the way eyes are meant to see. They turn their heads in slow arcs, scanning. One passes within arm's reach of your recess and you feel the air displaced by it.
-
-
-No breath-mist. Despite the cold.
-
-
-They are not breathing. They are making the sound of breathing. The rhythm is coordinated because it isn't coming from lungs — it's coming from whatever is coordinating them. A signal. A pulse. The crack in the wall, you realize. The thing behind it. The synchronized breathing is the same frequency as what breathes through the stone.
-
-
-These are not creatures that caught the plague and turned feral. They are extensions. Antennae. The SOURCE using salvaged bodies to feel through the dark.
-
-
-They drift back toward the iron door after a long moment. Still searching. Not finding.
-
-
-You now know what you're dealing with is larger and stranger than sickness.
+He waits. The morning light shifts across his face. He has asked a practical question and he will accept a practical answer — whatever it is.
