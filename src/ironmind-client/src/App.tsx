@@ -502,6 +502,7 @@ export default function App() {
             assets: detail.assets ?? [],
             bonds: detail.bonds ?? [],
             includeDelve: detail.includeDelve ?? false,
+            narrativePerspective: detail.narrativePerspective ?? 'second',
             stats: {
               edge: detail.edge ?? 1, heart: detail.heart ?? 1,
               iron: detail.iron ?? 1, shadow: detail.shadow ?? 1, wits: detail.wits ?? 1,
