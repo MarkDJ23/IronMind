@@ -86,8 +86,9 @@ interface Props {
 }
 
 export function GameMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney, onJourneySubmit, onReachDestination, witsValue = 2, characterName, momentum = 2, momentumMax = 10, onMomentumAdd, onSupplyAdd, onMarkProgress, initialSidebarOpen }: Props) {
-  const { mapUrl, loading: mapLoading, upload: uploadMap } = useMapImage();
+  const { mapUrl, loading: mapLoading, upload: uploadMap, remove: removeMap } = useMapImage();
   const [showLabels, setShowLabels] = useState(true);
+  const [showGrid, setShowGrid] = useState(true);
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [fitted, setFitted] = useState(false);
@@ -144,12 +145,21 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
 
   const fitToViewport = useCallback(() => {
     const container = containerRef.current;
-    const img = transformRef.current?.querySelector('img');
-    if (!container || !img || !img.naturalWidth) return;
+    const transform = transformRef.current;
+    if (!container || !transform) return;
     const vw = container.clientWidth;
     const vh = container.clientHeight;
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
+    const img = transform.querySelector('img') as HTMLImageElement | null;
+    let iw: number, ih: number;
+    if (img && img.naturalWidth) {
+      iw = img.naturalWidth;
+      ih = img.naturalHeight;
+    } else {
+      const blank = transform.querySelector('[data-map-width]') as HTMLElement | null;
+      if (!blank) return;
+      iw = parseInt(blank.dataset.mapWidth!, 10);
+      ih = parseInt(blank.dataset.mapHeight!, 10);
+    }
     const s = Math.max(vw / iw, vh / ih);
     const tx = (vw - iw * s) / 2;
     const ty = (vh - ih * s) / 2;
@@ -159,15 +169,24 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
 
   useEffect(() => {
     if (fitted) return;
-    const img = transformRef.current?.querySelector('img');
-    if (!img) return;
-    const tryFit = () => {
-      if (img.naturalWidth > 0) { fitToViewport(); setFitted(true); }
-    };
-    tryFit();
-    img.addEventListener('load', tryFit);
-    return () => img.removeEventListener('load', tryFit);
-  }, [fitted, fitToViewport]);
+    const transform = transformRef.current;
+    if (!transform) return;
+    const img = transform.querySelector('img') as HTMLImageElement | null;
+    if (img) {
+      const tryFit = () => {
+        if (img.naturalWidth > 0) { fitToViewport(); setFitted(true); }
+      };
+      tryFit();
+      img.addEventListener('load', tryFit);
+      return () => img.removeEventListener('load', tryFit);
+    }
+    if (transform.querySelector('[data-map-width]')) {
+      fitToViewport();
+      setFitted(true);
+    }
+  }, [fitted, fitToViewport, mapUrl, mapLoading]);
+
+  useEffect(() => { setFitted(false); }, [mapUrl]);
 
   const handlePanDown = useCallback((e: React.PointerEvent) => {
     if (e.button === 1 || (tool === 'none' && e.button === 0)) {
@@ -432,69 +451,73 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
           <span className="map-title">Map</span>
 
           <div className="map-toolbar">
-            {mapUrl && (
-              <>
-                <div className="map-tool-group">
-                  <div className="map-tool-wrap">
-                    <button
-                      className={`map-tool-btn${tool === 'add' ? ' active' : ''}`}
-                      onClick={() => { setTool(t => t === 'add' ? 'none' : 'add'); setAddingAt(null); }}
-                    >
-                      <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                        <line x1="8" y1="3" x2="8" y2="13" />
-                        <line x1="3" y1="8" x2="13" y2="8" />
-                      </svg>
-                    </button>
-                    <span className="map-tool-tooltip">Add Label</span>
-                  </div>
-                  <div className="map-tool-wrap">
-                    <button
-                      className={`map-tool-btn${tool === 'move' ? ' active' : ''}`}
-                      onClick={() => setTool(t => t === 'move' ? 'none' : 'move')}
-                    >
-                      <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M8 2 L8 14 M2 8 L14 8 M8 2 L6 4 M8 2 L10 4 M8 14 L6 12 M8 14 L10 12 M2 8 L4 6 M2 8 L4 10 M14 8 L12 6 M14 8 L12 10" />
-                      </svg>
-                    </button>
-                    <span className="map-tool-tooltip">Move Label</span>
-                  </div>
-                  <div className="map-tool-wrap">
-                    <button
-                      className="map-tool-btn"
-                      disabled={!selectedLabel}
-                      onClick={() => { if (selectedLabel) setPendingRemove(selectedLabel); }}
-                    >
-                      <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                        <line x1="4" y1="4" x2="12" y2="12" />
-                        <line x1="12" y1="4" x2="4" y2="12" />
-                      </svg>
-                    </button>
-                    <span className="map-tool-tooltip">Remove</span>
-                  </div>
-                </div>
-                <div className="map-divider" />
+            <div className="map-tool-group">
+              <div className="map-tool-wrap">
                 <button
-                  className={`map-toggle-btn${showLabels ? ' active' : ''}`}
-                  onClick={() => setShowLabels(!showLabels)}
+                  className={`map-tool-btn${tool === 'add' ? ' active' : ''}`}
+                  onClick={() => { setTool(t => t === 'add' ? 'none' : 'add'); setAddingAt(null); }}
                 >
-                  Labels
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <line x1="8" y1="3" x2="8" y2="13" />
+                    <line x1="3" y1="8" x2="13" y2="8" />
+                  </svg>
                 </button>
-                <div className="map-divider" />
-                <div className="map-tool-wrap">
-                  <button className="map-zoom-btn" onClick={handleZoomIn}>+</button>
-                  <span className="map-tool-tooltip">Zoom In</span>
-                </div>
-                <div className="map-tool-wrap">
-                  <button className="map-zoom-btn" onClick={handleZoomOut}>−</button>
-                  <span className="map-tool-tooltip">Zoom Out</span>
-                </div>
-                <div className="map-tool-wrap">
-                  <button className="map-zoom-btn" onClick={handleReset}>⌂</button>
-                  <span className="map-tool-tooltip">Reset View</span>
-                </div>
-                <div className="map-divider" />
-              </>
+                <span className="map-tool-tooltip">Add Label</span>
+              </div>
+              <div className="map-tool-wrap">
+                <button
+                  className={`map-tool-btn${tool === 'move' ? ' active' : ''}`}
+                  onClick={() => setTool(t => t === 'move' ? 'none' : 'move')}
+                >
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M8 2 L8 14 M2 8 L14 8 M8 2 L6 4 M8 2 L10 4 M8 14 L6 12 M8 14 L10 12 M2 8 L4 6 M2 8 L4 10 M14 8 L12 6 M14 8 L12 10" />
+                  </svg>
+                </button>
+                <span className="map-tool-tooltip">Move Label</span>
+              </div>
+              <div className="map-tool-wrap">
+                <button
+                  className="map-tool-btn"
+                  disabled={!selectedLabel}
+                  onClick={() => { if (selectedLabel) setPendingRemove(selectedLabel); }}
+                >
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <line x1="4" y1="4" x2="12" y2="12" />
+                    <line x1="12" y1="4" x2="4" y2="12" />
+                  </svg>
+                </button>
+                <span className="map-tool-tooltip">Remove</span>
+              </div>
+            </div>
+            <div className="map-divider" />
+            <button
+              className={`map-toggle-btn${showLabels ? ' active' : ''}`}
+              onClick={() => setShowLabels(!showLabels)}
+            >
+              Labels
+            </button>
+            {!mapUrl && (
+              <button
+                className={`map-toggle-btn${showGrid ? ' active' : ''}`}
+                onClick={() => setShowGrid(!showGrid)}
+              >
+                Grid
+              </button>
             )}
+            <div className="map-divider" />
+            <div className="map-tool-wrap">
+              <button className="map-zoom-btn" onClick={handleZoomIn}>+</button>
+              <span className="map-tool-tooltip">Zoom In</span>
+            </div>
+            <div className="map-tool-wrap">
+              <button className="map-zoom-btn" onClick={handleZoomOut}>−</button>
+              <span className="map-tool-tooltip">Zoom Out</span>
+            </div>
+            <div className="map-tool-wrap">
+              <button className="map-zoom-btn" onClick={handleReset}>⌂</button>
+              <span className="map-tool-tooltip">Reset View</span>
+            </div>
+            <div className="map-divider" />
             <div className="map-tool-wrap">
               <label className="map-tool-btn" htmlFor="map-file-input">
                 <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -504,6 +527,17 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
               </label>
               <span className="map-tool-tooltip">{mapUrl ? 'Change Map' : 'Upload Map'}</span>
             </div>
+            {mapUrl && (
+              <div className="map-tool-wrap">
+                <button className="map-tool-btn" onClick={removeMap}>
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <line x1="4" y1="4" x2="12" y2="12" />
+                    <line x1="12" y1="4" x2="4" y2="12" />
+                  </svg>
+                </button>
+                <span className="map-tool-tooltip">Remove Map</span>
+              </div>
+            )}
           </div>
 
           <button className="map-close-btn" onClick={onClose}>✕</button>
@@ -530,16 +564,6 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
           onPointerUp={handlePanUp}
           style={{ cursor: toolCursor }}
         >
-          {!mapUrl && !mapLoading && (
-            <label className="map-upload-prompt" htmlFor="map-file-input" onPointerDown={e => e.stopPropagation()}>
-              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M24 32V12M24 12L16 20M24 12L32 20" />
-                <path d="M8 34v4a2 2 0 002 4h28a2 2 0 002-4v-4" />
-              </svg>
-              <span className="map-upload-title">Upload Your Map</span>
-              <span className="map-upload-hint">Click here or use the upload button above</span>
-            </label>
-          )}
           <div
             className="map-transform"
             ref={transformRef}
@@ -548,14 +572,16 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
               transformOrigin: '0 0',
             }}
           >
-            {mapUrl && (
+            {mapUrl ? (
               <img
                 className="map-image"
                 src={mapUrl}
                 alt="Campaign Map"
                 draggable={false}
               />
-            )}
+            ) : !mapLoading ? (
+              <div className={`map-blank-parchment${showGrid ? ' show-grid' : ''}`} data-map-width="1600" data-map-height="1000" />
+            ) : null}
 
             {fromLabel && toLabel && (
               <JourneyPath

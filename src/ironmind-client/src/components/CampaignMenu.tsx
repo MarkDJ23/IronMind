@@ -73,6 +73,7 @@ export function CampaignMenu({ onSelect, onCreate, onSettings, onChronicles, isA
       <div className="campaign-menu__rulebook-badge">
         <a href="https://tomkinpress.com/pages/ironsworn" target="_blank" rel="noopener noreferrer">Get the Ironsworn Rulebook free here.</a>
         <a href="https://tomkinpress.com/pages/ironsworn-delve" target="_blank" rel="noopener noreferrer">Purchase Ironsworn: Delve here.</a>
+        <span className="campaign-menu__attribution">Ironsworn and Delve content is used under the terms of the Ironsworn System Reference Document and applicable Creative Commons licenses. Ironsworn is created by Shawn Tomkin.</span>
       </div>
       <div className="campaign-menu__top-bar">
         <button className="campaign-menu__admin-btn" onClick={onChronicles}>Chronicles</button>

@@ -16,13 +16,14 @@ type Tool = 'none' | 'add' | 'move' | 'remove';
 let nextId = 0;
 
 export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingLabelChange }: Props) {
-  const { mapUrl, upload: uploadMap } = useMapImage();
+  const { mapUrl, upload: uploadMap, remove: removeMap } = useMapImage();
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [panning, setPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [userInteracted, setUserInteracted] = useState(false);
   const [tool, setTool] = useState<Tool>('none');
+  const [showGrid, setShowGrid] = useState(true);
   const [addingAt, setAddingAt] = useState<{ x: number; y: number } | null>(null);
   const [addText, setAddText] = useState('');
   const [movingLabel, setMovingLabel] = useState<string | null>(null);
@@ -37,12 +38,21 @@ export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingL
 
   const fitToViewport = useCallback(() => {
     const container = containerRef.current;
-    const img = transformRef.current?.querySelector('img');
-    if (!container || !img || !(img as HTMLImageElement).naturalWidth) return;
+    const transform = transformRef.current;
+    if (!container || !transform) return;
     const vw = container.clientWidth;
     const vh = container.clientHeight;
-    const iw = (img as HTMLImageElement).naturalWidth;
-    const ih = (img as HTMLImageElement).naturalHeight;
+    const img = transform.querySelector('img') as HTMLImageElement | null;
+    let iw: number, ih: number;
+    if (img && img.naturalWidth) {
+      iw = img.naturalWidth;
+      ih = img.naturalHeight;
+    } else {
+      const blank = transform.querySelector('[data-map-width]') as HTMLElement | null;
+      if (!blank) return;
+      iw = parseInt(blank.dataset.mapWidth!, 10);
+      ih = parseInt(blank.dataset.mapHeight!, 10);
+    }
     const s = Math.max(vw / iw, vh / ih);
     setScale(s);
     setTranslate({ x: (vw - iw * s) / 2, y: (vh - ih * s) / 2 });
@@ -53,17 +63,26 @@ export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingL
 
   useEffect(() => {
     const container = containerRef.current;
-    const img = transformRef.current?.querySelector('img');
-    if (!img || !container) return;
-    const tryFit = () => {
-      if (!userInteractedRef.current && (img as HTMLImageElement).naturalWidth > 0) fitToViewport();
-    };
-    tryFit();
-    img.addEventListener('load', tryFit);
-    const ro = new ResizeObserver(tryFit);
-    ro.observe(container);
-    return () => { img.removeEventListener('load', tryFit); ro.disconnect(); };
-  }, [fitToViewport]);
+    const transform = transformRef.current;
+    if (!transform || !container) return;
+    const img = transform.querySelector('img') as HTMLImageElement | null;
+    if (img) {
+      const tryFit = () => {
+        if (!userInteractedRef.current && img.naturalWidth > 0) fitToViewport();
+      };
+      tryFit();
+      img.addEventListener('load', tryFit);
+      const ro = new ResizeObserver(tryFit);
+      ro.observe(container);
+      return () => { img.removeEventListener('load', tryFit); ro.disconnect(); };
+    }
+    if (transform.querySelector('[data-map-width]')) {
+      if (!userInteractedRef.current) fitToViewport();
+      const ro = new ResizeObserver(() => { if (!userInteractedRef.current) fitToViewport(); });
+      ro.observe(container);
+      return () => ro.disconnect();
+    }
+  }, [fitToViewport, mapUrl]);
 
   const scaleRef = useRef(scale);
   const translateRef = useRef(translate);
@@ -194,56 +213,60 @@ export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingL
   return (
     <div className="wm">
       <div className="wm-toolbar">
-        {mapUrl && (
-          <>
-            <div className="wm-tool-group">
-              <div className="map-tool-wrap">
-                <button className={`map-tool-btn${tool === 'add' ? ' active' : ''}`} onClick={() => { setTool(t => t === 'add' ? 'none' : 'add'); setAddingAt(null); }}>
-                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                    <line x1="8" y1="3" x2="8" y2="13" /><line x1="3" y1="8" x2="13" y2="8" />
-                  </svg>
-                </button>
-                <span className="map-tool-tooltip">Add Location</span>
-              </div>
-              <div className="map-tool-wrap">
-                <button className={`map-tool-btn${tool === 'move' ? ' active' : ''}`} onClick={() => setTool(t => t === 'move' ? 'none' : 'move')}>
-                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M8 2 L8 14 M2 8 L14 8 M8 2 L6 4 M8 2 L10 4 M8 14 L6 12 M8 14 L10 12 M2 8 L4 6 M2 8 L4 10 M14 8 L12 6 M14 8 L12 10" />
-                  </svg>
-                </button>
-                <span className="map-tool-tooltip">Move Location</span>
-              </div>
-              <div className="map-tool-wrap">
-                <button className={`map-tool-btn${tool === 'remove' ? ' active' : ''}`} onClick={() => setTool(t => t === 'remove' ? 'none' : 'remove')}>
-                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                    <line x1="4" y1="4" x2="12" y2="12" /><line x1="12" y1="4" x2="4" y2="12" />
-                  </svg>
-                </button>
-                <span className="map-tool-tooltip">Remove Location</span>
-              </div>
-            </div>
-            <div className="wm-divider" />
-            <div className="map-tool-wrap">
-              <button className="map-tool-btn" onClick={handleZoomIn}>
-                <span style={{ fontSize: 'var(--text-md)', fontWeight: 700, lineHeight: 1 }}>+</span>
-              </button>
-              <span className="map-tool-tooltip">Zoom In</span>
-            </div>
-            <div className="map-tool-wrap">
-              <button className="map-tool-btn" onClick={handleZoomOut}>
-                <span style={{ fontSize: 'var(--text-md)', fontWeight: 700, lineHeight: 1 }}>−</span>
-              </button>
-              <span className="map-tool-tooltip">Zoom Out</span>
-            </div>
-            <div className="map-tool-wrap">
-              <button className="map-tool-btn" onClick={fitToViewport}>
-                <span style={{ fontSize: 'var(--text-md)', fontWeight: 700, lineHeight: 1 }}>⌂</span>
-              </button>
-              <span className="map-tool-tooltip">Reset View</span>
-            </div>
-            <div className="wm-divider" />
-          </>
+        <div className="wm-tool-group">
+          <div className="map-tool-wrap">
+            <button className={`map-tool-btn${tool === 'add' ? ' active' : ''}`} onClick={() => { setTool(t => t === 'add' ? 'none' : 'add'); setAddingAt(null); }}>
+              <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <line x1="8" y1="3" x2="8" y2="13" /><line x1="3" y1="8" x2="13" y2="8" />
+              </svg>
+            </button>
+            <span className="map-tool-tooltip">Add Location</span>
+          </div>
+          <div className="map-tool-wrap">
+            <button className={`map-tool-btn${tool === 'move' ? ' active' : ''}`} onClick={() => setTool(t => t === 'move' ? 'none' : 'move')}>
+              <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 2 L8 14 M2 8 L14 8 M8 2 L6 4 M8 2 L10 4 M8 14 L6 12 M8 14 L10 12 M2 8 L4 6 M2 8 L4 10 M14 8 L12 6 M14 8 L12 10" />
+              </svg>
+            </button>
+            <span className="map-tool-tooltip">Move Location</span>
+          </div>
+          <div className="map-tool-wrap">
+            <button className={`map-tool-btn${tool === 'remove' ? ' active' : ''}`} onClick={() => setTool(t => t === 'remove' ? 'none' : 'remove')}>
+              <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <line x1="4" y1="4" x2="12" y2="12" /><line x1="12" y1="4" x2="4" y2="12" />
+              </svg>
+            </button>
+            <span className="map-tool-tooltip">Remove Location</span>
+          </div>
+        </div>
+        <div className="wm-divider" />
+        <div className="map-tool-wrap">
+          <button className="map-tool-btn" onClick={handleZoomIn}>
+            <span style={{ fontSize: 'var(--text-md)', fontWeight: 700, lineHeight: 1 }}>+</span>
+          </button>
+          <span className="map-tool-tooltip">Zoom In</span>
+        </div>
+        <div className="map-tool-wrap">
+          <button className="map-tool-btn" onClick={handleZoomOut}>
+            <span style={{ fontSize: 'var(--text-md)', fontWeight: 700, lineHeight: 1 }}>−</span>
+          </button>
+          <span className="map-tool-tooltip">Zoom Out</span>
+        </div>
+        <div className="map-tool-wrap">
+          <button className="map-tool-btn" onClick={fitToViewport}>
+            <span style={{ fontSize: 'var(--text-md)', fontWeight: 700, lineHeight: 1 }}>⌂</span>
+          </button>
+          <span className="map-tool-tooltip">Reset View</span>
+        </div>
+        {!mapUrl && (
+          <button
+            className={`map-toggle-btn${showGrid ? ' active' : ''}`}
+            onClick={() => setShowGrid(!showGrid)}
+          >
+            Grid
+          </button>
         )}
+        <div className="wm-divider" />
         <div className="map-tool-wrap">
           <label className="map-tool-btn" htmlFor="wm-file-input">
             <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -253,6 +276,17 @@ export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingL
           </label>
           <span className="map-tool-tooltip">{mapUrl ? 'Change Map' : 'Upload Map'}</span>
         </div>
+        {mapUrl && (
+          <div className="map-tool-wrap">
+            <button className="map-tool-btn" onClick={removeMap}>
+              <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <line x1="4" y1="4" x2="12" y2="12" />
+                <line x1="12" y1="4" x2="4" y2="12" />
+              </svg>
+            </button>
+            <span className="map-tool-tooltip">Remove Map</span>
+          </div>
+        )}
         <input
           id="wm-file-input"
           type="file"
@@ -276,23 +310,15 @@ export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingL
         onContextMenu={e => e.preventDefault()}
         style={{ cursor: toolCursor }}
       >
-        {!mapUrl && (
-          <label className="map-upload-prompt" htmlFor="wm-file-input" onPointerDown={e => e.stopPropagation()}>
-            <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M24 32V12M24 12L16 20M24 12L32 20" />
-              <path d="M8 34v4a2 2 0 002 4h28a2 2 0 002-4v-4" />
-            </svg>
-            <span className="map-upload-title">Upload Your Map</span>
-            <span className="map-upload-hint">Click here or use the upload button above</span>
-          </label>
-        )}
         <div
           className="map-transform"
           ref={transformRef}
           style={{ transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`, transformOrigin: '0 0' }}
         >
-          {mapUrl && (
+          {mapUrl ? (
             <img className="map-image" src={mapUrl} alt="Campaign Map" draggable={false} />
+          ) : (
+            <div className={`map-blank-parchment${showGrid ? ' show-grid' : ''}`} data-map-width="1600" data-map-height="1000" />
           )}
 
           {labels.map(label => {
@@ -349,14 +375,12 @@ export function WizardMap({ labels, startingLabelId, onLabelsChange, onStartingL
       </div>
 
       <div className="wm-footer">
-        {!mapUrl ? (
-          <span className="wm-start-hint">Upload a map image to get started</span>
-        ) : startLabel ? (
+        {startLabel ? (
           <span className="wm-start-info">Starting at: <strong>{startLabel.text}</strong></span>
         ) : labels.length > 0 ? (
           <span className="wm-start-hint">Click a location orb to set your starting point</span>
         ) : (
-          <span className="wm-start-hint">Click the map to place your starting location</span>
+          <span className="wm-start-hint">Use the + tool to place your first location</span>
         )}
       </div>
     </div>

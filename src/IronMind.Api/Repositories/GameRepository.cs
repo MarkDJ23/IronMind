@@ -23,7 +23,7 @@ public class GameRepository(IConfiguration config)
 
         var messageRows = await db.QueryAsync<MessageRow>(
             @"SELECT Id, Role, Content, MoveTriggered, RollResult, CreatedAt
-              FROM Messages WHERE CampaignId = @id AND IsOoc = FALSE ORDER BY CreatedAt DESC LIMIT 15",
+              FROM Messages WHERE CampaignId = @id AND IsOoc = FALSE ORDER BY CreatedAt ASC",
             new { id = campaignId });
 
         var trackRows = await db.QueryAsync<TrackRow>(
@@ -31,7 +31,7 @@ public class GameRepository(IConfiguration config)
             new { id = campaignId });
 
         var campaignRow = await db.QuerySingleOrDefaultAsync<CampaignRow>(
-            "SELECT WorldTruths, JournalSummary, EstablishedLore, CurrentLocation, IncludeDelve FROM Campaigns WHERE Id = @id",
+            "SELECT WorldTruths, JournalSummary, EstablishedLore, CurrentLocation, IncludeDelve, NarrativePerspective FROM Campaigns WHERE Id = @id",
             new { id = campaignId });
 
         var npcRows = await db.QueryAsync<NpcRow>(
@@ -48,14 +48,14 @@ public class GameRepository(IConfiguration config)
             JournalSummary = campaignRow?.JournalSummary,
             EstablishedLore = campaignRow?.EstablishedLore,
             CurrentLocation = campaignRow?.CurrentLocation,
-            IncludeDelve = campaignRow?.IncludeDelve ?? false
+            IncludeDelve = campaignRow?.IncludeDelve ?? false,
+            NarrativePerspective = campaignRow?.NarrativePerspective ?? "second"
         };
 
         if (character != null)
             session.Character = MapCharacter(character);
 
         session.Messages = messageRows
-            .Reverse()
             .Select(MapMessage)
             .ToList();
 
@@ -173,9 +173,9 @@ public class GameRepository(IConfiguration config)
         using var db = Open();
         var rows = await db.QueryAsync<MessageRow>(
             @"SELECT Id, Role, Content, MoveTriggered, RollResult, CreatedAt
-              FROM Messages WHERE CampaignId = @id AND IsOoc = TRUE ORDER BY CreatedAt DESC LIMIT 15",
+              FROM Messages WHERE CampaignId = @id AND IsOoc = TRUE ORDER BY CreatedAt ASC",
             new { id = campaignId });
-        return rows.Reverse().Select(MapMessage).ToList();
+        return rows.Select(MapMessage).ToList();
     }
 
     public async Task SaveCharacterAsync(Guid campaignId, CharacterState c)
@@ -580,7 +580,7 @@ public class GameRepository(IConfiguration config)
         Guid Id, Guid CampaignId, string Type, string Name, string Rank, int Progress, bool IsComplete, DateTime CreatedAt,
         string? Outcome = null, DateTime? CompletedAt = null, string? Theme = null, string? Domain = null, string? DenizenMatrix = null);
 
-    private record CampaignRow(string? WorldTruths, string? JournalSummary, string? EstablishedLore, string? CurrentLocation, bool IncludeDelve);
+    private record CampaignRow(string? WorldTruths, string? JournalSummary, string? EstablishedLore, string? CurrentLocation, bool IncludeDelve, string? NarrativePerspective);
 
     private record NpcRow(
         Guid Id, string Name, string? Role, string? Disposition,

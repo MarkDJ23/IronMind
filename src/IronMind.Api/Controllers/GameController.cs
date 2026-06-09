@@ -92,7 +92,7 @@ public class GameController(
             var session = await repo.LoadSessionAsync(campaignId);
             var rollResult = diceService.Resolve(
                 req.StatUsed, req.StatValue, req.Bonus,
-                req.ActionDie, req.ChallengeDice, req.IsRarity);
+                req.ActionDie, req.ChallengeDice, req.IsRarity, req.MomentumBurned);
             rollResult.MoveName = moveDetector.GetById(req.MoveId)?.Name ?? req.MoveId;
 
             return await StreamClaudeResponse(campaignId, userId, session, req.PendingContent, rollResult, eval, ct);
@@ -671,7 +671,7 @@ public class GameController(
             await WriteEvent("spendWarning", eval.SpendWarning, ct);
 
         var messages = contextBuilder.Build(session, playerContent, rollResult);
-        var systemPrompt = contextBuilder.GetSystemParts(session.WorldTruths, session.IncludeDelve);
+        var systemPrompt = contextBuilder.GetSystemParts(session.WorldTruths, session.IncludeDelve, session.NarrativePerspective);
 
         var playerMsg = new Message { Role = "user", Content = playerContent, RollResult = rollResult };
         await repo.AddMessageAsync(campaignId, playerMsg);
@@ -875,7 +875,8 @@ public class GameController(
         ActiveDelve = session.ActiveDelve != null ? ToTrackDto(session.ActiveDelve, "delve") : null,
         ActiveVows = session.ActiveVows.Select(v => ToTrackDto(v, "vow")).ToList(),
         CurrentLocation = session.CurrentLocation,
-        IncludeDelve = session.IncludeDelve
+        IncludeDelve = session.IncludeDelve,
+        NarrativePerspective = session.NarrativePerspective
     };
 
     private static CharacterStateDto ToCharacterDto(CharacterState c) => new()

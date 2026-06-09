@@ -13,9 +13,9 @@ public class DiceService
         return (actionDie, challengeDice);
     }
 
-    public RollResult Resolve(string statUsed, int statValue, int bonus, int actionDie, int[] challengeDice, bool isRarity = false)
+    public RollResult Resolve(string statUsed, int statValue, int bonus, int actionDie, int[] challengeDice, bool isRarity = false, int? momentumBurned = null)
     {
-        var actionScore = Math.Min(10, actionDie + statValue + bonus);
+        var actionScore = momentumBurned ?? Math.Min(10, actionDie + statValue + bonus);
         var beats0 = actionScore > challengeDice[0];
         var beats1 = actionScore > challengeDice[1];
         var isMatch = challengeDice[0] == challengeDice[1];

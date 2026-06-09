@@ -161,42 +161,90 @@
   pointer-events: none;
 }
 
-.map-upload-prompt {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 420px;
-  height: 280px;
-  background: var(--surface-raise);
-  border: 2px dashed var(--border-light);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-  color: var(--text-muted);
+.map-blank-parchment {
+  width: 1600px;
+  height: 1000px;
+  pointer-events: none;
+  background:
+    /* grid (toggled via .map-blank-parchment--grid) */
+    /* grain texture */
+    repeating-linear-gradient(
+      120deg,
+      transparent,
+      transparent 2px,
+      rgba(160, 130, 80, 0.06) 2px,
+      rgba(160, 130, 80, 0.06) 4px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 3px,
+      rgba(140, 110, 65, 0.05) 3px,
+      rgba(140, 110, 65, 0.05) 5px
+    ),
+    /* vignette */
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 30%,
+      rgba(60, 45, 25, 0.3) 70%,
+      rgba(35, 25, 12, 0.6) 100%
+    ),
+    /* warm parchment base */
+    linear-gradient(
+      170deg,
+      #5c4a32 0%,
+      #6b563c 25%,
+      #635038 50%,
+      #5a4830 75%,
+      #4e3e28 100%
+    );
+  border: 1px solid rgba(120, 95, 60, 0.3);
 }
 
-.map-upload-prompt:hover {
-  border-color: var(--accent-dim);
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-.map-upload-title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.map-upload-hint {
-  font-size: var(--text-sm);
-  color: var(--text-dim);
+.map-blank-parchment.show-grid {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 99px,
+      rgba(180, 150, 100, 0.25) 99px,
+      rgba(180, 150, 100, 0.25) 100px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 99px,
+      rgba(180, 150, 100, 0.25) 99px,
+      rgba(180, 150, 100, 0.25) 100px
+    ),
+    repeating-linear-gradient(
+      120deg,
+      transparent,
+      transparent 2px,
+      rgba(160, 130, 80, 0.06) 2px,
+      rgba(160, 130, 80, 0.06) 4px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 3px,
+      rgba(140, 110, 65, 0.05) 3px,
+      rgba(140, 110, 65, 0.05) 5px
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 30%,
+      rgba(60, 45, 25, 0.3) 70%,
+      rgba(35, 25, 12, 0.6) 100%
+    ),
+    linear-gradient(
+      170deg,
+      #5c4a32 0%,
+      #6b563c 25%,
+      #635038 50%,
+      #5a4830 75%,
+      #4e3e28 100%
+    );
 }
 
 .map-svg-overlay {

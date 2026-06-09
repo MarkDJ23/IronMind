@@ -9,6 +9,7 @@ export type RollSubmission = {
   result: RollResult & { actionDie: number; challengeDice: [number, number] };
   commentary: string;
   notes: string[];
+  momentumBurned?: number;
 };
 
 interface Props {
@@ -130,7 +131,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
   };
 
   const handleSubmit = () => {
-    onSubmit({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
+    onSubmit({ result: makeResult(currentOutcome), commentary, notes: buildNotes(), momentumBurned: burnedMomentum ?? undefined });
   };
 
   const [burnedMomentum, setBurnedMomentum] = useState<number | null>(null);
@@ -309,7 +310,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                     <button key={key++} className="irc-ptp-link" disabled={disabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (isFdMove) { if (!fdChoice) { setFdChoice('harm'); onSubmitOnly?.({ result: makeResult(currentOutcome), commentary: '', notes: [...buildNotes(), 'Chose: Endure Harm (1)'] }); onFollowUp?.('endure_harm', 'Endure Harm', 'iron', move.statValue); } }
+                        if (isFdMove) { if (!fdChoice) { setFdChoice('harm'); onSubmitOnly?.({ result: makeResult(currentOutcome), commentary: '', notes: [...buildNotes(), 'Chose: Endure Harm (1)'], momentumBurned: burnedMomentum ?? undefined }); onFollowUp?.('endure_harm', 'Endure Harm', 'iron', move.statValue); } }
                         else { applyEffect(id, 'health', 0, 'Chose: Endure Harm'); onFollowUp?.('endure_harm', 'Endure Harm', 'iron', move.statValue); }
                       }}>
                       {chose ? 'Chose Endure Harm' : matched}
@@ -322,7 +323,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                     <button key={key++} className="irc-ptp-link" disabled={disabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (isFdMove) { if (!fdChoice) { setFdChoice('stress'); onSubmitOnly?.({ result: makeResult(currentOutcome), commentary: '', notes: [...buildNotes(), 'Chose: Endure Stress (1)'] }); onFollowUp?.('endure_stress', 'Endure Stress', 'heart', move.statValue); } }
+                        if (isFdMove) { if (!fdChoice) { setFdChoice('stress'); onSubmitOnly?.({ result: makeResult(currentOutcome), commentary: '', notes: [...buildNotes(), 'Chose: Endure Stress (1)'], momentumBurned: burnedMomentum ?? undefined }); onFollowUp?.('endure_stress', 'Endure Stress', 'heart', move.statValue); } }
                         else { applyEffect(id, 'spirit', 0, 'Chose: Endure Stress'); onFollowUp?.('endure_stress', 'Endure Stress', 'heart', move.statValue); }
                       }}>
                       {chose ? 'Chose Endure Stress' : matched}
@@ -382,14 +383,14 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                     {onFollowUp && /\bharmful\b/i.test(ptpResult) && (
                       <button className="irc-ptp-link irc-ptp-followup" onClick={(e) => {
                         e.stopPropagation();
-                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
+                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary, notes: buildNotes(), momentumBurned: burnedMomentum ?? undefined });
                         onFollowUp('endure_harm', 'Endure Harm', 'iron', move.statValue);
                       }}>Endure Harm</button>
                     )}
                     {onFollowUp && /\bstressful\b/i.test(ptpResult) && (
                       <button className="irc-ptp-link irc-ptp-followup" onClick={(e) => {
                         e.stopPropagation();
-                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary, notes: buildNotes() });
+                        onSubmitOnly?.({ result: makeResult(currentOutcome), commentary, notes: buildNotes(), momentumBurned: burnedMomentum ?? undefined });
                         onFollowUp('endure_stress', 'Endure Stress', 'heart', move.statValue);
                       }}>Endure Stress</button>
                     )}

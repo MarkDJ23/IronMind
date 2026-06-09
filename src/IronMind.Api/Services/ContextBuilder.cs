@@ -59,9 +59,14 @@ public class ContextBuilder(IWebHostEnvironment env)
         return messages;
     }
 
-    public string GetSystemPrompt(string? worldTruths = null, bool includeDelve = true)
+    public string GetSystemPrompt(string? worldTruths = null, bool includeDelve = true, string narrativePerspective = "second")
     {
         var prompt = includeDelve ? _systemPromptBase : StripDelveContent(_systemPromptBase);
+
+        if (narrativePerspective == "third")
+        {
+            prompt += "\n\n[NARRATIVE PERSPECTIVE]\nNarrate in third person, referring to the player character by name (e.g. \"Kael draws his sword\"). Do not use \"you\" or second person.";
+        }
 
         if (!string.IsNullOrWhiteSpace(worldTruths))
         {
@@ -91,9 +96,9 @@ public class ContextBuilder(IWebHostEnvironment env)
         return prompt;
     }
 
-    public object[] GetSystemParts(string? worldTruths = null, bool includeDelve = true)
+    public object[] GetSystemParts(string? worldTruths = null, bool includeDelve = true, string narrativePerspective = "second")
     {
-        var text = GetSystemPrompt(worldTruths, includeDelve);
+        var text = GetSystemPrompt(worldTruths, includeDelve, narrativePerspective);
         return [new { type = "text", text, cache_control = new { type = "ephemeral" } }];
     }
 

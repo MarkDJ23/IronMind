@@ -1,0 +1,1 @@
+ALTER TABLE Campaigns ADD COLUMN IF NOT EXISTS NarrativePerspective VARCHAR(20) NOT NULL DEFAULT 'second';

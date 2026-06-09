@@ -42,9 +42,9 @@ public class CampaignRepository(IConfiguration config)
         var now = DateTime.UtcNow;
 
         await db.ExecuteAsync(
-            @"INSERT INTO Campaigns (Id, UserId, Name, WorldTruths, IsActive, IncludeDelve, CreatedAt, UpdatedAt)
-              VALUES (@Id, @UserId, @Name, @WorldTruths, TRUE, @IncludeDelve, @Now, @Now)",
-            new { Id = campaignId, UserId = userId, Name = req.CampaignName, req.WorldTruths, req.IncludeDelve, Now = now },
+            @"INSERT INTO Campaigns (Id, UserId, Name, WorldTruths, IsActive, IncludeDelve, NarrativePerspective, CreatedAt, UpdatedAt)
+              VALUES (@Id, @UserId, @Name, @WorldTruths, TRUE, @IncludeDelve, @NarrativePerspective, @Now, @Now)",
+            new { Id = campaignId, UserId = userId, Name = req.CampaignName, req.WorldTruths, req.IncludeDelve, req.NarrativePerspective, Now = now },
             tx);
 
         var assetsJson = "[]";

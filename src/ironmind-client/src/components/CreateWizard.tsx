@@ -52,6 +52,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
   const [selectedAssets, setSelectedAssets] = useState<string[]>(chronicle?.assets ?? []);
   const [expandedAsset, setExpandedAsset] = useState<string | null>(null);
   const [includeDelve, setIncludeDelve] = useState(chronicle?.includeDelve ?? false);
+  const [narrativePerspective, setNarrativePerspective] = useState(chronicle?.narrativePerspective ?? 'second');
   const [mapLabels, setMapLabels] = useState<MapLabel[]>(chronicle?.mapLabels ?? []);
   const [startingLabelId, setStartingLabelId] = useState<string | null>(chronicle?.mapStartingLabelId ?? null);
   const [submitting, setSubmitting] = useState(false);
@@ -133,6 +134,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
         startingAssets: selectedAssets.length > 0 ? selectedAssets : undefined,
         startingBonds: bonds.filter(b => b.trim()).length > 0 ? bonds.filter(b => b.trim()) : undefined,
         includeDelve,
+        narrativePerspective,
       };
       await onCreate(req, { labels: mapLabels, startingLabelId });
     } catch {
@@ -214,6 +216,26 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
               <div>
                 <div className="wizard__checkbox-title">Include Ironsworn: Delve</div>
                 <div className="wizard__checkbox-desc">Adds site exploration moves, Delve oracles, and dungeon-delving mechanics.</div>
+              </div>
+            </label>
+
+            <label className="wizard__label">
+              Narrative Perspective
+              <div className="wizard__radio-group">
+                <label className="wizard__radio-label">
+                  <input type="radio" name="perspective" value="second" checked={narrativePerspective === 'second'} onChange={() => setNarrativePerspective('second')} />
+                  <div>
+                    <div className="wizard__checkbox-title">Second Person</div>
+                    <div className="wizard__checkbox-desc">"You draw your sword and step forward."</div>
+                  </div>
+                </label>
+                <label className="wizard__radio-label">
+                  <input type="radio" name="perspective" value="third" checked={narrativePerspective === 'third'} onChange={() => setNarrativePerspective('third')} />
+                  <div>
+                    <div className="wizard__checkbox-title">Third Person</div>
+                    <div className="wizard__checkbox-desc">"Kael draws his sword and steps forward."</div>
+                  </div>
+                </label>
               </div>
             </label>
             <div className="wizard__actions">
@@ -485,7 +507,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
         {step === 5 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">Your World</h2>
-            <p className="wizard__hint">Place locations on the map. Click a location orb to set your starting point.</p>
+            <p className="wizard__hint">Place locations on the map and click a location orb to set your starting point. You can also upload your own map image using the upload button in the toolbar.</p>
 
             <WizardMap
               labels={mapLabels}

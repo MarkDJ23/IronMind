@@ -15,6 +15,7 @@ public class RollRequest
     public int ActionDie { get; set; }
     public int[] ChallengeDice { get; set; } = [];
     public bool IsRarity { get; set; }
+    public int? MomentumBurned { get; set; }
 }
 
 public class MoveRequiredResponse
@@ -37,6 +38,7 @@ public class GameStateResponse
     public List<ProgressTrackDto> ActiveVows { get; set; } = [];
     public string? CurrentLocation { get; set; }
     public bool IncludeDelve { get; set; }
+    public string NarrativePerspective { get; set; } = "second";
     public int ExchangeCount { get; set; }
     public bool? PlayerHasInitiative { get; set; }
 }

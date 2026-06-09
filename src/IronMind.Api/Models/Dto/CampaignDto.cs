@@ -15,5 +15,6 @@ public record CreateCampaignRequest(
     string? StartingVowRank,
     List<string>? StartingAssets = null,
     List<string>? StartingBonds = null,
-    bool IncludeDelve = false
+    bool IncludeDelve = false,
+    string NarrativePerspective = "second"
 );

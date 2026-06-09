@@ -771,6 +771,7 @@ export default function App() {
         actionDie: rollResult.actionDie,
         challengeDice: rollResult.challengeDice,
         isRarity: rollResult.isRarity,
+        momentumBurned: submission.momentumBurned,
       }, {
         onText: (chunk) => {
           acc += chunk;

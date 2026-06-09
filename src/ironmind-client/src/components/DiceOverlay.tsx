@@ -6,6 +6,7 @@ export type RollSubmission = {
   result: RollResult & { actionDie: number; challengeDice: [number, number] };
   commentary: string;
   notes: string[];
+  momentumBurned?: number;
 };
 
 interface Props {
@@ -90,7 +91,7 @@ export function DiceOverlay({ move, forwardBonus = 0, momentum, onSubmit, onBurn
   const handleBurn = () => {
     if (!canBurn || !burnedOutcome) return;
     onBurnMomentum?.();
-    onSubmit({ result: makeResult(burnedOutcome), commentary, notes: [] });
+    onSubmit({ result: makeResult(burnedOutcome), commentary, notes: [], momentumBurned: momentum });
   };
 
   return (

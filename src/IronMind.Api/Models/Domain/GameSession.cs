@@ -24,6 +24,7 @@ public class GameSession
 
     // Campaign settings
     public bool IncludeDelve { get; set; }
+    public string NarrativePerspective { get; set; } = "second";
 
     // Context memory
     public List<Npc> Npcs { get; set; } = [];

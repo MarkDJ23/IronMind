@@ -43,6 +43,7 @@ export interface GameStateResponse {
   activeVows: ProgressTrack[];
   currentLocation: string | null;
   includeDelve: boolean;
+  narrativePerspective: string;
   exchangeCount: number;
   playerHasInitiative: boolean | null;
 }
@@ -72,6 +73,7 @@ export interface RollRequest {
   actionDie: number;
   challengeDice: [number, number];
   isRarity?: boolean;
+  momentumBurned?: number;
 }
 
 export interface RollResult {
@@ -158,6 +160,7 @@ export interface ChronicleDetail {
   assets: string[];
   bonds: string[];
   includeDelve: boolean;
+  narrativePerspective: string;
   edge: number;
   heart: number;
   iron: number;
@@ -180,6 +183,7 @@ export interface ChronicleStartData {
   assets: string[];
   bonds: string[];
   includeDelve: boolean;
+  narrativePerspective: string;
   stats: { edge: number; heart: number; iron: number; shadow: number; wits: number };
   mapLabels: MapLabel[];
   mapStartingLabelId: string | null;
@@ -209,4 +213,5 @@ export interface CreateCampaignRequest {
   startingAssets?: string[];
   startingBonds?: string[];
   includeDelve?: boolean;
+  narrativePerspective?: string;
 }
