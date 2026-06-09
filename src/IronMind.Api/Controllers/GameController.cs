@@ -419,7 +419,8 @@ public class GameController(
         var messages = new List<object>();
         messages.Add(new { role = "user", content = stateContext });
         messages.Add(new { role = "assistant", content = "Got it. How can I help?" });
-        foreach (var msg in oocHistory)
+        var recentOoc = oocHistory.Count > 15 ? oocHistory.Skip(oocHistory.Count - 15).ToList() : oocHistory;
+        foreach (var msg in recentOoc)
             messages.Add(new { role = msg.Role, content = msg.Content });
         messages.Add(new { role = "user", content = req.Content });
 

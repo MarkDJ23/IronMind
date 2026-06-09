@@ -45,8 +45,11 @@ public class ContextBuilder(IWebHostEnvironment env)
         messages.Add(new { role = "user",      content = stateBlock });
         messages.Add(new { role = "assistant", content = "Understood. Context received. Awaiting your action." });
 
-        // Recent conversation history
-        foreach (var msg in session.Messages)
+        // Recent conversation history (last 15 messages for token budget; full history is displayed in the UI)
+        var recent = session.Messages.Count > 15
+            ? session.Messages.Skip(session.Messages.Count - 15).ToList()
+            : session.Messages;
+        foreach (var msg in recent)
             messages.Add(new { role = msg.Role, content = msg.Content });
 
         // Current player message, with roll result appended if this is a Call B
