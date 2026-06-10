@@ -1,0 +1,17 @@
+build
+COPY src/ironmind-client/ ./ironmind-client/
+148ms
+
+build
+RUN cd ironmind-client && npm run build
+4s
+> ironmind-client@0.0.0 build
+> tsc -b && vite build
+src/App.tsx(1554,182): error TS2345: Argument of type '{ result: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean; }; commentary: string; notes: string[]; }' is not assignable to parameter of type 'RollSubmission'.
+
+  Types of property 'result' are incompatible.
+    Type '{ actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean; }' is not assignable to type 'RollResult & { actionDie: number; challengeDice: [number, number]; }'.
+      Type '{ actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean; }' is not assignable to type 'RollResult'.
+        Types of property 'outcome' are incompatible.
+          Type 'string' is not assignable to type '"strong_hit" | "weak_hit" | "miss"'.
+Build Failed: build daemon returned an error < failed to solve: process "/bin/sh -c cd ironmind-client && npm run build" did not complete successfully: exit code: 2 >

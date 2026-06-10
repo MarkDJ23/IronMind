@@ -78,7 +78,7 @@ function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel, o
   campaignId: string;
   onComplete: () => void;
   onCancel: () => void;
-  onRollSubmit: (rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean }, notes: string[]) => void;
+  onRollSubmit: (rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: 'strong_hit' | 'weak_hit' | 'miss'; isMatch: boolean }, notes: string[]) => void;
 }) {
   const [c1, setC1] = useState<number | null>(null);
   const [c2, setC2] = useState<number | null>(null);
