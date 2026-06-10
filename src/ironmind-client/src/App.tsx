@@ -964,6 +964,7 @@ export default function App() {
 
   const handlePinnedTrackUpdate = useCallback((trackId: string, progress: number) => {
     setPinnedTracks(prev => prev.map(t => t.id === trackId ? { ...t, progress } : t));
+    setActiveJourney(prev => prev?.id === trackId ? { ...prev, progress } : prev);
   }, []);
 
   const handleCreateJourney = useCallback((track: JournalTrack) => {
@@ -1249,7 +1250,7 @@ export default function App() {
                 setDelveOracleChoice(moveName);
               } else {
                 setNarratePrompt(moveName);
-                setNarrateExtra(moveName);
+                setNarrateExtra(moveName === 'Discover a Site' ? `${character.name} discovers a site.` : moveName);
               }
             }}
             onProgressMove={(move) => {
@@ -1460,6 +1461,7 @@ export default function App() {
             if (!activeJourney?.id || !campaignId) return;
             const res = await tickProgress(campaignId, activeJourney.id);
             setActiveJourney(prev => prev ? { ...prev, progress: res.progress } : prev);
+            setPinnedTracks(prev => prev.map(t => t.id === activeJourney.id ? { ...t, progress: res.progress } : t));
           }}
           onLocationChange={(location) => {
             if (!campaignId) return;

@@ -266,9 +266,27 @@ public class ContextBuilder(IWebHostEnvironment env)
 
         sb.AppendLine();
         sb.AppendLine("[REMINDERS]");
-        sb.AppendLine("- Brief PC flavor dialogue is OK, but NEVER make decisions or take actions for the PC. NEVER end a response on PC dialogue or action.");
-        sb.AppendLine("- NEVER kill, rout, or remove a foe outside of an End the Fight result. Strike/Clash hits wound the foe — they are still fighting.");
-        sb.AppendLine("- NEVER narrate the PC's decisions, plans, or internal monologue. Describe what happens TO them, then stop.");
+        sb.AppendLine("- NEVER end a response on PC dialogue or action. NEVER narrate the PC's decisions or internal monologue.");
+
+        if (session.ActiveCombat.Count > 0)
+        {
+            var initiative = session.PlayerHasInitiative == true ? "PLAYER has initiative — Strike is available."
+                : session.PlayerHasInitiative == false ? "FOE has initiative — do NOT suggest Strike. Use Clash, Face Danger, or Secure an Advantage."
+                : "";
+            sb.AppendLine($"- COMBAT ACTIVE. {initiative}");
+            sb.AppendLine("- NEVER kill or remove a foe outside End the Fight. Strike/Clash hits wound — the foe is still fighting.");
+            sb.AppendLine("- Each move resolves ONE exchange of blows. Do not narrate a sequence of attacks.");
+        }
+        else if (session.ActiveDelve != null && session.IncludeDelve)
+        {
+            sb.AppendLine("- DELVE ACTIVE. Characters do NOT leave the site unless the player rolls Escape the Depths. Do not narrate exits or daylight.");
+            sb.AppendLine("- Do NOT suggest Locate Your Objective. The app handles site progress.");
+        }
+        else
+        {
+            sb.AppendLine("- Vary your endings — do not default to NPCs staring at the player. End on something the player can react to.");
+            sb.AppendLine("- Suggest a move when the fiction clearly calls for one. If the player would ask \"what do I roll?\", you should have suggested it.");
+        }
 
         return sb.ToString().TrimEnd();
     }

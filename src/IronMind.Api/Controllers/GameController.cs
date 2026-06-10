@@ -723,6 +723,7 @@ public class GameController(
         string? progressToast = null;
         if (stateBlock != null)
         {
+            stateBlock.StateChanges.Remove("momentum");
             session.Character.ApplyChanges(stateBlock.StateChanges);
             session.Character.ApplyCondition(stateBlock.AddCondition, stateBlock.RemoveCondition);
             session.ForwardBonus = 0;

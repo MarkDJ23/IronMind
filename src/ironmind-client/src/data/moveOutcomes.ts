@@ -18,7 +18,7 @@ const entries: [string, Outcomes][] = [
   }],
   ['heal', {
     strong_hit: 'Your care is helpful. You may clear the wounded condition. Take or give up to +2 health.',
-    weak_hit: 'As above, but you must also suffer -1 supply or -1 momentum.',
+    weak_hit: 'Your care is helpful. You may clear the wounded condition and take or give up to +2 health, but you must also suffer -1 supply or -1 momentum.',
     miss: 'Your aid is ineffective. Pay the Price.',
   }],
   ['resupply', {
@@ -43,7 +43,7 @@ const entries: [string, Outcomes][] = [
   }],
   ['compel', {
     strong_hit: "They'll do what you want or share what they know. Take +1 momentum. If you use this exchange to Gather Information, make that move now and add +1.",
-    weak_hit: 'As above, but they ask something of you in return.',
+    weak_hit: "They'll do what you want or share what they know. Take +1 momentum. If you use this exchange to Gather Information, make that move now and add +1. But they ask something of you in return.",
     miss: 'They refuse or make a demand which costs you greatly. Pay the Price.',
   }],
   ['sojourn', {
@@ -93,7 +93,7 @@ const entries: [string, Outcomes][] = [
   }],
   ['end the fight', {
     strong_hit: 'This foe is no longer in the fight. They are killed, flee, or surrender as appropriate.',
-    weak_hit: 'As above, but you must also choose a cost: Endure Harm, Endure Stress, a new danger appears, collateral damage, an objective falls out of reach, or you are marked for vengeance.',
+    weak_hit: 'This foe is no longer in the fight. They are killed, flee, or surrender as appropriate. But you must also choose a cost: Endure Harm, Endure Stress, a new danger appears, collateral damage, an objective falls out of reach, or you are marked for vengeance.',
     miss: 'You have lost this fight. Pay the Price.',
   }],
   ['battle', {

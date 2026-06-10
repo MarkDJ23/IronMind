@@ -44,10 +44,10 @@ function parseSegments(line: string): Segment[] {
 
   for (const match of line.matchAll(INLINE_RE)) {
     const moveName = match[1];
+    const capturedStat = match[2]?.toLowerCase();
     const move = MOVE_BY_NAME.get(moveName.toLowerCase());
     if (move && move.stat !== 'none') {
-      const nameEnd = match.index! + moveName.length;
-      markers.push({ start: match.index!, end: nameEnd, segment: { type: 'move', text: moveName, move, stat: move.stat } });
+      markers.push({ start: match.index!, end: match.index! + match[0].length, segment: { type: 'move', text: match[0], move, stat: capturedStat || move.stat } });
     }
   }
 
@@ -126,14 +126,14 @@ export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick
         {lines.map((line, i) => (
           <p key={i}>
             {role === 'assistant' && i >= lastParaStart
-              ? parseSegments(line).map((seg, j) =>
+              ? parseSegments(line.replace(/\*\*/g, '')).map((seg, j) =>
                   seg.type === 'move' && onMoveClick ? (
                     <button
                       key={j}
                       className="bubble-move-link"
-                      onClick={() => onMoveClick(seg.move, seg.move.stat)}
+                      onClick={() => onMoveClick(seg.move, seg.stat)}
                     >
-                      {seg.move.name}
+                      {seg.move.name}{seg.stat !== seg.move.stat ? ` +${seg.stat}` : ''}
                     </button>
                   ) : seg.type === 'vow' && onVowClick ? (
                     <button

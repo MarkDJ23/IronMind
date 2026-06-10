@@ -1,37 +1,35 @@
-Find an Opportunity (89): You locate an interesting or helpful object
-
-Strong Hit
-[6 + 3 = 9] vs [7, 3]
-[Delve the Depths — wits (3)]
-
-You move without hesitation.
+Calder's head comes up. "You — *what?*" The word cracks. He's on his feet too fast, sways, catches the bench edge with his mending hand and winces. "No. No, that's not — I came here so you'd *warn* people, ward the road, light the gate-fires, not — " He stares at Ohm as though the wizard has said something in a language the dead speak. "It killed the keeper without trying. Took him apart like he was a question it already knew the answer to. And you want to walk up there and *talk* to it?"
 
 
-The fragments come out of their wrappings smoothly — you have handled them enough now that the motion is practiced, unhurried. You hold one in each hand and stand before the plinth, reading the depression's shape against the loops you carry. The orientation is clear. The gaps align with the joined loops carved in stone the way a key aligns with a lock, not by force but by recognition.
+He laughs, and there's nothing in the laugh. "Of course you do." He drags his good hand down his face, leaving the frost-chapped skin red. "Of course the recluse who talks to a god all winter wants to go have a chat with the thing in the dark." But under the despair something else moves — the courier's instinct, the part of him that has carried other men's words down a hundred dangerous roads and knows the shape of a thing that *wants* to be answered. "It sent me," he says slowly, the realization arriving on his face the same way it arrived on Ohm's. "It let me go so the message would come. So someone would come *back*." His eyes go wide. "It's expecting you."
 
 
-You set them in.
+Outside, the single midday bell has long since stopped, and the tower has gone very quiet — that listening quiet, the kind the study takes on when Tenebraum draws near. The god's presence settles over the ground floor like a cold hand laid flat between the shoulder blades, neither approving nor forbidding. Watching. Curious, perhaps, what its devotant intends to do with the splinter it was handed.
 
 
-The fit is exact. Not approximate, not requiring adjustment. Exact, the way things built to precise purpose fit when they finally find each other after a very long time apart.
+The north road waits. Hollow Ford is a half-day's hard ride, less if the thaw hasn't broken the ice on the river-crossing — and a half-day to think, on a road that runs into the dark, about what it means to be *expected*.
 
 
-For one moment nothing happens.
+If you mean to bind yourself to this before you set out, the fiction is leaning toward an iron vow — **Swear an Iron Vow +heart**. Or you can simply gather what you need and go.
+
+Weak Hit
+[4 + 2 = 6] vs [3, 9]
+[Swear an Iron Vow — heart (2)]
+
+Took: +1 momentum
+
+Ohm swears to Tenebraum.
+
+Ohm kneels — not from custom, the tower keeps no liturgy, but because some words want the body lowered to carry them. He speaks the vow aloud into the listening quiet, and the god leans close to hear it. *I will go to Hollow Ford. I will learn what stands in the dark there, and why it called me, and I will see it answered.* The candles bow. The hearth-stone's warmth thins, as it always does when Tenebraum draws fully near, and for a moment the shadows in the corners deepen into something almost attentive — the god accepting the oath the way still water accepts a stone, taking it in, closing over it.
 
 
-Then the chamber exhales.
+The vow settles into him with weight. It is real now, iron-bound, a thing he cannot set down without breaking himself on it.
 
 
-The pulses do not accelerate further. They slow. Deepen. The rings of radiating lines brighten in sequence one final time — center outward, center outward, center outward — and then, ring by ring, they go dark. Not the alarmed extinguishing of the eastern ruin under your counter-voice. Something more deliberate. Something completing itself.
+But the god's answer is not the clean assent Ohm hoped for. As the oath seals, Tenebraum's attention does not withdraw — it *lingers*, pressing closer than it has in years, and through that closeness comes a wordless impression that is almost a warning and almost a hunger. The splinter at the base of Ohm's skull, the sliver that rode in with Calder, *resonates* when the god draws near it — the two attentions brushing against each other inside him like flint and steel held a hairsbreadth apart. Whatever waits at Hollow Ford, his god knows something of it. And Tenebraum has not chosen to tell him what. The oath is sworn, but Ohm rides toward it carrying two watchers now, one before him on the road and one behind his own eyes, and he cannot be certain they are not the same kind of thing.
 
 
-The last ring reaches the walls and the light goes out entirely.
+Calder watches the candles straighten as the god's presence ebbs. He's gone pale again, but steadier — a man who has decided to be useful because the alternative is to fall apart. "If you're truly going," he says, "you're not going blind." He flexes his mending hand, testing it. "I rode through that yard. I can tell you what I saw, where the road forks at the old mill, where the ice is thin at the ford. Ask me. Before you go, ask me everything."
 
 
-In the darkness, you feel the mechanism lock into place. A dispersal on a scale you could not have accomplished manually in a lifetime of working. Whatever the eastern ruin gathered in three weeks, whatever ambient resonance the waystation hollow has been drinking for years, releases outward and downward through channels built into the stone itself.
-
-
-The loop is closed.
-
-
-The chamber is silent and dark and finished.
+⚔ Swear: Learn what stands at Hollow Ford and see it answered (dangerous)

@@ -16,6 +16,29 @@ public class ProgressEngine
         "enter_the_fray", "strike", "clash", "secure_an_advantage", "face_danger"
     ];
 
+    private static readonly Dictionary<(string moveId, string outcome), int> MomentumRewards = new()
+    {
+        { ("face_danger", "strong_hit"), 1 },
+        { ("secure_an_advantage", "strong_hit"), 2 },
+        { ("secure_an_advantage", "weak_hit"), 1 },
+        { ("gather_information", "strong_hit"), 2 },
+        { ("gather_information", "weak_hit"), 1 },
+        { ("compel", "strong_hit"), 1 },
+        { ("compel", "weak_hit"), 1 },
+        { ("draw_the_circle", "strong_hit"), 1 },
+        { ("forge_a_bond", "strong_hit"), 1 },
+        { ("swear_an_iron_vow", "strong_hit"), 2 },
+        { ("swear_an_iron_vow", "weak_hit"), 1 },
+        { ("enter_the_fray", "strong_hit"), 2 },
+        { ("strike", "strong_hit"), 1 },
+        { ("battle", "strong_hit"), 2 },
+        { ("check_your_gear", "strong_hit"), 1 },
+        { ("check_your_gear", "weak_hit"), 1 },
+        { ("escape_the_depths", "strong_hit"), 1 },
+        { ("endure_harm", "miss"), -1 },
+        { ("endure_stress", "miss"), -1 },
+    };
+
     public string? Apply(GameSession session, StateChangeBlock block)
     {
         if (block.MoveTriggered == null || block.MoveOutcome == null)
@@ -104,6 +127,15 @@ public class ProgressEngine
         {
             var ticks = ProgressMoves.Contains(moveId) ? 2 : 1;
             session.Character.FailureProgress = Math.Min(40, session.Character.FailureProgress + ticks);
+        }
+
+        // Apply momentum reward based on move + outcome (app-owned, not Claude)
+        if (MomentumRewards.TryGetValue((moveId, block.MoveOutcome), out var momentumDelta) && momentumDelta != 0)
+        {
+            session.Character.Momentum = Math.Clamp(
+                session.Character.Momentum + momentumDelta,
+                -6,
+                session.Character.MomentumMax);
         }
 
         return toast;
