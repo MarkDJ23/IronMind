@@ -9,7 +9,7 @@ interface Props {
   streamingText: string;
   rollCard?: React.ReactNode;
   onEditMessage?: (text: string, messageIndex: number) => void;
-  onRerollMessage?: (messageIndex: number, rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean }) => void;
+  onRerollMessage?: (messageIndex: number, rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: 'strong_hit' | 'weak_hit' | 'miss'; isMatch: boolean }) => void;
   onMoveClick?: (move: PaletteMove, stat: string) => void;
   onVowClick?: (suggestion: TrackSuggestion) => void;
   onJourneyClick?: (suggestion: TrackSuggestion) => void;
@@ -22,7 +22,7 @@ export function ChatFeed({ messages, streamingText, rollCard, onEditMessage, onR
   const [editText, setEditText] = useState('');
   const [editWidth, setEditWidth] = useState<number | null>(null);
   const [confirmPending, setConfirmPending] = useState(false);
-  const [rerollPending, setRerollPending] = useState<{ index: number; rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean } } | null>(null);
+  const [rerollPending, setRerollPending] = useState<{ index: number; rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: 'strong_hit' | 'weak_hit' | 'miss'; isMatch: boolean } } | null>(null);
   const editRef = useRef<HTMLTextAreaElement>(null);
   const bubbleRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 

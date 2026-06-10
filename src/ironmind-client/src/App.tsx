@@ -97,7 +97,7 @@ function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel, o
 
   const isMatch = c1 != null && c2 != null && c1 === c2;
 
-  const makeRollResult = (o: string) => ({
+  const makeRollResult = (o: 'strong_hit' | 'weak_hit' | 'miss') => ({
     actionDie: 0,
     challengeDice: [c1!, c2!] as [number, number],
     statValue: progressScore,
@@ -897,7 +897,7 @@ export default function App() {
     handlePlayerMessage(text);
   }, [campaignId, messages.length, handlePlayerMessage]);
 
-  const handleRerollMessage = useCallback(async (messageIndex: number, rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean }) => {
+  const handleRerollMessage = useCallback(async (messageIndex: number, rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: 'strong_hit' | 'weak_hit' | 'miss'; isMatch: boolean }) => {
     if (!campaignId) return;
     const msg = messages[messageIndex];
     if (!msg) return;
