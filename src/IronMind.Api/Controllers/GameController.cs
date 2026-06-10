@@ -123,6 +123,14 @@ public class GameController(
         return Ok(ToCharacterDto(c));
     }
 
+    [HttpPatch("location")]
+    public async Task<IActionResult> PatchLocation(Guid campaignId, [FromBody] PatchLocationRequest req)
+    {
+        if (!await VerifyOwnership(campaignId)) return Forbid();
+        await repo.SaveCurrentLocationAsync(campaignId, req.Location);
+        return Ok();
+    }
+
     [HttpGet("journal")]
     public async Task<IActionResult> GetJournal(Guid campaignId)
     {

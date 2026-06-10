@@ -7,7 +7,7 @@ import type {
 } from './types/game';
 import {
   fetchState, sendMessage, sendRoll,
-  createCampaign, patchCharacter, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
+  createCampaign, patchCharacter, patchLocation, setProgress, tickProgress, fetchJournal, truncateMessages, createProgressTrack,
   deleteProgressTrack, rollOracle, askOracle, patchJournal, completeProgress, rollDenizenMatrix,
   type StreamCallbacks, type JournalTrack,
 } from './services/api';
@@ -73,11 +73,12 @@ const FAILURE_XP: Record<string, number> = { strong_hit: 3, weak_hit: 2, miss: 1
 
 const RANK_ORDER = ['troublesome', 'dangerous', 'formidable', 'extreme', 'epic'];
 
-function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel }: {
+function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel, onRollSubmit }: {
   activeDelve: ProgressTrack;
   campaignId: string;
   onComplete: () => void;
   onCancel: () => void;
+  onRollSubmit: (rollResult: { actionDie: number; challengeDice: [number, number]; statValue: number; bonus: number; outcome: string; isMatch: boolean }, notes: string[]) => void;
 }) {
   const [c1, setC1] = useState<number | null>(null);
   const [c2, setC2] = useState<number | null>(null);
@@ -96,13 +97,24 @@ function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel }:
 
   const isMatch = c1 != null && c2 != null && c1 === c2;
 
+  const makeRollResult = (o: string) => ({
+    actionDie: 0,
+    challengeDice: [c1!, c2!] as [number, number],
+    statValue: progressScore,
+    bonus: 0,
+    outcome: o,
+    isMatch,
+  });
+
   const handleStrongHit = async () => {
     if (activeDelve.id) await completeProgress(campaignId, activeDelve.id, 'strong_hit');
+    onRollSubmit(makeRollResult('strong_hit'), []);
     onComplete();
   };
 
   const handleWeakHit = async () => {
     if (activeDelve.id) await completeProgress(campaignId, activeDelve.id, 'weak_hit');
+    onRollSubmit(makeRollResult('weak_hit'), []);
     onComplete();
   };
 
@@ -112,6 +124,7 @@ function LocateObjectiveModal({ activeDelve, campaignId, onComplete, onCancel }:
       const newRank = currentIdx < RANK_ORDER.length - 1 ? RANK_ORDER[currentIdx + 1] : activeDelve.rank;
       await setProgress(campaignId, activeDelve.id, 4, newRank);
     }
+    onRollSubmit(makeRollResult('miss'), []);
     onCancel();
   };
 
@@ -403,6 +416,7 @@ export default function App() {
   const [learnFailuresOpen, setLearnFailuresOpen] = useState(false);
   const [locateObjectiveOpen, setLocateObjectiveOpen] = useState(false);
   const [delveOracleChoice, setDelveOracleChoice] = useState<string | null>(null);
+  const delveOracleCallbackRef = useRef<((result: string) => void) | null>(null);
   const [narratePrompt, setNarratePrompt] = useState<string | null>(null);
   const [narrateExtra, setNarrateExtra] = useState('');
   const [journalOpen, setJournalOpen] = useState(false);
@@ -1194,6 +1208,14 @@ export default function App() {
                   });
                 }}
                 onOpenCombat={() => setCombatOpen(true)}
+                onRevealDanger={(onResult) => {
+                  delveOracleCallbackRef.current = onResult;
+                  setDelveOracleChoice('Reveal a Danger');
+                }}
+                onFindOpportunity={(onResult) => {
+                  delveOracleCallbackRef.current = onResult;
+                  setDelveOracleChoice('Find an Opportunity');
+                }}
                 onInitiativeChange={setPlayerHasInitiative}
                 onFollowUp={(moveId, moveName, stat, _statValue) => {
                   const statMap: Record<string, number> = {
@@ -1439,6 +1461,11 @@ export default function App() {
             const res = await tickProgress(campaignId, activeJourney.id);
             setActiveJourney(prev => prev ? { ...prev, progress: res.progress } : prev);
           }}
+          onLocationChange={(location) => {
+            if (!campaignId) return;
+            setCurrentLocation(location);
+            patchLocation(campaignId, location);
+          }}
         />
       )}
 
@@ -1518,6 +1545,12 @@ export default function App() {
             setLocateObjectiveOpen(false);
           }}
           onCancel={() => setLocateObjectiveOpen(false)}
+          onRollSubmit={(rollResult, notes) => {
+            const move = ALL_MOVES_BY_NAME.get('locate your objective');
+            if (!move || !campaignId) return;
+            const submission = { result: { ...rollResult, actionDie: rollResult.actionDie, challengeDice: rollResult.challengeDice }, commentary: '', notes };
+            handleRollSubmit({ ...move, moveId: move.id, moveName: move.name, stat: 'progress', statValue: rollResult.statValue, trigger: move.trigger, pendingContent: move.name }, submission);
+          }}
         />
       )}
 
@@ -1558,9 +1591,9 @@ export default function App() {
       )}
 
       {delveOracleChoice && (
-        <div className="dice-overlay" onClick={() => setDelveOracleChoice(null)}>
+        <div className="dice-overlay" onClick={() => { setDelveOracleChoice(null); delveOracleCallbackRef.current = null; }}>
           <div className="dice-panel" onClick={e => e.stopPropagation()} style={{ maxWidth: 340 }}>
-            <button className="dice-close" onClick={() => setDelveOracleChoice(null)}>✕</button>
+            <button className="dice-close" onClick={() => { setDelveOracleChoice(null); delveOracleCallbackRef.current = null; }}>✕</button>
             <div className="dice-title">
               <span className="dice-move-name">{delveOracleChoice}</span>
             </div>
@@ -1583,14 +1616,24 @@ export default function App() {
                       } catch { /* sub-table may not exist */ }
                     }
                   }
-                  addSystemMessage(msg);
+                  if (delveOracleCallbackRef.current) {
+                    delveOracleCallbackRef.current(msg);
+                    delveOracleCallbackRef.current = null;
+                  } else {
+                    addSystemMessage(msg);
+                  }
                 } catch {
                   addSystemMessage(`${delveOracleChoice}: Failed to roll.`);
                 }
                 setDelveOracleChoice(null);
               }}>Roll on Table</button>
               <button className="dice-btn dice-btn--submit" onClick={() => {
-                handlePlayerMessage(`[${delveOracleChoice}] — narrate what ${character.name} encounters.`);
+                if (delveOracleCallbackRef.current) {
+                  delveOracleCallbackRef.current(`[${delveOracleChoice}] — let Claude narrate`);
+                  delveOracleCallbackRef.current = null;
+                } else {
+                  handlePlayerMessage(`[${delveOracleChoice}] — narrate what ${character.name} encounters.`);
+                }
                 setDelveOracleChoice(null);
               }}>Let Claude Narrate</button>
             </div>

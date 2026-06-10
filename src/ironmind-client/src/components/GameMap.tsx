@@ -82,10 +82,11 @@ interface Props {
   onMomentumAdd?: (delta: number) => void;
   onSupplyAdd?: (delta: number) => void;
   onMarkProgress?: () => void;
+  onLocationChange?: (location: string) => void;
   initialSidebarOpen?: boolean;
 }
 
-export function GameMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney, onJourneySubmit, onReachDestination, witsValue = 2, characterName, momentum = 2, momentumMax = 10, onMomentumAdd, onSupplyAdd, onMarkProgress, initialSidebarOpen }: Props) {
+export function GameMap({ currentLocation, activeJourney, campaignId, journeySuggestion, onClose, onCreateJourney, onClearJourney, onJourneySubmit, onReachDestination, witsValue = 2, characterName, momentum = 2, momentumMax = 10, onMomentumAdd, onSupplyAdd, onMarkProgress, onLocationChange, initialSidebarOpen }: Props) {
   const { mapUrl, loading: mapLoading, upload: uploadMap, remove: removeMap } = useMapImage();
   const [showLabels, setShowLabels] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
@@ -118,6 +119,7 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
   const [journeySidebarOpen, setJourneySidebarOpen] = useState(!!initialSidebarOpen && !!activeJourney && !!journeyRoute);
 
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const [confirmRemoveMap, setConfirmRemoveMap] = useState(false);
   const [pendingRoute, setPendingRoute] = useState<{ fromId: string; toId: string } | null>(null);
   const [journeyRank, setJourneyRank] = useState<string>('dangerous');
   const [journeyName, setJourneyName] = useState('');
@@ -529,7 +531,7 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
             </div>
             {mapUrl && (
               <div className="map-tool-wrap">
-                <button className="map-tool-btn" onClick={removeMap}>
+                <button className="map-tool-btn" onClick={() => setConfirmRemoveMap(true)}>
                   <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                     <line x1="4" y1="4" x2="12" y2="12" />
                     <line x1="12" y1="4" x2="4" y2="12" />
@@ -667,11 +669,19 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
           </div>
         )}
 
-        {selectedLabel && !journeyRoute && (
-          <div className="map-journey-hint">
-            Click another location to set a journey route
-          </div>
-        )}
+        {selectedLabel && !journeyRoute && (() => {
+          const selLabel = labels.find(l => l.id === selectedLabel);
+          return (
+            <div className="map-journey-hint">
+              Click another location to set a journey route
+              {selLabel && onLocationChange && (
+                <button className="map-set-location-btn" onClick={() => { onLocationChange(selLabel.text); setPlayerLabelId(selLabel.id); savePlayerLabel(campaignId, selLabel.id); setSelectedLabel(null); }}>
+                  Set as Current Location
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
         {fromLabel && toLabel && (
           <div className="map-journey-bar">
@@ -731,6 +741,30 @@ export function GameMap({ currentLocation, activeJourney, campaignId, journeySug
             </div>
           );
         })()}
+
+        {confirmRemoveMap && (
+          <div className="journey-modal-backdrop" onClick={() => setConfirmRemoveMap(false)}>
+            <div className="journey-modal" onClick={e => e.stopPropagation()} style={{ width: 340 }}>
+              <div className="journey-modal-header">
+                <div className="journey-modal-title">Remove Map</div>
+                <div className="journey-modal-route">
+                  Revert to the blank parchment map? Labels will be kept.
+                </div>
+              </div>
+              <div className="journey-modal-divider" />
+              <div className="journey-modal-actions">
+                <button className="journey-modal-cancel" onClick={() => setConfirmRemoveMap(false)}>Cancel</button>
+                <button
+                  className="journey-modal-confirm"
+                  onClick={() => { removeMap(); setConfirmRemoveMap(false); }}
+                  style={{ background: 'var(--red)', borderColor: 'var(--red)' }}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {confirmAbandon && (
           <div className="journey-modal-backdrop" onClick={() => setConfirmAbandon(false)}>

@@ -28,6 +28,8 @@ interface Props {
   onFollowUp?: (moveId: string, moveName: string, stat: string, statValue: number) => void;
   onOpenCombat?: () => void;
   onInitiativeChange?: (value: boolean) => void;
+  onRevealDanger?: (onResult: (result: string) => void) => void;
+  onFindOpportunity?: (onResult: (result: string) => void) => void;
   onDismiss: () => void;
 }
 
@@ -42,7 +44,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   miss: 'Miss',
 };
 
-export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onHealthAdd, onSpiritAdd, onFollowUp, onOpenCombat, onInitiativeChange, onDismiss }: Props) {
+export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, activeCombatNames = [], onSubmit, onSubmitOnly, onBurnMomentum, onMomentumAdd, onSupplyAdd, onHealthAdd, onSpiritAdd, onFollowUp, onOpenCombat, onInitiativeChange, onRevealDanger, onFindOpportunity, onDismiss }: Props) {
   const [actionDie, setActionDie] = useState(init.actionDie);
   const [challenge1, setChallenge1] = useState(init.challenge1);
   const [challenge2, setChallenge2] = useState(init.challenge2);
@@ -52,6 +54,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
   const [ptpResult, setPtpResult] = useState<string | null>(null);
   const [ptpRolling, setPtpRolling] = useState(false);
   const [ptpExtra, setPtpExtra] = useState<string | null>(null);
+  const [delveOracleResult, setDelveOracleResult] = useState<string | null>(null);
   const [etfChoice, setEtfChoice] = useState<string | null>(null);
   const [clashChoice, setClashChoice] = useState<string | null>(null);
   const [fdChoice, setFdChoice] = useState<string | null>(null);
@@ -230,7 +233,7 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
             const isFdMove = move.moveId === 'face_danger' && currentOutcome === 'weak_hit';
 
             const renderDesc = () => {
-              const pattern = /(Pay the Price)|(Take \+(\d+) (momentum|health|spirit|supply))|([Ss]uffer -(\d+) (supply|momentum|health|spirit))|(Endure Harm \((\d+)\))|(Endure Stress \((\d+)\))|(-(\d+) (momentum|supply|health|spirit))|(lose initiative|Your foe has initiative|You have initiative|You retain initiative)/gi;
+              const pattern = /(Pay the Price)|(Take \+(\d+) (momentum|health|spirit|supply))|([Ss]uffer -(\d+) (supply|momentum|health|spirit))|(Endure Harm \((\d+)\))|(Endure Stress \((\d+)\))|(-(\d+) (momentum|supply|health|spirit))|(lose initiative|Your foe has initiative|You have initiative|You retain initiative)|(Reveal a Danger)|(Find an Opportunity)/gi;
               const segments: React.ReactNode[] = [];
               let lastIndex = 0;
               let key = 0;
@@ -367,6 +370,30 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                       {done ? (givesInit ? 'Initiative: You' : 'Initiative: Foe') : matched}
                     </button>
                   );
+                } else if (m[16]) {
+                  const done = applied.has(id);
+                  segments.push(
+                    <button key={key++} className="irc-ptp-link" disabled={done} onClick={(e) => {
+                      e.stopPropagation();
+                      onRevealDanger?.((result) => {
+                        setDelveOracleResult(result);
+                        setApplied(prev => new Set(prev).add(id));
+                        setNotes(prev => [...prev, result]);
+                      });
+                    }}>{done ? 'Danger Revealed' : 'Reveal a Danger'}</button>
+                  );
+                } else if (m[17]) {
+                  const done = applied.has(id);
+                  segments.push(
+                    <button key={key++} className="irc-ptp-link" disabled={done} onClick={(e) => {
+                      e.stopPropagation();
+                      onFindOpportunity?.((result) => {
+                        setDelveOracleResult(result);
+                        setApplied(prev => new Set(prev).add(id));
+                        setNotes(prev => [...prev, result]);
+                      });
+                    }}>{done ? 'Opportunity Found' : 'Find an Opportunity'}</button>
+                  );
                 }
                 lastIndex = m.index + matched.length;
               }
@@ -412,6 +439,9 @@ export function InlineRollCard({ move, init, momentum, activeCombatCount = 0, ac
                     )}
                     {ptpExtra && <div className="irc-ptp-extra">{ptpExtra}</div>}
                   </div>
+                )}
+                {delveOracleResult && (
+                  <div className="irc-ptp-result">{delveOracleResult}</div>
                 )}
               </>
             );

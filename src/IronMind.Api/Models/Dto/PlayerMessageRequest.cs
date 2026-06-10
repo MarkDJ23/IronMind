@@ -5,6 +5,11 @@ public class PlayerMessageRequest
     public string Content { get; set; } = string.Empty;
 }
 
+public class PatchLocationRequest
+{
+    public string Location { get; set; } = string.Empty;
+}
+
 public class RollRequest
 {
     public string PendingContent { get; set; } = string.Empty;

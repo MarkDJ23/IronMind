@@ -68,7 +68,7 @@ public class ContextBuilder(IWebHostEnvironment env)
 
         if (narrativePerspective == "third")
         {
-            prompt += "\n\n[NARRATIVE PERSPECTIVE]\nNarrate in third person, referring to the player character by name (e.g. \"Kael draws his sword\"). Do not use \"you\" or second person.";
+            prompt += "\n\n[NARRATIVE PERSPECTIVE]\nNarrate in third person, referring to the player character by name (e.g. \"Kael draws his sword\"). Do not use \"you\" or second person. Do not use asterisks or markdown formatting around dialogue — write dialogue as plain quoted text.";
         }
 
         if (!string.IsNullOrWhiteSpace(worldTruths))
@@ -129,7 +129,7 @@ public class ContextBuilder(IWebHostEnvironment env)
         if (delveIdx >= 0 && npcsIdx > delveIdx)
             result = result[..delveIdx] + result[npcsIdx..];
 
-        result += "\n\nThis campaign does NOT use Ironsworn: Delve. Never trigger or suggest these moves: Discover a Site, Delve the Depths, Find an Opportunity, Reveal a Danger, Check Your Gear, Locate Your Objective, Escape the Depths, Advance a Threat, Take a Hiatus, Mark Your Failure, Learn from Your Failures, Wield a Rarity.\n";
+        result += "\n\nThis campaign does NOT use Ironsworn: Delve. Do not trigger or suggest any Delve moves.\n";
 
         return result;
     }
@@ -263,6 +263,12 @@ public class ContextBuilder(IWebHostEnvironment env)
             sb.AppendLine("[RECENT RECAP]");
             sb.AppendLine(session.JournalSummary);
         }
+
+        sb.AppendLine();
+        sb.AppendLine("[REMINDERS]");
+        sb.AppendLine("- Brief PC flavor dialogue is OK, but NEVER make decisions or take actions for the PC. NEVER end a response on PC dialogue or action.");
+        sb.AppendLine("- NEVER kill, rout, or remove a foe outside of an End the Fight result. Strike/Clash hits wound the foe — they are still fighting.");
+        sb.AppendLine("- NEVER narrate the PC's decisions, plans, or internal monologue. Describe what happens TO them, then stop.");
 
         return sb.ToString().TrimEnd();
     }

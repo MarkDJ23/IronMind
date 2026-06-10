@@ -140,6 +140,14 @@ export async function patchCharacter(
   return res.json();
 }
 
+export async function patchLocation(campaignId: string, location: string): Promise<void> {
+  await authFetch(`${gameBase(campaignId)}/location`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ location }),
+  });
+}
+
 export async function resetSession(campaignId: string): Promise<void> {
   await authFetch(`${gameBase(campaignId)}/reset`, { method: 'POST' });
 }
