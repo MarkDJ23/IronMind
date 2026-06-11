@@ -103,7 +103,7 @@ interface Props {
 export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick, onSiteClick }: Props) {
   const { role, content, rollResult } = message;
 
-  const lines = useMemo(() => content.split('\n'), [content]);
+  const lines = useMemo(() => content.replace(/\*+/g, '').split('\n'), [content]);
 
   const lastParaStart = useMemo(() => {
     for (let i = lines.length - 1; i >= 0; i--) {
@@ -126,7 +126,7 @@ export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick
         {lines.map((line, i) => (
           <p key={i}>
             {role === 'assistant' && i >= lastParaStart
-              ? parseSegments(line.replace(/\*\*/g, '')).map((seg, j) =>
+              ? parseSegments(line).map((seg, j) =>
                   seg.type === 'move' && onMoveClick ? (
                     <button
                       key={j}
