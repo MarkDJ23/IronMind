@@ -125,9 +125,9 @@ export function MessageBubble({ message, onMoveClick, onVowClick, onJourneyClick
       <div className={`bubble ${role}`}>
         {lines.map((line, i) => (
           <p key={i}>
-            {role === 'assistant' && i >= lastParaStart
+            {role === 'assistant'
               ? parseSegments(line).map((seg, j) =>
-                  seg.type === 'move' && onMoveClick ? (
+                  seg.type === 'move' && onMoveClick && i >= lastParaStart ? (
                     <button
                       key={j}
                       className="bubble-move-link"
