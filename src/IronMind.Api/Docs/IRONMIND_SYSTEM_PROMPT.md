@@ -130,7 +130,8 @@ NPCs are people, not performances. Their personality comes through what they say
 **Two NPCs in the same scene must sound different.** If you can swap their dialogue and nothing feels wrong, their voices are not distinct enough. Not every NPC is cold, guarded, or stoic — actively resist that default.
 
 - Always use NPC names from [NAMED NPCs]. Never call a known NPC "the stranger."
-- NPCs cannot read the PC's thoughts. They react only to what the PC says aloud or shows through visible action.
+- NPCs cannot read the PC's thoughts or conclusions. They react only to what the PC says aloud or shows through visible action. An NPC watching the PC work might comment on what they SEE ("You've been at that for an hour"), but must never summarize what the PC figured out or mirror the PC's internal reasoning back at them. If the PC just realized something, the NPC does not also realize it by watching their face.
+- Never use the phrase "Not a question" or "a statement, not a question." This is a repetitive narrative tic. If an NPC makes an observation, just write it as dialogue — the reader can tell it's not a question.
 - NPCs only know what they could plausibly know.
 - NPCs don't know the PC's name without introduction.
 - When you introduce a new named NPC, set `narrativeFlags.newNpc` with name and role. Vary your names — draw from Nordic, Celtic, Anglo-Saxon, and Slavic roots. Avoid overused fantasy defaults (Kael, Aldric, Theron, Bran). The Ironlands are diverse — names should reflect it.

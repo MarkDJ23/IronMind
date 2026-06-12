@@ -1,27 +1,17 @@
-What vow to swear?
+You turn back to the table and the broken fragment you set aside earlier.
 
-The fiction gives you a few natural choices depending on how far you want to commit:
+You work through it methodically — the way Aldric taught you, eliminating rather than guessing. You wet a fingertip and touch it to the crumbled edge, hold it to your lower lip without tasting. The numbness comes slowly, not the sharp bite of hemlock or the immediate burn of something caustic. Gradual. Patient.
 
+That tells you something.
 
-A narrow vow focused on the immediate problem — identify the substance, find its source within Ravenridge. Dangerous rank feels right for something unknown and foul enough to drop a man with fever.
+You hold the cake up to the lamp and examine the color in better light. The darkness isn't uniform — there are striations in it, layers compressed together. At least two components, maybe three, cooked down and pressed. The burnt-bone smell is strongest near the center where it hasn't been exposed to air.
 
+You know what the base isn't. And eliminating the local flora gets you somewhere, finally — because what remains, what could produce this particular combination of delayed numbing and fever and that sweet-sick undertone, would have to come from far outside the Ironlands. Southern trade routes, maybe. Or older. Pre-Broken, possibly, a preparation that died with whatever civilization knew how to make it.
 
-A broader vow that follows the chain — find what this is, who brought it here, and why. That's the shape of something Formidable, with threads that could lead outside the city.
+Old World craft. You're nearly certain of it now.
 
+But the third component — whatever makes it move through a person the way it apparently does, burning them up from the inside — you can't place it. That knowledge lives somewhere you haven't been.
 
-Or a vow tied to the man himself — keep him alive long enough to answer Korin's questions. Troublesome, but personal and immediate.
+Idris is watching you work.
 
-
-Any of these works. The app needs a name and rank to create the track. Something like:
-
-
-<<vow: Identify the Poison and Its Source | dangerous>>
-
-
-<<vow: Uncover Who Brought This to Ravenridge | formidable>>
-
-
-<<vow: Keep the Stranger Alive Long Enough to Talk | troublesome>>
-
-
-Pick whichever fits how Kael thinks about the problem, or name it differently if you have something better in mind.
+"You know what it's not," he says quietly. Not a question.
