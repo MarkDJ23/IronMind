@@ -21,6 +21,29 @@ type StatName = typeof STAT_NAMES[number];
 
 type Stats = Record<StatName, number>;
 
+const STAT_DESCRIPTIONS: Record<StatName, { tagline: string; detail: string }> = {
+  edge: {
+    tagline: 'Quickness, agility, and prowess in ranged combat.',
+    detail: 'Edge governs your reflexes and precision under pressure. It determines how well you strike from a distance, dodge incoming blows, and act before your enemies can react. A high Edge means you are swift, sure-handed, and deadly with a bow or thrown weapon.',
+  },
+  heart: {
+    tagline: 'Courage, willpower, empathy, and loyalty.',
+    detail: 'Heart reflects your inner fire — the strength of your convictions, your ability to inspire others, and the depth of your compassion. It drives you to keep going when all seems lost, to forge bonds that endure, and to lead through force of character rather than force of arms.',
+  },
+  iron: {
+    tagline: 'Physical strength, endurance, and prowess in close combat.',
+    detail: 'Iron is raw power and unyielding resolve. It measures your ability to hold the line in brutal melee, shrug off wounds that would fell lesser warriors, and overpower your foes through sheer force. When swords clash and shields splinter, Iron decides who is left standing.',
+  },
+  shadow: {
+    tagline: 'Sneakiness, deceptiveness, and cunning.',
+    detail: 'Shadow is the art of misdirection and subtlety. It governs your talent for moving unseen, bending the truth to your advantage, and outwitting those who rely on brute strength alone. A high Shadow means you strike from where they least expect — or avoid the fight entirely.',
+  },
+  wits: {
+    tagline: 'Expertise, knowledge, and observation.',
+    detail: 'Wits represents your sharp mind and keen senses. It determines how quickly you read a situation, spot hidden dangers, recall crucial lore, and devise plans that turn the odds in your favour. Where others see chaos, a person of Wits sees patterns and opportunity.',
+  },
+};
+
 const DEFAULT_STATS: Stats = { edge: 1, heart: 1, iron: 1, shadow: 1, wits: 1 };
 
 function totalStats(s: Stats) {
@@ -55,6 +78,7 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
   const [narrativePerspective, setNarrativePerspective] = useState(chronicle?.narrativePerspective ?? 'second');
   const [mapLabels, setMapLabels] = useState<MapLabel[]>(chronicle?.mapLabels ?? []);
   const [startingLabelId, setStartingLabelId] = useState<string | null>(chronicle?.mapStartingLabelId ?? null);
+  const [hoveredStat, setHoveredStat] = useState<StatName | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -320,23 +344,40 @@ export function CreateWizard({ onCreate, onCancel, chronicle }: Props) {
         {step === 2 && (
           <div className="wizard__step">
             <h2 className="wizard__step-title">Set Your Stats</h2>
-            <p className="wizard__hint">Distribute 9 points across 5 stats (min 1 each, max 3).</p>
+            <p className="wizard__hint">Distribute 9 points across 5 stats (min 1 each, max 3). Hover a stat to learn what it governs.</p>
 
             <button className="wizard__btn wizard__btn--secondary" onClick={randomizeStats}>
               Randomize
             </button>
 
-            <div className="wizard__stats">
-              {STAT_NAMES.map(k => (
-                <label key={k} className="wizard__stat-row">
-                  <span className="wizard__stat-name">{k.charAt(0).toUpperCase() + k.slice(1)}</span>
-                  <div className="wizard__stat-controls">
-                    <button className="wizard__stat-btn" onClick={() => setStat(k, stats[k] - 1)}>−</button>
-                    <span className="wizard__stat-value">{stats[k]}</span>
-                    <button className="wizard__stat-btn" onClick={() => setStat(k, stats[k] + 1)}>+</button>
-                  </div>
-                </label>
-              ))}
+            <div className="wizard__stats-layout">
+              <div className={`wizard__stat-sidebar${hoveredStat ? ' wizard__stat-sidebar--visible' : ''}`}>
+                {hoveredStat && (
+                  <>
+                    <div className="wizard__stat-sidebar-name">{hoveredStat.charAt(0).toUpperCase() + hoveredStat.slice(1)}</div>
+                    <div className="wizard__stat-sidebar-tagline">{STAT_DESCRIPTIONS[hoveredStat].tagline}</div>
+                    <div className="wizard__stat-sidebar-detail">{STAT_DESCRIPTIONS[hoveredStat].detail}</div>
+                  </>
+                )}
+              </div>
+
+              <div className="wizard__stats">
+                {STAT_NAMES.map(k => (
+                  <label
+                    key={k}
+                    className={`wizard__stat-row${hoveredStat === k ? ' wizard__stat-row--glow' : ''}`}
+                    onMouseEnter={() => setHoveredStat(k)}
+                    onMouseLeave={() => setHoveredStat(null)}
+                  >
+                    <span className="wizard__stat-name">{k.charAt(0).toUpperCase() + k.slice(1)}</span>
+                    <div className="wizard__stat-controls">
+                      <button className="wizard__stat-btn" onClick={() => setStat(k, stats[k] - 1)}>−</button>
+                      <span className="wizard__stat-value">{stats[k]}</span>
+                      <button className="wizard__stat-btn" onClick={() => setStat(k, stats[k] + 1)}>+</button>
+                    </div>
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className={`wizard__total${total === 9 ? ' wizard__total--ok' : total > 9 ? ' wizard__total--over' : ''}`}>
