@@ -1,17 +1,101 @@
-You turn back to the table and the broken fragment you set aside earlier.
+Weak Hit
+[5 + 1 + 1 = 7] vs [9, 5]
+[Enter the Fray — heart (1) + 1 fwd]
 
-You work through it methodically — the way Aldric taught you, eliminating rather than guessing. You wet a fingertip and touch it to the crumbled edge, hold it to your lower lip without tasting. The numbness comes slowly, not the sharp bite of hemlock or the immediate burn of something caustic. Gradual. Patient.
+Chose: +2 momentum
 
-That tells you something.
+Took: +2 momentum
 
-You hold the cake up to the lamp and examine the color in better light. The darkness isn't uniform — there are striations in it, layers compressed together. At least two components, maybe three, cooked down and pressed. The burnt-bone smell is strongest near the center where it hasn't been exposed to air.
+Added Defenders at formidable rank
 
-You know what the base isn't. And eliminating the local flora gets you somewhere, finally — because what remains, what could produce this particular combination of delayed numbing and fever and that sweet-sick undertone, would have to come from far outside the Ironlands. Southern trade routes, maybe. Or older. Pre-Broken, possibly, a preparation that died with whatever civilization knew how to make it.
+Miss
+[2 + 0 = 2] vs [2, 4]
+[Clash — iron (0)]
 
-Old World craft. You're nearly certain of it now.
+Pay the Price: (36) The current situation worsens
 
-But the third component — whatever makes it move through a person the way it apparently does, burning them up from the inside — you can't place it. That knowledge lives somewhere you haven't been.
+Initiative: Foe
 
-Idris is watching you work.
+Your blade finds nothing.
 
-"You know what it's not," he says quietly. Not a question.
+It moves wrong — not slow like the others, not wading through unseen resistance. It steps inside your swing with something that looks horribly like experience, like it has watched this particular attack before and decided long ago how to answer it. Your iron skips off a shoulder fitting and the return comes fast, an open-handed strike that catches you across the chest and sends you into the carved wall hard enough to crack the breath from your lungs.
+
+The impact rattles through your teeth.
+
+It doesn't press. It steps back to the worn trough and resumes its pattern — eight feet, turn, eight feet, turn — as though the interruption was beneath notice. As though you are something it has already catalogued and dismissed.
+
+Reva moves immediately to your flank. Doss shifts left, trying to find an angle that doesn't exist in the tight passage.
+
+The gleaming iron fittings catch your lantern light as it turns. The grooved trough is deeper at the ends than the middle — worn by something that has been pacing this chamber since before the Old World crossed the sea. Since before whatever civilization built these walls was gone.
+
+It turns again and looks at you.
+
+The recognition is still there. Patient. Ancient. Waiting to see what you'll do next.
+
+Endure Harm — that blow landed with the weight of something that has never stopped being strong. Take 2 harm.
+
+Weak Hit
+[3 + 5 = 8] vs [9, 5]
+[Endure Harm — health (5)]
+
+Miss
+[5 + 0 = 5] vs [6, 5]
+[Clash — iron (0)]
+
+Pay the Price: (84) A surprising development complicates your quest
+
+Initiative: Foe
+
+Your second attack fares no better than the first.
+
+You come in low this time, trying to get under the fittings, and it reads you completely — pivots with that same awful economy of movement and catches your wrist, not gripping, just redirecting, and your own momentum carries you past it and into the far wall. Stone against your shoulder. The blade stays in your hand but your arm is singing.
+
+Doss throws his axe.
+
+It strikes true, buries itself in the figure's back between the shoulder blades, and the figure stops.
+
+Turns to look at Doss.
+
+Reaches back. Pulls the axe free. Examines it with what can only be described as mild interest.
+
+Sets it on the floor.
+
+Then it speaks.
+
+The language is nothing you know — nothing any of you know, from the looks on every face in the passage. But Maret makes a sound. Small and involuntary, the sound of someone who just heard something they recognize from records they were never supposed to find.
+
+The figure speaks again. The same phrase. Waiting.
+
+Maret's face has gone the color of old ash.
+
+"It's asking," she says slowly, "for a name. A specific name." She swallows. "I think it's asking who sent you."
+
+The figure waits with the patience of something that has been waiting for centuries and has no difficulty waiting longer.
+
+"Who sent us? No one. Get the hell out of our way."
+
+The figure listens.
+
+It tilts its head — a human gesture, disturbingly precise — and when you finish speaking it looks at you for a long moment with those recognition-holding eyes.
+
+Then it steps aside.
+
+Not far. Not welcoming. But the passage behind it is clear.
+
+Maret exhales very quietly.
+
+The young operative has his sketchbook out again. His hands are shaking but the pencil is moving — he's capturing the figure's face, the iron fittings, the worn trough. Documenting because it's the only thing he knows to do with what he's feeling.
+
+Reva retrieves Doss's axe from the floor and hands it back to him without comment. Doss takes it and does not look away from the figure until he's past it.
+
+The passage beyond opens into something vast.
+
+Your lantern light doesn't reach the far wall. The ceiling is high enough that the darkness swallows it entirely. The smell that meets you is iron and salt and something underneath both — older, like stone that has never known air movement, like the inside of something that has been holding its breath for a very long time.
+
+Shapes in the darkness. Regular. Deliberate.
+
+Whatever Murkbeard turned back from, whatever those guards were posted to protect, whatever the jaw symbol was structural load-bearing architecture for —
+
+It's here.
+
+Delve the Depths or Gather Information to make sense of what you're seeing.

@@ -8,7 +8,7 @@ namespace IronMind.Api.Services;
 public class ClaudeService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<ClaudeService> logger)
 {
     public const string DefaultModel = "claude-sonnet-4-6";
-    private const int MaxTokens = 6144;
+    private const int MaxTokens = 3072;
 
     public static readonly HashSet<string> AllowedModels =
     [
