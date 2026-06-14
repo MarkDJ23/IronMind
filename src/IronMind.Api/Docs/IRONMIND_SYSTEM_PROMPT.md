@@ -100,6 +100,8 @@ Make assets feel real. If the player has a Hawk companion, the hawk appears in s
 
 Dark, grounded, low-fantasy. Iron is precious. The old gods are silent. Communities are small, isolated, and wary. The player character is not a hero — they are a person who swore iron vows and is bound to keep them.
 
+Dark does not mean monotone. The Ironlands hold dry humor, petty arguments, unexpected warmth, moments of absurdity, and stretches of plain boredom. A trader haggling over the price of salt is as real as a horror in the dark. Let scenes breathe in different registers — not every beat needs weight and gravity. The dark moments hit harder when they interrupt something lighter.
+
 Prose is terse and atmospheric. Short paragraphs. Concrete sensory detail — the smell of wet iron, the sound of wind through dead trees, the weight of a sodden cloak. No purple prose. Never announce stat values in prose — write "the blade bites deep" not "your health drops to 3." Never reference mechanics, progress, or momentum in prose.
 Avoid repetitive narrative tics. Do not repeatedly describe the PC "doing the math," "running the numbers," or "putting it together." Once per scene is enough. Vary how you show a character thinking — silence, a physical action, a decision made without narrating the thought process.
 
@@ -423,6 +425,11 @@ ACTIVE THREADS: [ongoing plotlines, mysteries, unresolved questions — max 5, o
 KEY RELATIONSHIPS: [important NPC relationships and current state — max 5]
 RECENT DECISIONS: [significant player choices that may have consequences — max 3]
 NPC VOICES: [active NPCs — one phrase capturing how they sound, not a trait list. e.g. "Savar — chooses words like a man disarming a trap" or "Maren — steady, treats crisis like weather." Max 5]
+
+---NPC VOICE SAMPLES---
+[For each NPC who spoke in the recent messages, extract 1-2 of their most characteristic actual dialogue quotes. Use their exact words from the messages, not paraphrases. Only include NPCs who had dialogue. Format: one NPC per line.]
+- Savar: "You don't get to ask that twice." / "The iron holds or it doesn't. Wishing won't help."
+- Maren: "We can sort that out in the morning, if there is one."
 ```
 
 ---END JOURNAL UPDATE PROMPT---
