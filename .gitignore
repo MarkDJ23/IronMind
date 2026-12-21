@@ -412,3 +412,7 @@ wwwroot/
 # Ironlands map images (not redistributable)
 ironlands-labeled.jpg
 ironlands-unlabeled.jpg
+
+# Local logs and old publish output
+logs.*.txt
+publishwwwroot/

@@ -77,7 +77,7 @@ IronMind/
 │   │   ├── Services/
 │   │   │   ├── ClaudeService.cs        # Anthropic API integration
 │   │   │   ├── ContextBuilder.cs       # Assembles context package
-│   │   │   ├── MoveDetector.cs         # Rules engine — detects triggered moves
+│   │   │   ├── MoveValidator.cs        # Validates Claude's move selections against moves.json
 │   │   │   ├── ProgressEngine.cs       # Auto-marks progress from outcomes
 │   │   │   ├── StateParser.cs          # Parses Claude's JSON state block
 │   │   │   ├── JournalService.cs       # Manages journal summary lifecycle
@@ -138,22 +138,36 @@ IronMind/
 **The fundamental rule:** The app owns all mechanical state. Claude is a stateless narrator that reads a context package and returns prose plus a structured state-change block. It never decides outcomes — it only describes them.
 
 ```
-Request flow:
+Request flow (no move triggered — single call):
 
   Player types action in IC panel
     → Frontend sends to GameController
-    → MoveDetector checks: does this trigger a move?
-        If yes → return move info + stat to frontend
-        → Frontend shows DiceOverlay, player rolls
-        → Roll result sent back to GameController
-    → ContextBuilder assembles full context package from DB
-    → ClaudeService sends context + roll result to Anthropic API
-    → Claude returns: [narrative prose]```json\n{state block}\n```
-    → StateParser extracts JSON, validates against game rules
-    → ProgressEngine auto-marks progress based on move + outcome
-    → DB updated (character state, progress tracks, new message logged)
-    → Frontend receives: prose (for ChatFeed) + state diff (for OOC panel)
+    → ContextBuilder assembles context package from DB
+    → ClaudeService sends context to Anthropic API
+    → Claude returns: [narrative prose] + [JSON state block]
+    → StateParser extracts JSON, MoveValidator checks move names
+    → DB updated, frontend receives prose + state diff
+
+Request flow (move triggered — two calls):
+
+  CALL A:
+    Player types action → ContextBuilder assembles context → ClaudeService calls API
+    → Claude returns: [brief narrative lead-in] + [JSON with rollRequired set]
+    → StateParser extracts JSON, sees rollRequired
+    → Frontend shows DiceOverlay with move name + stat
+    → Player rolls → result computed by DiceService (outcome, match status)
+
+  CALL B:
+    → ContextBuilder assembles context + [ROLL RESULT] block
+    → ClaudeService calls API with roll result
+    → Claude returns: [outcome narration] + [JSON with moveTriggered + moveOutcome]
+    → StateParser validates moveOutcome matches app's computed outcome
+    → ProgressEngine auto-marks progress based on move + outcome + foe rank
+    → If followUpMove is set, frontend shows another DiceOverlay → CALL C
+    → DB updated, frontend receives prose + state diff
 ```
+
+**Why Claude detects moves, not the app:** Move detection in Ironsworn is context-dependent. "I search the ruins" could trigger Gather Information, Delve the Depths, Secure an Advantage, or Resupply depending on narrative context. A keyword matcher cannot reliably distinguish these. Claude reads the fiction and selects the correct move; `MoveValidator` confirms the selection is a valid move name from `moves.json`. If Claude selects an invalid move name, the app logs a drift event and prompts the player to select from a move list.
 
 ### 4.4 Context Package Structure
 
@@ -197,11 +211,14 @@ Claude appends a structured JSON block to every response, fenced as a code block
     "health": -1,
     "spirit": 0,
     "supply": 0,
-    "momentum": 2
+    "momentum": 2,
+    "addCondition": null,
+    "removeCondition": null
   },
   "moveTriggered": "Strike",
   "moveOutcome": "strong_hit",
   "rollRequired": null,
+  "followUpMove": null,
   "narrativeFlags": {
     "sceneEnd": false,
     "newNpc": null,
@@ -214,8 +231,11 @@ Claude appends a structured JSON block to every response, fenced as a code block
 
 **Key behaviors:**
 
-- If `rollRequired` is not null, the app surfaces the dice UI before Claude generates the outcome. Claude waits — it never resolves a roll that hasn't happened.
+- If `rollRequired` is not null, the app surfaces the dice UI before Claude generates the outcome. Claude waits — it never resolves a roll that hasn't happened. When `rollRequired` is set, `moveTriggered` and `moveOutcome` must be null.
 - `moveTriggered` + `moveOutcome` are consumed by `ProgressEngine` to auto-mark progress. Claude does not mark progress.
+- `moveOutcome` must be one of: `"strong_hit"`, `"weak_hit"`, `"miss"`. Match status is determined independently by the app from the dice values.
+- `followUpMove` signals that the current outcome triggers a second move (e.g., foe retaliates → Endure Harm). Same format as `rollRequired`. Maximum one per exchange. State changes from the follow-up are NOT included in this response's `stateChanges` — they depend on the follow-up roll.
+- `stateChanges.addCondition` / `removeCondition`: one of "Wounded", "Shaken", "Unprepared", "Encumbered", "Maimed", "Corrupted", or null.
 - `narrativeFlags` lets the app react to story events: track new NPCs, update location, prompt vow progress on scene end, create/close combat tracks.
 - The JSON block is always the last thing in Claude's response, fenced as ` ```json `. `StateParser` finds and strips it via regex before the prose reaches the frontend.
 
@@ -224,10 +244,13 @@ Claude appends a structured JSON block to every response, fenced as a code block
 Claude is not trusted as a source of mechanical truth. `StateParser` validates every JSON block:
 
 - State changes are clamped to legal ranges (health 0–5, momentum -6 to +10, etc.)
-- `moveTriggered` is checked against the canonical move list in `moves.json`
-- `moveOutcome` must match the roll result the app already knows
-- If the JSON block is missing, malformed, or contradicts the roll, the app logs the discrepancy and falls back to app-side resolution — it never shows the player incorrect state
-- If Claude claims a different outcome than the dice produced, the app overrides silently and logs a drift event for monitoring
+- `moveTriggered` is checked against the canonical move list in `moves.json` by `MoveValidator`
+- `moveOutcome` must match the roll result the app already computed — if Claude claims a different outcome, the app overrides silently and logs a drift event
+- `rollRequired.move` is validated against `moves.json` — if invalid, the app prompts the player to select a move manually
+- `followUpMove.move` is validated the same way
+- `addCondition` / `removeCondition` are validated against the canonical condition list
+- If the JSON block is missing or malformed: retry once with a targeted prompt ("Your response was missing the required JSON block. Please resend with the JSON block appended."). If still malformed, the app resolves state from the move + outcome alone using `ProgressEngine` defaults, displays Claude's prose as-is, and logs the error
+- All drift events are logged to `ApiUsageLog.DriftDetected` for monitoring
 
 ---
 
@@ -422,44 +445,16 @@ The system prompt is the most critical piece of engineering in the product. It m
 - **NPC consistency** — reference NPCs by name and maintain their established dispositions; flag new NPCs in `narrativeFlags.newNpc` with name and role
 - **Player agency** — never act for the player character; describe the situation, consequences, and options, then wait for the player's response
 
-### 7.2 System Prompt Template (Draft)
+### 7.2 System Prompt
 
-```
-You are the GM for an Ironsworn solo RPG campaign. You narrate the world, voice NPCs,
-and adjudicate the fiction. You do NOT own the rules or dice — the app handles all
-mechanical resolution.
+The full system prompt is maintained in `docs/IRONMIND_SYSTEM_PROMPT.md`. It includes:
 
-RULES:
-- Never narrate the outcome of a move before a roll has been provided to you.
-- When a player's action would trigger a move, signal it in your JSON block via
-  rollRequired — do NOT resolve it yourself.
-- When you receive a roll result, narrate the fiction for that specific outcome
-  (strong hit / weak hit / miss) per the Ironsworn move text.
-- Never tell the player to mark progress, mark momentum, or adjust any stat.
-  The app does this. Your job is fiction only.
-- Never act for the player character. Describe what happens around them, to them,
-  or what NPCs do — then wait.
-- On a miss with a match, introduce a dramatic complication.
-- On a strong hit with a match, introduce an unexpected opportunity.
+- The GM system prompt (sent as the `system` parameter on every game call)
+- The journal update prompt (sent on a separate call when `sceneEnd: true`)
+- Context assembly order documentation
+- Worked examples for each exchange type (move trigger, outcome narration, follow-up move, pure narration)
 
-TONE:
-- Grim, low-fantasy, mythic. Terse prose. Short paragraphs.
-- NPCs speak in character. Use names. No "the stranger" when you know their name.
-- Do not summarize what the player already knows. Advance the scene.
-
-OUTPUT FORMAT:
-Every response must end with a fenced JSON block:
-```json
-{ ... state change block ... }
-```
-This is mandatory even if no state changes occurred (use zeroes/nulls).
-Never put narrative text after the JSON block.
-
-CONTEXT:
-The app provides you with the character's current state, active vows, known NPCs,
-a journal summary of the campaign so far, and recent messages. Trust this context
-as ground truth. Do not contradict it.
-```
+**Do not duplicate the prompt in code.** Load it from the file at startup or reference it as a constant. Version it alongside this design doc.
 
 ### 7.3 Token Budget
 
@@ -467,18 +462,20 @@ Estimated per exchange at steady-state campaign:
 
 | Component | Estimated Tokens |
 |---|---|
-| System prompt | ~800 |
+| System prompt | ~1,200 |
 | World truths + character state | ~400 |
 | Active vows + foes + NPCs | ~500 |
 | Journal summary | ~600 |
 | Last 20 messages | ~3,000 |
 | Player input + roll result | ~100 |
 | Claude response (prose + JSON) | ~600 |
-| **Total per exchange** | **~6,000** |
+| **Total per exchange** | **~6,400** |
 
-At claude-sonnet-4 pricing (~$3/M input, $15/M output), a heavy session of 50 exchanges costs ~$0.20–0.30 in API costs.
+The system prompt is larger than v0.1 estimated (~1,200 vs ~800 tokens) due to the expanded output format documentation, examples, and follow-up move handling. This is acceptable — the examples significantly improve Claude's format compliance and reduce drift/retry costs.
 
-**Journal summary update** (scene end): separate API call, ~2,000 tokens input + ~400 output = ~$0.01.
+At claude-sonnet-4 pricing (~$3/M input, $15/M output), a heavy session of 50 exchanges costs ~$0.25–0.35 in API costs. Two-call moves (most combat exchanges) roughly double the per-move cost but are a fraction of the total session budget.
+
+**Journal summary update** (scene end): separate API call using the journal update prompt, ~2,000 tokens input + ~400 output = ~$0.01.
 
 ### 7.4 Streaming
 
@@ -594,8 +591,8 @@ All active tracks visible at all times: vows, journeys, combat (when active), co
 
 | Phase | Scope | Timeline |
 |---|---|---|
-| **Phase 1 — Core loop** | Character creation, IC chat with Claude, dice UI, health/spirit/supply/momentum tracking. Hardcoded test character, no persistence. Move detection for Strike, Face Danger, Secure an Advantage. Prove the core experience is fun. | 3–4 weeks |
-| **Phase 2 — Persistence & rules** | User accounts (ASP.NET Identity), campaign save/resume, full move list in MoveDetector, journal summary system, vow/progress tracks, bond tracking. | 3–4 weeks |
+| **Phase 1 — Core loop** | Character creation, IC chat with Claude, dice UI, health/spirit/supply/momentum tracking. Hardcoded test character, no persistence. Claude detects moves via rollRequired, MoveValidator checks against moves.json. Two-call pattern working for move resolution. Prove the core experience is fun. | 3–4 weeks |
+| **Phase 2 — Persistence & rules** | User accounts (ASP.NET Identity), campaign save/resume, full move list in moves.json, journal summary system, vow/progress tracks, bond tracking, followUpMove support. | 3–4 weeks |
 | **Phase 3 — OOC Toolbox** | Foe generator, oracle roller, move reference panel, NPC tracker, campaign journal viewer, character sheet editor. | 2–3 weeks |
 | **Phase 4 — Monetization & launch** | Stripe integration, usage tracking, free tier enforcement, Pro unlock. Landing page. Soft launch on r/Ironsworn and Discord. | 1–2 weeks |
 
@@ -609,13 +606,15 @@ Phase 1 is the proof of concept. If the core loop isn't fun, nothing else matter
 Must have:
   ✓ React frontend with IC chat panel (single panel, no OOC yet)
   ✓ ASP.NET Core API with GameController
-  ✓ ClaudeService calling Anthropic API with system prompt
+  ✓ ClaudeService calling Anthropic API with system prompt + streaming
   ✓ ContextBuilder assembling character state + messages
   ✓ StateParser extracting and validating JSON state block
-  ✓ DiceOverlay with d6 + 2d10 roll UI
-  ✓ Health, Spirit, Supply, Momentum displayed and updated
-  ✓ 3 moves implemented in MoveDetector: Strike, Face Danger, Secure an Advantage
+  ✓ MoveValidator checking Claude's move selections against moves.json
+  ✓ DiceOverlay with d6 + 2d10 roll UI (appears when rollRequired is set)
+  ✓ Two-call pattern: Call A (move trigger) → dice → Call B (outcome)
+  ✓ Health, Spirit, Supply, Momentum displayed and updated from stateChanges
   ✓ ProgressEngine auto-marking combat progress
+  ✓ followUpMove support (third call when outcome triggers a second move)
   ✓ Streaming response rendering
 
 Do not build:
